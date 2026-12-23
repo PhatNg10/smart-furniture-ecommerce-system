@@ -1,0 +1,37 @@
+# Bí mật: khóa API, mật khẩu
+.env
+.env.*
+!.env.example
+
+# Java / Spring Boot (Maven, Gradle)
+target/
+build/
+.gradle/
+*.class
+*.log
+!**/src/**/target/
+!**/src/**/build/
+
+# Frontend
+node_modules/
+dist/
+
+# Python (script sinh dữ liệu)
+__pycache__/
+.venv/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+
+# File tạm của hệ điều hành, Word và draw.io
+.DS_Store
+Thumbs.db
+~$*
+.$*.bkp
+.$*.dtmp
