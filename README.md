@@ -1,0 +1,106 @@
+# Smart Furniture E-Commerce System
+
+Website bán nội thất cho một cửa hàng: khách xem sản phẩm 3D, xếp thử đồ vào mô hình căn phòng, thanh toán trực tuyến và chọn ngày lắp đặt. Cửa hàng dùng cùng hệ thống để quản lý kho, đơn hàng, lịch đội lắp, khuyến mãi, chiến dịch và xem báo cáo.
+
+Mô hình: B2C kết hợp O2O. Đồ án cuối kỳ môn Thương mại điện tử (ECOM430984).
+
+> **Trạng thái:** đã xong phần thiết kế (mô tả, đặc tả, ERD). Chưa có mã nguồn backend và frontend.
+
+## Mục lục
+
+- [Chức năng](#chức-năng)
+- [Công nghệ](#công-nghệ)
+- [Cấu trúc thư mục](#cấu-trúc-thư-mục)
+- [Cài đặt](#cài-đặt)
+- [Cơ sở dữ liệu](#cơ-sở-dữ-liệu)
+- [Tài liệu](#tài-liệu)
+
+## Chức năng
+
+| Người dùng | Chức năng chính |
+|---|---|
+| Khách chưa đăng nhập | Tìm và lọc sản phẩm, xem 3D, xem gói căn hộ mẫu, chat tư vấn, kiểm tra hóa đơn |
+| Khách hàng | Giỏ hàng, danh sách yêu thích, xếp thử đồ vào phòng, đặt hàng, theo dõi và hủy đơn, đánh giá |
+| Nhân viên | Nhận chat tư vấn, theo dõi khách cần tư vấn, lập đơn tại cửa hàng, cập nhật đơn, xác nhận hoàn trả, xem lịch lắp |
+| Quản trị viên | Quản lý sản phẩm, kho, voucher, chiến dịch, tài khoản; xem báo cáo và cảnh báo an toàn. Làm được việc của nhân viên, trừ nhận chat |
+
+Khách chọn một trong hai cách thanh toán:
+
+- **QR:** trả toàn bộ bằng VietQR khi đặt hàng.
+- **COD:** cọc trước 10% bằng VietQR, trả phần còn lại khi nhận hàng. Sản phẩm nhỏ không cần cọc.
+
+Hàng và ngày lắp được giữ 15 phút để chờ khoản trả trước.
+
+## Công nghệ
+
+| Phần | Lựa chọn |
+|---|---|
+| Backend | Java 25, Spring Boot 4.2.1 |
+| Cơ sở dữ liệu | MySQL, Spring Data JPA, Flyway |
+| Đăng nhập, phân quyền | Spring Security với session, BCrypt |
+| Chat thời gian thực | Spring WebSocket, STOMP |
+| Bản đồ, quãng đường | Leaflet, OpenStreetMap, openrouteservice |
+| Mô hình 3D | Three.js |
+| Frontend, thư viện biểu đồ | Chưa chọn |
+
+## Cấu trúc thư mục
+
+```
+.
+├── backend/        Ứng dụng Spring Boot (chưa có mã nguồn)
+├── data/           Script sinh dữ liệu mô phỏng (chưa có)
+├── docs/           Mô tả, đặc tả, ERD và sơ đồ
+├── .env.example    Mẫu biến môi trường
+├── .gitignore
+└── README.md
+```
+
+Thư mục `frontend/` được thêm sau khi chọn framework.
+
+## Cài đặt
+
+Cần có sẵn: Git, JDK 25, MySQL 8 trở lên.
+
+1. Tải mã nguồn:
+
+   ```bash
+   git clone https://github.com/PhatNg10/smart-furniture-ecommerce-system.git
+   cd smart-furniture-ecommerce-system
+   ```
+
+2. Tạo cơ sở dữ liệu trong MySQL:
+
+   ```sql
+   CREATE DATABASE smart_furniture CHARACTER SET utf8mb4;
+   ```
+
+3. Tạo file `.env` từ file mẫu, rồi điền các giá trị còn trống:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   | Biến | Ý nghĩa |
+   |---|---|
+   | `DB_HOST`, `DB_PORT`, `DB_NAME` | Địa chỉ và tên cơ sở dữ liệu |
+   | `DB_USERNAME`, `DB_PASSWORD` | Tài khoản MySQL |
+   | `ORS_API_KEY` | Khóa API của [openrouteservice](https://openrouteservice.org) |
+
+   File `.env` chứa mật khẩu nên không được commit.
+
+Lệnh chạy ứng dụng sẽ được bổ sung khi có mã nguồn backend.
+
+## Cơ sở dữ liệu
+
+ERD gồm 32 bảng. Bản chỉnh sửa được: [`ERD_noi_that.drawio`](docs/erd/ERD_noi_that.drawio), mở bằng [draw.io](https://app.diagrams.net).
+
+![ERD của hệ thống](docs/erd/ERD_noi_that_preview.png)
+
+## Tài liệu
+
+| Tài liệu | Nội dung |
+|---|---|
+| [Mô tả bài toán](docs/Mo_ta_bai_toan.docx) | Giới thiệu hệ thống, người dùng, phạm vi |
+| [Đặc tả bài toán](docs/Dac_ta_bai_toan.docx) | Danh sách chức năng, quy tắc nghiệp vụ, đặc tả chức năng |
+| [Sơ đồ (PDF)](docs/so-do/So_do_bai_toan_xem_nhanh.pdf) | DFD, use case, trạng thái đơn, activity |
+| [Sơ đồ (draw.io)](docs/so-do/So_do_bai_toan.drawio) | Bản chỉnh sửa được |
