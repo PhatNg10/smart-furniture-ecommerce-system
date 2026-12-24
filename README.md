@@ -4,7 +4,7 @@ Website bán nội thất cho một cửa hàng: khách xem sản phẩm 3D, x�
 
 Mô hình: B2C kết hợp O2O. Đồ án cuối kỳ môn Thương mại điện tử (ECOM430984).
 
-> **Trạng thái:** đã xong phần thiết kế (mô tả, đặc tả, ERD). Backend mới có khung dự án chạy được, chưa có chức năng. Chưa có frontend.
+> **Trạng thái:** đã xong phần thiết kế (mô tả, đặc tả, ERD). Backend đã có khung dự án, entity và bảng dữ liệu, chưa có chức năng. Chưa có frontend.
 
 ## Mục lục
 
@@ -19,12 +19,12 @@ Mô hình: B2C kết hợp O2O. Đồ án cuối kỳ môn Thương mại điệ
 
 | Người dùng | Chức năng chính |
 |---|---|
-| Khách chưa đăng nhập | Tìm và lọc sản phẩm, xem 3D, xem gói căn hộ mẫu, chat tư vấn, kiểm tra hóa đơn |
-| Khách hàng | Giỏ hàng, danh sách yêu thích, xếp thử đồ vào phòng, đặt hàng, theo dõi và hủy đơn, đánh giá |
-| Nhân viên | Nhận chat tư vấn, theo dõi khách cần tư vấn, lập đơn tại cửa hàng, cập nhật đơn, xác nhận hoàn trả, xem lịch lắp |
+| Khách chưa đăng nhập | Tìm và lọc sản phẩm, xem 3D, xem gói căn hộ mẫu, đăng ký tài khoản, kiểm tra hóa đơn |
+| Khách hàng | Giỏ hàng, danh sách yêu thích, xếp thử đồ vào phòng, đặt hàng, theo dõi và hủy đơn, đánh giá, chat tư vấn |
+| Nhân viên | Nhận chat tư vấn, lập đơn tại cửa hàng, cập nhật đơn, xác nhận hoàn trả, xem lịch lắp |
 | Quản trị viên | Quản lý sản phẩm, kho, voucher, chiến dịch, tài khoản; xem báo cáo và cảnh báo an toàn. Làm được việc của nhân viên, trừ nhận chat |
 
-Khách chọn một trong hai cách thanh toán:
+Khách phải có tài khoản mới đặt hàng được. Khi đặt, khách chọn một trong hai cách thanh toán:
 
 - **QR:** trả toàn bộ bằng VietQR khi đặt hàng.
 - **COD:** cọc trước 10% bằng VietQR, trả phần còn lại khi nhận hàng. Sản phẩm nhỏ không cần cọc.
@@ -122,7 +122,7 @@ Backend chạy tại `http://localhost:8080`. Flyway tự tạo bảng khi khở
 
 ## Cơ sở dữ liệu
 
-ERD gồm 32 bảng. Bản chỉnh sửa được: [`ERD_noi_that.drawio`](docs/erd/ERD_noi_that.drawio), mở bằng [draw.io](https://app.diagrams.net).
+ERD gồm 30 bảng. Bản chỉnh sửa được: [`ERD_noi_that.drawio`](docs/erd/ERD_noi_that.drawio), mở bằng [draw.io](https://app.diagrams.net).
 
 ![ERD của hệ thống](docs/erd/ERD_noi_that_preview.png)
 
