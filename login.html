@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Đăng nhập hoặc đăng ký tài khoản Furnora" />
+    <title>Furnora - Đăng nhập / Đăng ký</title>
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Bootstrap + Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet" />
+
+    <!-- Template CSS -->
+    <link rel="stylesheet" href="css/style.css" />
+
+    <style>
+      /* ── Auth page extras ── */
+      .auth-section {
+        padding: 70px 0 110px;
+      }
+
+      .auth-card {
+        background: white;
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+        padding: clamp(28px, 5vw, 52px);
+        max-width: 540px;
+        margin: 0 auto;
+      }
+
+      /* Tab pills */
+      .auth-tabs {
+        display: flex;
+        gap: 6px;
+        background: var(--secondary);
+        border-radius: 999px;
+        padding: 5px;
+        margin-bottom: 36px;
+      }
+
+      .auth-tab-btn {
+        flex: 1;
+        border: 0;
+        border-radius: 999px;
+        padding: 10px 18px;
+        font-size: .82rem;
+        font-weight: 800;
+        color: var(--muted);
+        background: transparent;
+        transition: var(--transition);
+      }
+
+      .auth-tab-btn.active {
+        background: var(--primary);
+        color: white;
+        box-shadow: 0 4px 14px rgba(63, 74, 60, .18);
+      }
+
+      /* Input group for password toggle */
+      .password-wrap {
+        position: relative;
+      }
+
+      .password-wrap .form-control {
+        padding-right: 46px;
+      }
+
+      .toggle-pw {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        padding: 0;
+        line-height: 1;
+        font-size: .9rem;
+        z-index: 5;
+      }
+
+      .toggle-pw:hover {
+        color: var(--primary);
+      }
+
+      /* Alert messages */
+      .auth-alert {
+        display: none;
+        border-radius: 12px;
+        padding: 11px 16px;
+        font-size: .82rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+      }
+
+      .auth-alert.show {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .auth-alert-success {
+        background: #e9eee6;
+        color: var(--primary);
+      }
+
+      .auth-alert-error {
+        background: #fdecea;
+        color: #c0392b;
+      }
+
+      /* Nav auth link */
+      .nav-auth-link {
+        color: var(--muted);
+        font-weight: 700;
+        font-size: .82rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+      }
+
+      .nav-auth-link:hover {
+        color: var(--primary);
+        border-color: var(--primary);
+      }
+
+      .nav-auth-link.logout-btn {
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        font-family: "Manrope", sans-serif;
+        color: var(--muted);
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+      }
+
+      .nav-auth-link.logout-btn:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+
+      /* Submit button full-width */
+      .btn-auth {
+        width: 100%;
+        background: var(--primary);
+        border: 1px solid var(--primary);
+        color: white;
+        margin-top: 6px;
+      }
+
+      .btn-auth:hover {
+        background: var(--primary-dark);
+        border-color: var(--primary-dark);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(63, 74, 60, .18);
+      }
+
+      /* Forgot link */
+      .forgot-link {
+        font-size: .78rem;
+        font-weight: 700;
+        color: var(--accent);
+      }
+
+      .forgot-link:hover {
+        color: var(--primary);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Preloader -->
+    <div id="preloader" aria-hidden="true">
+      <div class="loader-mark"><span></span><span></span><span></span></div>
+      <p>Furnora</p>
+    </div>
+
+    <!-- Custom cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-ring"></div>
+
+    <!-- Fixed Navigation -->
+    <header class="site-header">
+      <nav class="navbar navbar-expand-lg">
+        <div class="container">
+          <a class="navbar-brand" href="index.html" aria-label="Furnora trang chủ">
+            <span class="brand-mark">F</span> Furnora
+          </a>
+
+          <button
+            class="navbar-toggler border-0 shadow-none"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#mainNav"
+            aria-controls="mainNav"
+            aria-expanded="false"
+            aria-label="Mở menu điều hướng"
+          >
+            <span class="navbar-toggler-icon"></span>
+          </button>
+
+          <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+              <li class="nav-item"><a class="nav-link" href="index.html">Trang chủ</a></li>
+              <li class="nav-item"><a class="nav-link" href="shop.html">Cửa hàng</a></li>
+              <li class="nav-item"><a class="nav-link" href="about.html">Giới thiệu</a></li>
+              <li class="nav-item"><a class="nav-link" href="contact.html">Liên hệ</a></li>
+            </ul>
+
+            <div class="nav-actions d-flex align-items-center gap-3">
+              <button class="icon-btn" aria-label="Tìm kiếm"><i class="fa-solid fa-magnifying-glass"></i></button>
+              <a href="cart.html" class="icon-btn position-relative" aria-label="Giỏ hàng">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span class="cart-count cart-count-js">0</span>
+              </a>
+              <!-- Auth area: injected by inline script below -->
+              <div id="navAuthArea" class="d-flex align-items-center gap-2"></div>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Page Hero -->
+      <section class="page-hero">
+        <div class="container">
+          <span class="eyebrow">Tài khoản</span>
+          <h1>Chào mừng trở lại.</h1>
+          <p>Đăng nhập để theo dõi đơn hàng, danh sách yêu thích và ưu đãi dành riêng cho bạn.</p>
+        </div>
+      </section>
+
+      <!-- Auth Section -->
+      <section class="auth-section section-soft">
+        <div class="container">
+          <div class="auth-card reveal">
+
+            <!-- Tab switcher -->
+            <div class="auth-tabs" role="tablist" aria-label="Chế độ tài khoản">
+              <button
+                class="auth-tab-btn active"
+                id="tab-login-btn"
+                role="tab"
+                aria-selected="true"
+                aria-controls="tab-login"
+                onclick="switchTab('login')"
+              >
+                <i class="fa-solid fa-right-to-bracket me-2"></i>Đăng nhập
+              </button>
+              <button
+                class="auth-tab-btn"
+                id="tab-register-btn"
+                role="tab"
+                aria-selected="false"
+                aria-controls="tab-register"
+                onclick="switchTab('register')"
+              >
+                <i class="fa-solid fa-user-plus me-2"></i>Đăng ký
+              </button>
+            </div>
+
+            <!-- ══ LOGIN TAB ══ -->
+            <div id="tab-login" role="tabpanel" aria-labelledby="tab-login-btn">
+
+              <!-- Alert messages -->
+              <div id="loginError" class="auth-alert auth-alert-error" role="alert">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span id="loginErrorMsg">Email hoặc mật khẩu không đúng.</span>
+              </div>
+              <div id="loginSuccess" class="auth-alert auth-alert-success" role="status">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Đăng nhập thành công! Đang chuyển hướng…</span>
+              </div>
+
+              <form id="loginForm" novalidate>
+                <!-- Email / username -->
+                <div class="mb-3">
+                  <label class="form-label" for="loginEmail">Email hoặc tên đăng nhập</label>
+                  <input
+                    type="text"
+                    id="loginEmail"
+                    class="form-control"
+                    placeholder="email@example.com hoặc tên đăng nhập"
+                    autocomplete="username"
+                    required
+                  />
+                  <div class="invalid-feedback">Vui lòng nhập email hoặc tên đăng nhập.</div>
+                </div>
+
+                <!-- Password -->
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label mb-0" for="loginPassword">Mật khẩu</label>
+                    <a href="#" class="forgot-link">Quên mật khẩu?</a>
+                  </div>
+                  <div class="password-wrap">
+                    <input
+                      type="password"
+                      id="loginPassword"
+                      class="form-control"
+                      placeholder="••••••••"
+                      autocomplete="current-password"
+                      required
+                    />
+                    <button type="button" class="toggle-pw" aria-label="Hiện/ẩn mật khẩu" onclick="togglePw('loginPassword', this)">
+                      <i class="fa-regular fa-eye"></i>
+                    </button>
+                  </div>
+                  <div class="invalid-feedback">Vui lòng nhập mật khẩu.</div>
+                </div>
+
+                <!-- Remember me -->
+                <div class="mb-4">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="rememberMe" />
+                    <label class="form-check-label" for="rememberMe" style="font-size:.82rem; font-weight:700; color:var(--muted);">
+                      Ghi nhớ đăng nhập
+                    </label>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-auth">
+                  Đăng nhập <i class="fa-solid fa-arrow-right ms-2"></i>
+                </button>
+
+                <p class="text-center mt-4 mb-0" style="font-size:.8rem; color:var(--muted);">
+                  Chưa có tài khoản?
+                  <button type="button" class="border-0 bg-transparent p-0 fw-bold text-decoration-underline" style="color:var(--accent); font-size:.8rem;" onclick="switchTab('register')">
+                    Đăng ký ngay
+                  </button>
+                </p>
+              </form>
+            </div>
+
+            <!-- ══ REGISTER TAB ══ -->
+            <div id="tab-register" role="tabpanel" aria-labelledby="tab-register-btn" style="display:none;">
+
+              <!-- Alert messages -->
+              <div id="registerError" class="auth-alert auth-alert-error" role="alert">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span id="registerErrorMsg">Vui lòng kiểm tra lại thông tin.</span>
+              </div>
+              <div id="registerSuccess" class="auth-alert auth-alert-success" role="status">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Tài khoản đã được tạo thành công!</span>
+              </div>
+
+              <form id="registerForm" novalidate>
+                <!-- Full name -->
+                <div class="mb-3">
+                  <label class="form-label" for="regName">Họ và tên</label>
+                  <input
+                    type="text"
+                    id="regName"
+                    class="form-control"
+                    placeholder="Nguyễn Văn A"
+                    autocomplete="name"
+                    required
+                  />
+                  <div class="invalid-feedback">Vui lòng nhập họ tên.</div>
+                </div>
+
+                <!-- Email -->
+                <div class="mb-3">
+                  <label class="form-label" for="regEmail">Email</label>
+                  <input
+                    type="email"
+                    id="regEmail"
+                    class="form-control"
+                    placeholder="email@example.com"
+                    autocomplete="email"
+                    required
+                  />
+                  <div class="invalid-feedback">Vui lòng nhập địa chỉ email hợp lệ.</div>
+                </div>
+
+                <!-- Username -->
+                <div class="mb-3">
+                  <label class="form-label" for="regUsername">Tên đăng nhập</label>
+                  <input
+                    type="text"
+                    id="regUsername"
+                    class="form-control"
+                    placeholder="tennguoidung"
+                    autocomplete="username"
+                    required
+                  />
+                  <div class="invalid-feedback">Vui lòng nhập tên đăng nhập.</div>
+                </div>
+
+                <!-- Password -->
+                <div class="mb-3">
+                  <label class="form-label" for="regPassword">Mật khẩu</label>
+                  <div class="password-wrap">
+                    <input
+                      type="password"
+                      id="regPassword"
+                      class="form-control"
+                      placeholder="Tối thiểu 6 ký tự"
+                      autocomplete="new-password"
+                      required
+                      minlength="6"
+                    />
+                    <button type="button" class="toggle-pw" aria-label="Hiện/ẩn mật khẩu" onclick="togglePw('regPassword', this)">
+                      <i class="fa-regular fa-eye"></i>
+                    </button>
+                  </div>
+                  <div class="invalid-feedback">Mật khẩu phải có ít nhất 6 ký tự.</div>
+                </div>
+
+                <!-- Confirm password -->
+                <div class="mb-3">
+                  <label class="form-label" for="regConfirm">Xác nhận mật khẩu</label>
+                  <div class="password-wrap">
+                    <input
+                      type="password"
+                      id="regConfirm"
+                      class="form-control"
+                      placeholder="Nhập lại mật khẩu"
+                      autocomplete="new-password"
+                      required
+                    />
+                    <button type="button" class="toggle-pw" aria-label="Hiện/ẩn mật khẩu" onclick="togglePw('regConfirm', this)">
+                      <i class="fa-regular fa-eye"></i>
+                    </button>
+                  </div>
+                  <div class="invalid-feedback">Hai mật khẩu không khớp.</div>
+                </div>
+
+                <!-- Promo email opt-in -->
+                <div class="mb-4">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="regPromo" />
+                    <label class="form-check-label" for="regPromo" style="font-size:.82rem; font-weight:700; color:var(--muted);">
+                      Tôi đồng ý nhận email thông báo giảm giá và ưu đãi từ Furnora
+                    </label>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-auth">
+                  Tạo tài khoản <i class="fa-solid fa-arrow-right ms-2"></i>
+                </button>
+
+                <p class="text-center mt-4 mb-0" style="font-size:.8rem; color:var(--muted);">
+                  Đã có tài khoản?
+                  <button type="button" class="border-0 bg-transparent p-0 fw-bold text-decoration-underline" style="color:var(--accent); font-size:.8rem;" onclick="switchTab('login')">
+                    Đăng nhập ngay
+                  </button>
+                </p>
+              </form>
+            </div>
+
+          </div><!-- /.auth-card -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="row g-5">
+          <div class="col-lg-4">
+            <a class="navbar-brand footer-brand" href="index.html"><span class="brand-mark">F</span> Furnora</a>
+            <p class="footer-intro">Nội thất tự nhiên — thiết kế cho cuộc sống chậm lại, không gian sống thêm ấm áp.</p>
+            <div class="socials">
+              <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+              <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+              <a href="#" aria-label="Pinterest"><i class="fa-brands fa-pinterest-p"></i></a>
+              <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+            </div>
+          </div>
+          <div class="col-6 col-lg-2">
+            <h4>Cửa hàng</h4>
+            <ul>
+              <li><a href="shop.html">Tất cả sản phẩm</a></li>
+              <li><a href="shop.html">Phòng khách</a></li>
+              <li><a href="shop.html">Phòng ăn</a></li>
+              <li><a href="shop.html">Phòng ngủ</a></li>
+            </ul>
+          </div>
+          <div class="col-6 col-lg-2">
+            <h4>Furnora</h4>
+            <ul>
+              <li><a href="about.html">Câu chuyện của chúng tôi</a></li>
+              <li><a href="about.html">Thủ công mỹ nghệ</a></li>
+              <li><a href="about.html">Vật liệu</a></li>
+              <li><a href="contact.html">Liên hệ</a></li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h4>Bản tin</h4>
+            <p>Sản phẩm mới và ý tưởng trang trí nhà, thỉnh thoảng thôi.</p>
+            <form class="newsletter-form footer-form" novalidate>
+              <input type="email" class="form-control" placeholder="Địa chỉ email" required />
+              <button class="btn btn-light-custom" type="submit">Đăng ký</button>
+            </form>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2045 Furnora. Bảo lưu mọi quyền.</span>
+          <!--/*** The author's attribution link below must remain intact on your website. ***/-->
+          <!--/*** If you wish to remove this credit link, please purchase a Credit Removal License from "https://htmlcodex.com/credit-removal". ***/-->
+          <span>Designed By <a href="https://htmlcodex.com">HTML Codex</a></span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Back to top -->
+    <button id="backToTop" class="back-to-top" aria-label="Lên đầu trang"><i class="fa-solid fa-arrow-up"></i></button>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Template JS -->
+    <script src="js/main.js"></script>
+
+    <!-- ── Auth logic ── -->
+    <script>
+      /* ── Navbar: show account/logout or login link ── */
+      (function () {
+        var area = document.getElementById('navAuthArea');
+        if (!area) return;
+        var session = localStorage.getItem('furnoraSession');
+        if (session) {
+          area.innerHTML =
+            '<a href="orders.html" class="nav-auth-link"><i class="fa-solid fa-user"></i> Tài khoản</a>' +
+            '<button class="nav-auth-link logout-btn" onclick="furnoraLogout()" aria-label="Đăng xuất"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</button>';
+        } else {
+          area.innerHTML =
+            '<a href="login.html" class="nav-auth-link active" aria-current="page"><i class="fa-solid fa-right-to-bracket"></i> Đăng nhập</a>';
+        }
+      })();
+
+      function furnoraLogout() {
+        localStorage.removeItem('furnoraSession');
+        window.location.href = 'index.html';
+      }
+
+      /* ── Tab switching ── */
+      function switchTab(tab) {
+        var isLogin = tab === 'login';
+        document.getElementById('tab-login').style.display      = isLogin ? '' : 'none';
+        document.getElementById('tab-register').style.display   = isLogin ? 'none' : '';
+        document.getElementById('tab-login-btn').classList.toggle('active', isLogin);
+        document.getElementById('tab-login-btn').setAttribute('aria-selected', isLogin);
+        document.getElementById('tab-register-btn').classList.toggle('active', !isLogin);
+        document.getElementById('tab-register-btn').setAttribute('aria-selected', !isLogin);
+        // hide any lingering alerts
+        hideAlert('loginError');
+        hideAlert('loginSuccess');
+        hideAlert('registerError');
+        hideAlert('registerSuccess');
+      }
+
+      /* ── Password visibility toggle ── */
+      function togglePw(inputId, btn) {
+        var input = document.getElementById(inputId);
+        var icon  = btn.querySelector('i');
+        if (input.type === 'password') {
+          input.type = 'text';
+          icon.classList.replace('fa-eye', 'fa-eye-slash');
+        } else {
+          input.type = 'password';
+          icon.classList.replace('fa-eye-slash', 'fa-eye');
+        }
+      }
+
+      /* ── Alert helpers ── */
+      function showAlert(id, msg) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        if (msg !== undefined) {
+          var span = el.querySelector('span');
+          if (span) span.textContent = msg;
+        }
+        el.classList.add('show');
+      }
+
+      function hideAlert(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove('show');
+      }
+
+      /* ── Field validation helpers ── */
+      function markValid(el) {
+        el.classList.remove('is-invalid');
+        el.classList.add('is-valid');
+      }
+
+      function markInvalid(el) {
+        el.classList.remove('is-valid');
+        el.classList.add('is-invalid');
+      }
+
+      function clearValidation(form) {
+        form.querySelectorAll('.form-control').forEach(function (el) {
+          el.classList.remove('is-valid', 'is-invalid');
+        });
+      }
+
+      function isValidEmail(val) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
+      }
+
+      /* ── LOGIN form ── */
+      document.getElementById('loginForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        hideAlert('loginError');
+        hideAlert('loginSuccess');
+        clearValidation(this);
+
+        var identifier = document.getElementById('loginEmail').value.trim();
+        var password   = document.getElementById('loginPassword').value;
+        var valid      = true;
+
+        if (!identifier) { markInvalid(document.getElementById('loginEmail')); valid = false; }
+        else              { markValid(document.getElementById('loginEmail')); }
+
+        if (!password)   { markInvalid(document.getElementById('loginPassword')); valid = false; }
+        else             { markValid(document.getElementById('loginPassword')); }
+
+        if (!valid) return;
+
+        // Check credentials against localStorage
+        var stored = JSON.parse(localStorage.getItem('furnoraUser') || 'null');
+        if (
+          stored &&
+          (stored.email === identifier || stored.username === identifier) &&
+          stored.password === password
+        ) {
+          // Save session
+          localStorage.setItem('furnoraSession', JSON.stringify({
+            name:     stored.name,
+            email:    stored.email,
+            username: stored.username
+          }));
+          showAlert('loginSuccess');
+          setTimeout(function () { window.location.href = 'index.html'; }, 1200);
+        } else {
+          showAlert('loginError', 'Email hoặc mật khẩu không đúng.');
+        }
+      });
+
+      /* ── REGISTER form ── */
+      document.getElementById('registerForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        hideAlert('registerError');
+        hideAlert('registerSuccess');
+        clearValidation(this);
+
+        var name     = document.getElementById('regName').value.trim();
+        var email    = document.getElementById('regEmail').value.trim();
+        var username = document.getElementById('regUsername').value.trim();
+        var password = document.getElementById('regPassword').value;
+        var confirm  = document.getElementById('regConfirm').value;
+        var valid    = true;
+
+        // Name
+        if (!name) { markInvalid(document.getElementById('regName')); valid = false; }
+        else        { markValid(document.getElementById('regName')); }
+
+        // Email format
+        if (!email || !isValidEmail(email)) {
+          markInvalid(document.getElementById('regEmail'));
+          valid = false;
+        } else {
+          markValid(document.getElementById('regEmail'));
+        }
+
+        // Username
+        if (!username) { markInvalid(document.getElementById('regUsername')); valid = false; }
+        else            { markValid(document.getElementById('regUsername')); }
+
+        // Password min length
+        if (!password || password.length < 6) {
+          markInvalid(document.getElementById('regPassword'));
+          valid = false;
+        } else {
+          markValid(document.getElementById('regPassword'));
+        }
+
+        // Confirm match
+        if (!confirm || confirm !== password) {
+          markInvalid(document.getElementById('regConfirm'));
+          document.querySelector('#regConfirm ~ .invalid-feedback') && (
+            document.querySelector('#regConfirm').nextElementSibling
+          );
+          valid = false;
+        } else {
+          markValid(document.getElementById('regConfirm'));
+        }
+
+        if (!valid) {
+          showAlert('registerError', 'Vui lòng kiểm tra lại thông tin đã nhập.');
+          return;
+        }
+
+        // Save fake user to localStorage
+        var user = {
+          name:     name,
+          email:    email,
+          username: username,
+          password: password,
+          promo:    document.getElementById('regPromo').checked,
+          createdAt: new Date().toISOString()
+        };
+        localStorage.setItem('furnoraUser', JSON.stringify(user));
+
+        // Success
+        showAlert('registerSuccess');
+        this.reset();
+        clearValidation(this);
+
+        // Switch to login after short delay
+        setTimeout(function () {
+          hideAlert('registerSuccess');
+          switchTab('login');
+        }, 2500);
+      });
+    </script>
+  </body>
+</html>

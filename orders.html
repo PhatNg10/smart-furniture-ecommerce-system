@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Theo dõi đơn hàng của bạn tại Furnora." />
+    <title>Đơn hàng của tôi – Furnora</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Bootstrap + Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet" />
+
+    <!-- Template CSS -->
+    <link rel="stylesheet" href="css/style.css" />
+
+    <style>
+      /* ── Account sidebar ── */
+      .account-nav {
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        overflow: hidden;
+        position: sticky;
+        top: 110px;
+      }
+      .account-nav-header {
+        padding: 24px 24px 18px;
+        border-bottom: 1px solid var(--line);
+      }
+      .account-nav-header .user-avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: var(--bg);
+        display: grid;
+        place-items: center;
+        font-family: "DM Serif Display", serif;
+        font-size: 1.4rem;
+        margin-bottom: 10px;
+      }
+      .account-nav-header strong {
+        display: block;
+        font-size: .88rem;
+      }
+      .account-nav-header span {
+        font-size: .75rem;
+        color: var(--muted);
+      }
+      .account-nav ul {
+        list-style: none;
+        padding: 10px 0;
+        margin: 0;
+      }
+      .account-nav li a,
+      .account-nav li button {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        width: 100%;
+        padding: 12px 24px;
+        color: var(--muted);
+        font-size: .84rem;
+        font-weight: 700;
+        background: transparent;
+        border: 0;
+        text-align: left;
+        border-left: 3px solid transparent;
+        text-decoration: none;
+      }
+      .account-nav li a:hover,
+      .account-nav li button:hover {
+        color: var(--primary);
+        background: var(--secondary);
+      }
+      .account-nav li.active a {
+        color: var(--primary);
+        background: var(--secondary);
+        border-left-color: var(--accent);
+      }
+      .account-nav li.logout button {
+        color: #c0392b;
+      }
+      .account-nav li.logout button:hover {
+        background: #fff5f5;
+        color: #a93226;
+      }
+      .account-nav li i {
+        width: 17px;
+        text-align: center;
+      }
+
+      /* ── Order cards ── */
+      .orders-section { padding: 70px 0 110px; }
+
+      .order-card {
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        overflow: hidden;
+        margin-bottom: 22px;
+      }
+      .order-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--line);
+        background: var(--secondary);
+      }
+      .order-code {
+        font-weight: 800;
+        font-size: .95rem;
+        color: var(--primary);
+      }
+      .order-meta {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .order-meta span {
+        font-size: .78rem;
+        color: var(--muted);
+      }
+
+      /* Status badges */
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: .68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .07em;
+        white-space: nowrap;
+      }
+      .status-badge::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+        display: block;
+      }
+      .status-da-coc     { background: #dbeafe; color: #1d4ed8; }
+      .status-dang-giao  { background: #ffedd5; color: #c2410c; }
+      .status-hoan-tat   { background: #dcfce7; color: #15803d; }
+      .status-da-huy     { background: #fee2e2; color: #b91c1c; }
+      .status-cho-tt     { background: #fef9c3; color: #a16207; }
+
+      /* Order body */
+      .order-card-body { padding: 20px 24px; }
+
+      .order-products { margin-bottom: 14px; }
+      .order-product-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 7px 0;
+        border-bottom: 1px dashed var(--line);
+        font-size: .82rem;
+      }
+      .order-product-row:last-child { border-bottom: 0; }
+      .order-product-name { color: var(--text); font-weight: 600; }
+      .order-product-price { color: var(--muted); white-space: nowrap; }
+
+      .order-totals {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+        font-size: .82rem;
+      }
+      .order-totals .sub-line { color: var(--muted); }
+      .order-total-final { color: var(--primary); font-weight: 800; font-size: 1rem; }
+
+      .order-delivery {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 12px;
+        font-size: .78rem;
+        color: var(--muted);
+      }
+      .order-delivery i { color: var(--accent); }
+
+      /* Card actions */
+      .order-card-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 16px 24px;
+        border-top: 1px solid var(--line);
+        background: var(--secondary);
+      }
+      .btn-order-sm {
+        border-radius: 999px;
+        font-size: .75rem;
+        font-weight: 800;
+        padding: 8px 16px;
+        line-height: 1;
+      }
+
+      /* Empty state */
+      .orders-empty {
+        text-align: center;
+        padding: 60px 20px;
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+      }
+      .orders-empty i {
+        font-size: 2.6rem;
+        color: var(--accent);
+        margin-bottom: 16px;
+        display: block;
+      }
+      .orders-empty h4 {
+        font-size: 1.1rem;
+        margin-bottom: 8px;
+      }
+      .orders-empty p { margin-bottom: 22px; }
+
+      /* Not-logged-in prompt */
+      .login-prompt {
+        text-align: center;
+        padding: 60px 24px;
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+      }
+      .login-prompt i {
+        font-size: 2.6rem;
+        color: var(--muted);
+        margin-bottom: 16px;
+        display: block;
+      }
+      .login-prompt h4 { margin-bottom: 8px; }
+      .login-prompt p { margin-bottom: 22px; }
+
+      /* Toast positioning */
+      .toast-container {
+        position: fixed;
+        top: 100px;
+        right: 20px;
+        z-index: 1100;
+      }
+
+      /* Modal adjustments */
+      .cancel-reason-group { display: grid; gap: 8px; margin-bottom: 14px; }
+      .cancel-reason-group .form-check-label { font-size: .86rem; }
+
+      /* ── Order timeline ── */
+      .order-timeline { display:flex; align-items:flex-start; margin-bottom:18px; padding:16px 0 10px; }
+      .timeline-step  { display:flex; flex-direction:column; align-items:center; flex:1; position:relative; }
+      .timeline-step::before { content:""; position:absolute; top:11px; left:-50%; width:100%; height:2px; background:var(--line); z-index:0; }
+      .timeline-step:first-child::before { display:none; }
+      .timeline-dot  { width:22px; height:22px; border-radius:50%; border:2px solid var(--line); background:var(--white); z-index:1; display:grid; place-items:center; }
+      .timeline-dot.done   { background:var(--primary); border-color:var(--primary); }
+      .timeline-dot.active { background:var(--accent); border-color:var(--accent); width:26px; height:26px; }
+      .timeline-dot.done::after { content:"✓"; color:white; font-size:.6rem; font-weight:800; }
+      .timeline-step.done::before { background:var(--primary); }
+      .timeline-label { font-size:.6rem; font-weight:800; color:var(--muted); margin-top:6px; text-align:center; line-height:1.2; }
+      .timeline-label.done   { color:var(--primary); }
+      .timeline-label.active { color:var(--accent); }
+
+      @media (max-width: 991.98px) {
+        .account-nav { position: static; margin-bottom: 30px; }
+      }
+      @media (max-width: 575.98px) {
+        .order-card-header { flex-direction: column; align-items: flex-start; }
+        .order-card-actions { flex-direction: column; align-items: stretch; }
+        .order-card-actions .btn-order-sm { text-align: center; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Preloader -->
+    <div id="preloader" aria-hidden="true">
+      <div class="loader-mark"><span></span><span></span><span></span></div>
+      <p>Furnora</p>
+    </div>
+
+    <!-- Custom cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-ring"></div>
+
+    <!-- Fixed Navigation -->
+    <header class="site-header">
+      <nav class="navbar navbar-expand-lg">
+        <div class="container">
+          <a class="navbar-brand" href="index.html" aria-label="Trang chủ Furnora">
+            <span class="brand-mark">F</span> Furnora
+          </a>
+
+          <button
+            class="navbar-toggler border-0 shadow-none"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#mainNav"
+            aria-controls="mainNav"
+            aria-expanded="false"
+            aria-label="Mở menu điều hướng"
+          >
+            <span class="navbar-toggler-icon"></span>
+          </button>
+
+          <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+              <li class="nav-item"><a class="nav-link" href="index.html">Trang chủ</a></li>
+              <li class="nav-item"><a class="nav-link" href="shop.html">Cửa hàng</a></li>
+              <li class="nav-item"><a class="nav-link" href="about.html">Giới thiệu</a></li>
+              <li class="nav-item"><a class="nav-link" href="contact.html">Liên hệ</a></li>
+            </ul>
+
+            <div class="nav-actions d-flex align-items-center gap-3">
+              <button class="icon-btn" aria-label="Tìm kiếm">
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </button>
+              <a href="cart.html" class="icon-btn position-relative" aria-label="Giỏ hàng">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span class="cart-count cart-count-js">0</span>
+              </a>
+              <!-- User account button — rendered by JS below -->
+              <button class="icon-btn" id="navUserBtn" aria-label="Tài khoản">
+                <i class="fa-regular fa-user"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Page Hero -->
+      <section class="page-hero">
+        <div class="container">
+          <span class="eyebrow">Tài khoản</span>
+          <h1>Đơn hàng của bạn.</h1>
+        </div>
+      </section>
+
+      <!-- Orders layout -->
+      <section class="orders-section">
+        <div class="container">
+          <div class="row g-4 g-lg-5">
+
+            <!-- Sidebar -->
+            <div class="col-lg-3">
+              <nav class="account-nav" aria-label="Menu tài khoản">
+                <div class="account-nav-header">
+                  <div class="user-avatar" id="sidebarAvatar">F</div>
+                  <strong id="sidebarName">Khách</strong>
+                  <span id="sidebarEmail">Chưa đăng nhập</span>
+                </div>
+                <ul>
+                  <li>
+                    <a href="login.html">
+                      <i class="fa-regular fa-user"></i>
+                      Thông tin cá nhân
+                    </a>
+                  </li>
+                  <li>
+                    <a href="wishlist.html">
+                      <i class="fa-regular fa-heart"></i>
+                      Danh sách yêu thích
+                    </a>
+                  </li>
+                  <li class="active">
+                    <a href="orders.html" aria-current="page">
+                      <i class="fa-solid fa-box"></i>
+                      Đơn hàng của tôi
+                    </a>
+                  </li>
+                  <li class="logout">
+                    <button type="button" id="logoutBtn">
+                      <i class="fa-solid fa-right-from-bracket"></i>
+                      Đăng xuất
+                    </button>
+                  </li>
+                </ul>
+              </nav>
+            </div>
+
+            <!-- Main content -->
+            <div class="col-lg-9">
+              <h2 class="h4 mb-4" style="font-family:'Manrope',sans-serif; font-weight:800; letter-spacing:-.02em;">
+                Đơn hàng của tôi
+              </h2>
+
+              <!-- Content rendered by JS -->
+              <div id="ordersRoot"></div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="row g-5">
+          <div class="col-lg-4">
+            <a class="navbar-brand footer-brand" href="index.html"><span class="brand-mark">F</span> Furnora</a>
+            <p class="footer-intro">Nội thất tự nhiên cho không gian sống chậm hơn, đẹp hơn.</p>
+            <div class="socials">
+              <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+              <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+              <a href="#" aria-label="Pinterest"><i class="fa-brands fa-pinterest-p"></i></a>
+              <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+            </div>
+          </div>
+          <div class="col-6 col-lg-2">
+            <h4>Cửa hàng</h4>
+            <ul>
+              <li><a href="shop.html">Tất cả sản phẩm</a></li>
+              <li><a href="shop.html">Phòng khách</a></li>
+              <li><a href="shop.html">Phòng ăn</a></li>
+              <li><a href="shop.html">Phòng ngủ</a></li>
+            </ul>
+          </div>
+          <div class="col-6 col-lg-2">
+            <h4>Về chúng tôi</h4>
+            <ul>
+              <li><a href="about.html">Câu chuyện</a></li>
+              <li><a href="about.html">Thủ công</a></li>
+              <li><a href="about.html">Vật liệu</a></li>
+              <li><a href="contact.html">Liên hệ</a></li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h4>Bản tin</h4>
+            <p>Sản phẩm mới và ý tưởng trang trí nhà, thỉnh thoảng thôi.</p>
+            <form class="newsletter-form footer-form">
+              <input type="email" class="form-control" placeholder="Địa chỉ email" />
+              <button class="btn btn-light-custom" type="submit">Đăng ký</button>
+            </form>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2045 Furnora. Bảo lưu mọi quyền.</span>
+          <span>Designed By <a href="https://htmlcodex.com">HTML Codex</a></span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Back to top -->
+    <button id="backToTop" class="back-to-top" aria-label="Lên đầu trang">
+      <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <!-- ── Cancel order modal ── -->
+    <div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:20px; border:0;">
+          <div class="modal-header border-0 pb-0">
+            <h5 class="modal-title" id="cancelModalLabel" style="font-weight:800;">Lý do hủy đơn hàng</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+          </div>
+          <div class="modal-body pt-2">
+            <p class="text-muted mb-3" style="font-size:.84rem;">
+              Vui lòng cho chúng tôi biết lý do để cải thiện dịch vụ.
+            </p>
+            <div class="cancel-reason-group mb-3">
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="cancelReason" id="reason1" value="Đổi ý" checked />
+                <label class="form-check-label" for="reason1">Đổi ý</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="cancelReason" id="reason2" value="Đặt nhầm sản phẩm" />
+                <label class="form-check-label" for="reason2">Đặt nhầm sản phẩm</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="cancelReason" id="reason3" value="Tìm được nơi khác rẻ hơn" />
+                <label class="form-check-label" for="reason3">Tìm được nơi khác rẻ hơn</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="cancelReason" id="reason4" value="Lý do khác" />
+                <label class="form-check-label" for="reason4">Lý do khác</label>
+              </div>
+            </div>
+            <label class="form-label" for="cancelNote" style="font-size:.72rem; font-weight:800; color:var(--primary); text-transform:uppercase; letter-spacing:.08em;">
+              Ghi chú thêm (tùy chọn)
+            </label>
+            <textarea
+              id="cancelNote"
+              class="form-control"
+              rows="3"
+              placeholder="Mô tả chi tiết lý do nếu muốn…"
+            ></textarea>
+          </div>
+          <div class="modal-footer border-0 pt-0">
+            <button type="button" class="btn btn-outline-custom btn-order-sm px-4" data-bs-dismiss="modal">Quay lại</button>
+            <button type="button" class="btn btn-primary-custom btn-order-sm px-4" id="confirmCancelBtn">Xác nhận hủy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Notification toast ── -->
+    <div class="toast-container">
+      <div id="notifToast" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+          <div class="toast-body" id="notifToastBody" style="font-size:.84rem; font-weight:600;">
+            Thông báo
+          </div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Đóng"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Template JS -->
+    <script src="js/main.js"></script>
+
+    <!-- Orders page script -->
+    <script>
+    (function () {
+      "use strict";
+
+      /* ── Helpers ── */
+      const SESSION_KEY = "furnoraSession";
+
+      function getSession() {
+        try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch { return null; }
+      }
+
+      function formatVND(amount) {
+        return amount.toLocaleString("vi-VN") + "đ";
+      }
+
+      /* ── Sample order data (giá theo VND nguyên) ── */
+      const SAMPLE_ORDERS = [
+        {
+          id: "FN-20250601-001",
+          date: "01/06/2025",
+          status: "Đang giao",
+          invoiceCode: "FN-INV-2025-A1B2C3D4",
+          products: [
+            { name: "Ghế bành Lena",   qty: 1, price: 10725000 },
+            { name: "Bàn phụ Milo",    qty: 2, price: 4725000  }
+          ],
+          shipping: 180000,
+          deliveryDate: "05/06/2025",
+          paymentMethod: "COD",
+          depositPaid: true
+        },
+        {
+          id: "FN-20250520-002",
+          date: "20/05/2025",
+          status: "Hoàn tất",
+          invoiceCode: "FN-INV-2025-E5F6G7H8",
+          products: [
+            { name: "Sofa 3 chỗ Cove", qty: 1, price: 32475000 }
+          ],
+          shipping: 286000,
+          deliveryDate: "25/05/2025",
+          paymentMethod: "QR",
+          depositPaid: false
+        }
+      ];
+
+      /* ── Status config ── */
+      const STATUS_CONFIG = {
+        "Đã cọc":          { cls: "status-da-coc",    icon: "fa-circle-check" },
+        "Đang giao":        { cls: "status-dang-giao", icon: "fa-truck" },
+        "Hoàn tất":         { cls: "status-hoan-tat",  icon: "fa-circle-check" },
+        "Đã hủy":           { cls: "status-da-huy",    icon: "fa-circle-xmark" },
+        "Chờ thanh toán":   { cls: "status-cho-tt",    icon: "fa-clock" }
+      };
+
+      function statusBadge(status) {
+        const cfg = STATUS_CONFIG[status] || { cls: "status-cho-tt", icon: "fa-circle" };
+        return `<span class="status-badge ${cfg.cls}">${status}</span>`;
+      }
+
+      /* ── Orders stored in memory (mutable) ── */
+      function loadOrders() {
+        const saved = localStorage.getItem("furnoraOrders");
+        if (saved) {
+          try { return JSON.parse(saved); } catch { }
+        }
+        // First visit: seed with sample data
+        const seed = SAMPLE_ORDERS.map(o => ({ ...o, products: o.products.map(p => ({ ...p })) }));
+        localStorage.setItem("furnoraOrders", JSON.stringify(seed));
+        return seed;
+      }
+      let orders = loadOrders();
+
+      function saveOrders() {
+        localStorage.setItem("furnoraOrders", JSON.stringify(orders));
+      }
+
+      /* ── Toast helper ── */
+      function showToast(msg, variant) {
+        const toastEl = document.getElementById("notifToast");
+        const toastBody = document.getElementById("notifToastBody");
+        // variant: "success" | "danger" | "warning" | default muted
+        const colorMap = { success: "#15803d", danger: "#b91c1c", warning: "#a16207" };
+        toastEl.style.background = colorMap[variant] || "var(--primary)";
+        toastEl.style.color = "white";
+        toastBody.textContent = msg;
+        bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 3200 }).show();
+      }
+
+      /* ── Timeline builder ── */
+      function buildTimeline(status) {
+        if (status === "Đã hủy" || status === "Hết hạn") {
+          return `<div style="display:flex;align-items:center;gap:8px;padding:10px 0;font-size:.78rem;font-weight:800;color:#b91c1c;">
+            <i class="fa-solid fa-circle-xmark"></i> Đơn ${status.toLowerCase()}
+          </div>`;
+        }
+        const steps = ["Chờ thanh toán","Đã cọc","Đã xác nhận","Đang giao","Hoàn tất"];
+        const idx = steps.indexOf(status);
+        return `<div class="order-timeline">${steps.map((s,i) => {
+          const cls = i < idx ? "done" : i === idx ? "active" : "";
+          return `<div class="timeline-step ${i < idx ? "done" : ""}">
+            <div class="timeline-dot ${cls}"></div>
+            <span class="timeline-label ${cls}">${s}</span>
+          </div>`;
+        }).join("")}</div>`;
+      }
+
+      /* ── Render ── */
+      function renderOrders() {
+        const root = document.getElementById("ordersRoot");
+        const session = getSession();
+
+        if (!session) {
+          root.innerHTML = `
+            <div class="login-prompt">
+              <i class="fa-regular fa-user"></i>
+              <h4>Vui lòng đăng nhập</h4>
+              <p>Đăng nhập để xem và theo dõi các đơn hàng của bạn.</p>
+              <a href="login.html" class="btn btn-primary-custom btn-order-sm px-5">Đăng nhập ngay</a>
+            </div>`;
+          return;
+        }
+
+        if (!orders.length) {
+          root.innerHTML = `
+            <div class="orders-empty">
+              <i class="fa-solid fa-box-open"></i>
+              <h4>Bạn chưa có đơn hàng nào.</h4>
+              <p>Khám phá bộ sưu tập nội thất và đặt hàng ngay hôm nay.</p>
+              <a href="shop.html" class="btn btn-primary-custom btn-order-sm px-5">Khám phá cửa hàng</a>
+            </div>`;
+          return;
+        }
+
+        const canCancel = s => s !== "Hoàn tất" && s !== "Đã hủy";
+
+        root.innerHTML = orders.map((order, idx) => {
+          const subtotal = order.products.reduce((s, p) => s + p.price * p.qty, 0);
+          const total    = subtotal + order.shipping;
+          const collapseId = `orderDetails_${idx}`;
+          const isDelivered = order.status === "Hoàn tất";
+          const isCancelled = order.status === "Đã hủy";
+
+          const productsHtml = order.products.map(p => `
+            <div class="order-product-row">
+              <span class="order-product-name">${p.name} <span class="text-muted fw-normal">x${p.qty}</span></span>
+              <span class="order-product-price">${formatVND(p.price * p.qty)}</span>
+            </div>`).join("");
+
+          const shippingLine = order.shipping > 0
+            ? `<div class="sub-line">Phí giao hàng: <span>${formatVND(order.shipping)}</span></div>`
+            : `<div class="sub-line">Giao hàng: <span>Miễn phí</span></div>`;
+
+          const deliveryLabel = isDelivered
+            ? `<i class="fa-solid fa-circle-check"></i> Đã giao ngày ${order.deliveryDate}`
+            : `<i class="fa-solid fa-truck"></i> Giao dự kiến ${order.deliveryDate}`;
+
+          const cancelBtn = canCancel(order.status)
+            ? `<button type="button" class="btn btn-outline-danger btn-order-sm" data-cancel-idx="${idx}">
+                 <i class="fa-solid fa-xmark me-1"></i>Hủy đơn
+               </button>`
+            : "";
+
+          const reasonLine = (order.status === "Đã hủy" && order.cancelReason)
+            ? `<div style="margin-top:4px;font-size:.75rem;color:#b91c1c;">
+                 <i class="fa-solid fa-circle-xmark me-1"></i>
+                 <strong>Lý do hủy:</strong> ${order.cancelReason}${order.cancelNote ? ` — ${order.cancelNote}` : ""}
+               </div>`
+            : "";
+          const refundNote = order.status === "Đã hủy"
+            ? `<div class="alert alert-warning py-2 px-3 mt-2 mb-0" style="font-size:.78rem;border-radius:10px;">
+                 <i class="fa-solid fa-rotate-left me-1"></i>
+                 Nhân viên sẽ hoàn tiền cho bạn trong vòng 3–5 ngày làm việc.
+                 ${reasonLine}
+               </div>`
+            : "";
+
+          const invoiceLine = order.invoiceCode
+            ? `<div class="order-delivery mt-1">
+                 <i class="fa-solid fa-file-invoice"></i>
+                 Mã hóa đơn: <code style="font-size:.78rem;color:var(--accent);font-weight:800;">${order.invoiceCode}</code>
+                 &nbsp;<a href="invoice-check.html" style="font-size:.72rem;" class="text-link">Xác minh</a>
+               </div>`
+            : "";
+
+          return `
+            <article class="order-card">
+              <div class="order-card-header">
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                  <span class="order-code">#${order.id}</span>
+                  ${statusBadge(order.status)}
+                </div>
+                <div class="order-meta">
+                  <span><i class="fa-regular fa-calendar me-1"></i>${order.date}</span>
+                  <span>${order.products.length} sản phẩm</span>
+                </div>
+              </div>
+
+              <!-- Collapsible details -->
+              <div class="collapse show" id="${collapseId}">
+                <div class="order-card-body">
+                  ${buildTimeline(order.status)}
+                  <div class="order-products">${productsHtml}</div>
+                  <div class="order-totals">
+                    <div class="sub-line">Tạm tính: <span>${formatVND(subtotal)}</span></div>
+                    ${shippingLine}
+                    <div class="order-total-final">Tổng cộng: ${formatVND(total)}</div>
+                  </div>
+                  <div class="order-delivery">${deliveryLabel}</div>
+                  ${invoiceLine}
+                  ${refundNote}
+                </div>
+              </div>
+
+              <div class="order-card-actions">
+                <button
+                  type="button"
+                  class="btn btn-outline-custom btn-order-sm"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#${collapseId}"
+                  aria-expanded="true"
+                  aria-controls="${collapseId}"
+                  data-toggle-label-open="Ẩn chi tiết"
+                  data-toggle-label-close="Xem chi tiết"
+                >
+                  <i class="fa-solid fa-eye me-1"></i>Xem chi tiết
+                </button>
+                ${cancelBtn}
+                <button type="button" class="btn btn-light-custom btn-order-sm border" data-download-idx="${idx}">
+                  <i class="fa-solid fa-file-invoice me-1"></i>Tải hóa đơn
+                </button>
+              </div>
+            </article>`;
+        }).join("");
+
+        attachOrderEvents();
+      }
+
+      /* ── Event wiring (re-runs after each render) ── */
+      let pendingCancelIdx = null;
+      const cancelModal = new bootstrap.Modal(document.getElementById("cancelModal"));
+
+      function attachOrderEvents() {
+        /* Cancel buttons */
+        document.querySelectorAll("[data-cancel-idx]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            pendingCancelIdx = parseInt(btn.dataset.cancelIdx, 10);
+            // Reset form
+            document.querySelectorAll('input[name="cancelReason"]')[0].checked = true;
+            document.getElementById("cancelNote").value = "";
+            cancelModal.show();
+          });
+        });
+
+        /* Download buttons */
+        document.querySelectorAll("[data-download-idx]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            showToast("Chức năng đang phát triển. Vui lòng thử lại sau.", "warning");
+          });
+        });
+
+        /* Toggle button label on collapse */
+        document.querySelectorAll("[data-bs-toggle='collapse'][data-toggle-label-open]").forEach(btn => {
+          const target = document.querySelector(btn.dataset.bsTarget);
+          if (!target) return;
+          function syncLabel() {
+            const isOpen = target.classList.contains("show");
+            if (isOpen) {
+              btn.innerHTML = '<i class="fa-solid fa-eye-slash me-1"></i>Ẩn chi tiết';
+            } else {
+              btn.innerHTML = '<i class="fa-solid fa-eye me-1"></i>Xem chi tiết';
+            }
+          }
+          target.addEventListener("show.bs.collapse", syncLabel);
+          target.addEventListener("hide.bs.collapse", syncLabel);
+        });
+      }
+
+      /* Confirm cancel */
+      document.getElementById("confirmCancelBtn").addEventListener("click", () => {
+        if (pendingCancelIdx === null) return;
+        const checkedReason = document.querySelector('input[name="cancelReason"]:checked');
+        const selectedReason = checkedReason ? checkedReason.value : "";
+        const noteText = document.getElementById("cancelNote").value.trim();
+        orders[pendingCancelIdx].status = "Đã hủy";
+        orders[pendingCancelIdx].cancelReason = selectedReason;
+        orders[pendingCancelIdx].cancelNote   = noteText;
+        saveOrders();
+        cancelModal.hide();
+        renderOrders();
+        showToast("Đơn hàng đã được hủy thành công.", "danger");
+        pendingCancelIdx = null;
+      });
+
+      /* ── Nav user button ── */
+      function setupNavUser() {
+        const btn = document.getElementById("navUserBtn");
+        if (!btn) return;
+        const session = getSession();
+        if (session) {
+          btn.setAttribute("aria-label", "Tài khoản");
+          btn.title = "Tài khoản";
+          btn.addEventListener("click", () => { window.location.href = "orders.html"; });
+        } else {
+          btn.addEventListener("click", () => { window.location.href = "login.html"; });
+        }
+      }
+
+      /* ── Sidebar user info ── */
+      function setupSidebar() {
+        const session = getSession();
+        const avatarEl = document.getElementById("sidebarAvatar");
+        const nameEl   = document.getElementById("sidebarName");
+        const emailEl  = document.getElementById("sidebarEmail");
+        if (session) {
+          const name  = session.name  || session.fullName || "Khách hàng";
+          const email = session.email || "";
+          if (avatarEl) avatarEl.textContent = name.charAt(0).toUpperCase();
+          if (nameEl)   nameEl.textContent   = name;
+          if (emailEl)  emailEl.textContent  = email;
+        }
+      }
+
+      /* ── Logout ── */
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        localStorage.removeItem(SESSION_KEY);
+        window.location.href = "index.html";
+      });
+
+      /* ── Boot ── */
+      setupNavUser();
+      setupSidebar();
+      renderOrders();
+    })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,785 @@
+﻿<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Furnora – Thanh toán đơn hàng nội thất trực tuyến." />
+    <title>Furnora - Thanh toán</title>
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Bootstrap + Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet" />
+
+    <!-- Template CSS -->
+    <link rel="stylesheet" href="css/style.css" />
+
+    <!-- Scoped styles for new checkout elements -->
+    <style>
+      /* ── Voucher row ───────────────────────────────────────────── */
+      .voucher-row {
+        display: flex;
+        gap: 10px;
+        margin-top: 4px;
+      }
+      .voucher-row .form-control {
+        flex: 1;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        font-weight: 700;
+      }
+      .voucher-row .btn {
+        white-space: nowrap;
+        padding: 10px 20px;
+        font-size: .82rem;
+      }
+      .voucher-msg {
+        font-size: .78rem;
+        font-weight: 700;
+        margin-top: 8px;
+        min-height: 1.4em;
+      }
+      .voucher-msg.success { color: #3a7d44; }
+      .voucher-msg.error   { color: #c0392b; }
+
+      /* ── Install-date note ─────────────────────────────────────── */
+      .install-note {
+        font-size: .78rem;
+        color: var(--muted);
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .install-note i { color: var(--accent); }
+      .date-error {
+        font-size: .78rem;
+        font-weight: 700;
+        color: #c0392b;
+        margin-top: 8px;
+        display: none;
+      }
+      .date-error.show { display: block; }
+
+      /* ── Countdown timer bar ───────────────────────────────────── */
+      .timer-bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: rgba(63, 74, 60, .07);
+        border-radius: 12px;
+        padding: 10px 14px;
+        margin-top: 14px;
+        font-size: .78rem;
+        font-weight: 700;
+        color: var(--primary);
+      }
+      .timer-bar i { color: var(--accent); }
+      .timer-bar .timer-digits {
+        font-family: "DM Serif Display", serif;
+        font-size: 1.05rem;
+        letter-spacing: .04em;
+      }
+      .timer-bar.urgent .timer-digits { color: #c0392b; }
+
+      /* ── Deposit note ──────────────────────────────────────────── */
+      .deposit-note {
+        background: rgba(184, 107, 75, .08);
+        border-left: 3px solid var(--accent);
+        border-radius: 0 10px 10px 0;
+        padding: 10px 14px;
+        font-size: .78rem;
+        color: var(--text);
+        margin-top: 10px;
+        display: none;
+      }
+      .deposit-note.show { display: block; }
+      .deposit-note strong { color: var(--accent); }
+
+      /* ── Payment now note ──────────────────────────────────────── */
+      .pay-now-note {
+        background: rgba(63, 74, 60, .07);
+        border-left: 3px solid var(--primary);
+        border-radius: 0 10px 10px 0;
+        padding: 10px 14px;
+        font-size: .78rem;
+        color: var(--text);
+        margin-top: 10px;
+        display: none;
+      }
+      .pay-now-note.show { display: block; }
+
+      /* ── Summary voucher & tiền cọc lines ─────────────────────── */
+      .summary-line.discount strong { color: #3a7d44; }
+      .summary-line.deposit-line { display: none; }
+      .summary-line.deposit-line.show { display: flex; }
+
+      /* ── Checkout card spacing helper ─────────────────────────── */
+      .checkout-card + .checkout-card { margin-top: 0; }
+
+      /* ── Active payment option highlight ──────────────────────── */
+      .payment-option input[type="radio"] { accent-color: var(--accent); }
+      .payment-option.selected {
+        border-color: var(--accent);
+        background: rgba(184, 107, 75, .04);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Preloader -->
+    <div id="preloader" aria-hidden="true">
+      <div class="loader-mark"><span></span><span></span><span></span></div>
+      <p>Furnora</p>
+    </div>
+
+    <!-- Custom cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-ring"></div>
+
+    <!-- Fixed Navigation -->
+    <header class="site-header">
+      <nav class="navbar navbar-expand-lg">
+        <div class="container">
+          <a class="navbar-brand" href="index.html"><span class="brand-mark">F</span> Furnora</a>
+          <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+              <li class="nav-item"><a class="nav-link" href="index.html">Trang chủ</a></li>
+              <li class="nav-item"><a class="nav-link active" href="shop.html">Cửa hàng</a></li>
+              <li class="nav-item"><a class="nav-link" href="about.html">Giới thiệu</a></li>
+              <li class="nav-item"><a class="nav-link" href="contact.html">Liên hệ</a></li>
+            </ul>
+            <div class="nav-actions d-flex align-items-center gap-3">
+              <a href="cart.html" class="icon-btn position-relative" aria-label="Giỏ hàng">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span class="cart-count cart-count-js">0</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Page Hero -->
+      <section class="page-hero">
+        <div class="container">
+          <span class="eyebrow">Đặt hàng</span>
+          <h1>Thanh toán đơn hàng.</h1>
+          <p>Điền thông tin giao hàng và chọn phương thức thanh toán phù hợp với bạn.</p>
+        </div>
+      </section>
+
+      <!-- Checkout -->
+      <section class="checkout-section">
+        <div class="container">
+
+          <!-- ══ Main checkout grid ══════════════════════════════════ -->
+          <div id="checkoutContent" class="checkout-grid">
+
+            <!-- ── LEFT COLUMN ──────────────────────────────────── -->
+            <div class="d-grid gap-4">
+
+              <!-- 1. Thông tin giao hàng -->
+              <div class="checkout-card">
+                <h3>Thông tin giao hàng</h3>
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label class="form-label" for="recipientName">Họ tên người nhận <span class="text-danger">*</span></label>
+                    <input id="recipientName" class="form-control" type="text" placeholder="Nguyễn Văn A" required />
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label" for="recipientPhone">Số điện thoại <span class="text-danger">*</span></label>
+                    <input id="recipientPhone" class="form-control" type="tel" placeholder="09xxxxxxxx" required />
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label" for="recipientAddress">Địa chỉ giao hàng <span class="text-danger">*</span></label>
+                    <input id="recipientAddress" class="form-control" type="text" placeholder="Số nhà, tên đường, phường/xã" required />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="recipientDistrict">Quận/Huyện <span class="text-danger">*</span></label>
+                    <input id="recipientDistrict" class="form-control" type="text" placeholder="Quận 1" required />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="recipientCity">Thành phố/Tỉnh <span class="text-danger">*</span></label>
+                    <input id="recipientCity" class="form-control" type="text" placeholder="TP. Hồ Chí Minh" required />
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Khoảng cách giao hàng (km)</label>
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                      <input id="deliveryKm" class="form-control" type="number" min="1" max="200" value="5" style="max-width:120px;" placeholder="km" />
+                      <button type="button" id="calcShipping" class="btn btn-outline-custom" style="font-size:.8rem;padding:10px 16px;">
+                        <i class="fa-solid fa-calculator me-1"></i>Tính phí ship
+                      </button>
+                      <span id="shippingCalcResult" style="font-size:.82rem;font-weight:800;color:var(--primary);"></span>
+                    </div>
+                    <span id="deliveryEstimate" style="font-size:.78rem;color:var(--muted);display:block;margin-top:6px;"></span>
+                    <p class="install-note mt-2 mb-0">
+                      <i class="fa-solid fa-circle-info"></i>
+                      Phí tính theo QĐ07: 4km đầu 180.000đ, km 5–10 thêm 14.000đ/km, từ km 11 thêm 11.000đ/km.
+                    </p>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label" for="orderNote">Ghi chú <span class="fw-normal text-muted">(tùy chọn)</span></label>
+                    <textarea id="orderNote" class="form-control" rows="3" placeholder="Giao giờ hành chính, để tại bảo vệ, v.v."></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. Chọn ngày lắp đặt -->
+              <div class="checkout-card">
+                <h3>Chọn ngày lắp đặt</h3>
+                <label class="form-label" for="installDate">Ngày lắp đặt mong muốn <span class="text-danger">*</span></label>
+                <input id="installDate" class="form-control" type="date" required />
+                <!-- Slot capacity indicator -->
+                <div id="slotIndicator" style="display:none;margin-top:10px;padding:10px 14px;border-radius:12px;font-size:.78rem;font-weight:700;"></div>
+                <p class="install-note mt-2 mb-0">
+                  <i class="fa-solid fa-circle-info"></i>
+                  Chỉ nhận đơn <strong>Thứ Ba đến Chủ Nhật</strong>. Mỗi ngày tối đa <strong>5 đơn</strong> (5 đội lắp).
+                </p>
+                <p id="dateError" class="date-error">
+                  <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                  Chúng tôi không làm việc vào Thứ Hai, vui lòng chọn ngày khác.
+                </p>
+              </div>
+
+              <!-- 3. Mã giảm giá -->
+              <div class="checkout-card">
+                <h3>Mã giảm giá</h3>
+                <label class="form-label" for="voucherInput">Nhập mã khuyến mãi</label>
+                <div class="voucher-row">
+                  <input id="voucherInput" class="form-control" type="text" placeholder="VD: FURNORA10" maxlength="20" />
+                  <button id="applyVoucher" class="btn btn-outline-custom" type="button">Áp dụng</button>
+                </div>
+                <p id="voucherMsg" class="voucher-msg"></p>
+                <!-- Voucher conditions info -->
+                <div style="font-size:.72rem;color:var(--muted);margin-top:8px;padding:10px 12px;background:var(--secondary);border-radius:10px;line-height:1.6;">
+                  <strong style="color:var(--primary);">Mã FURNORA10:</strong> Giảm 10% · Đơn tối thiểu 5.000.000 ₫ · Giảm tối đa 2.000.000 ₫ · Hạn 31/12/2025 · Mỗi khách dùng 1 lần
+                </div>
+              </div>
+
+              <!-- 4. Phương thức thanh toán -->
+              <div class="checkout-card">
+                <h3>Phương thức thanh toán</h3>
+
+                <label class="payment-option" id="optionQR">
+                  <span>
+                    <strong><i class="fa-solid fa-qrcode me-2"></i>QR (VietQR)</strong>
+                    <span>Thanh toán toàn bộ ngay bằng mã VietQR</span>
+                  </span>
+                  <input type="radio" name="payment" value="qr" checked />
+                </label>
+
+                <label class="payment-option" id="optionCOD">
+                  <span>
+                    <strong><i class="fa-solid fa-truck me-2"></i>Thanh toán khi nhận hàng (COD)</strong>
+                    <span>Đặt cọc 10% trước, trả phần còn lại khi nhận hàng</span>
+                  </span>
+                  <input type="radio" name="payment" value="cod" />
+                </label>
+
+                <!-- Payment notes (toggled by JS) -->
+                <div id="payNowNote" class="pay-now-note show">
+                  <i class="fa-solid fa-bolt me-1"></i>
+                  <strong>Thanh toán ngay</strong> – Mã QR sẽ được gửi sau khi xác nhận đơn hàng.
+                </div>
+                <div id="depositNote" class="deposit-note">
+                  <i class="fa-solid fa-piggy-bank me-1"></i>
+                  Tiền cọc 10%: <strong id="depositAmt">0 ₫</strong>. Phần còn lại thanh toán khi nhận hàng.
+                </div>
+              </div>
+
+            </div><!-- /LEFT COLUMN -->
+
+            <!-- ── RIGHT COLUMN – Order summary ─────────────────── -->
+            <aside class="checkout-card" style="align-self: start; position: sticky; top: 110px;">
+              <span class="eyebrow">Đơn hàng của bạn</span>
+
+              <!-- Items from cart (rendered by main.js renderCheckout) -->
+              <div id="checkoutItems" class="checkout-items"></div>
+
+              <!-- Summary lines -->
+              <div class="summary-line">
+                <span>Tạm tính</span>
+                <strong id="checkoutSubtotal">0 ₫</strong>
+              </div>
+              <div class="summary-line">
+                <span>
+                  Phí vận chuyển
+                  <small class="d-block fw-normal" style="font-size:.68rem; color:var(--muted);">Tính chính xác sau khi xác nhận địa chỉ</small>
+                </span>
+                <strong id="checkoutDelivery">180.000 ₫</strong>
+              </div>
+              <div class="summary-line discount" id="discountLine" style="display:none;">
+                <span>Giảm giá voucher</span>
+                <strong id="checkoutDiscount">0 ₫</strong>
+              </div>
+              <div class="summary-line deposit-line" id="depositSummaryLine">
+                <span>Tiền cọc (10%)</span>
+                <strong id="checkoutDeposit">0 ₫</strong>
+              </div>
+              <div class="summary-line total">
+                <span>Tổng cộng</span>
+                <strong id="checkoutTotal">0 ₫</strong>
+              </div>
+
+              <!-- Place order button -->
+              <button id="placeOrder" class="btn btn-primary-custom w-100 mt-3">
+                <i class="fa-solid fa-check me-2"></i>Xác nhận đặt hàng
+              </button>
+
+              <!-- Countdown timer -->
+              <div class="timer-bar" id="timerBar">
+                <i class="fa-regular fa-clock"></i>
+                <span>Giỏ hàng được giữ trong</span>
+                <span class="timer-digits" id="timerDigits">15:00</span>
+              </div>
+
+              <p class="small text-muted mt-3 mb-0 text-center">
+                Bằng cách đặt hàng, bạn đồng ý với
+                <a href="#" class="text-link">chính sách giao hàng</a>
+                và
+                <a href="#" class="text-link">điều khoản đổi trả</a> của Furnora.
+              </p>
+            </aside>
+
+          </div><!-- /checkout-grid -->
+
+          <!-- ══ Order success state ════════════════════════════════ -->
+          <div id="orderSuccess" class="order-success">
+            <div class="success-icon"><i class="fa-solid fa-check"></i></div>
+            <span class="eyebrow">Đặt hàng thành công</span>
+            <h2>Cảm ơn bạn đã mua hàng tại Furnora!</h2>
+            <p>Chúng tôi sẽ liên hệ xác nhận đơn hàng sớm nhất. Vui lòng giữ máy để nhận cuộc gọi từ đội ngũ Furnora.</p>
+            <a href="shop.html" class="btn btn-primary-custom">Tiếp tục mua sắm</a>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="row g-5">
+          <div class="col-lg-4">
+            <a class="navbar-brand footer-brand" href="index.html"><span class="brand-mark">F</span> Furnora</a>
+            <p class="footer-intro">Nội thất Furnora – không gian sống tinh tế, bền vững và mang đậm phong cách Việt.</p>
+            <div class="socials">
+              <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+              <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+              <a href="#" aria-label="Pinterest"><i class="fa-brands fa-pinterest-p"></i></a>
+            </div>
+          </div>
+          <div class="col-6 col-lg-2">
+            <h4>Cửa hàng</h4>
+            <ul>
+              <li><a href="shop.html">Tất cả sản phẩm</a></li>
+              <li><a href="shop.html">Phòng khách</a></li>
+              <li><a href="shop.html">Phòng ăn</a></li>
+              <li><a href="shop.html">Phòng ngủ</a></li>
+            </ul>
+          </div>
+          <div class="col-6 col-lg-2">
+            <h4>Giới thiệu</h4>
+            <ul>
+              <li><a href="about.html">Câu chuyện</a></li>
+              <li><a href="about.html">Tay nghề thủ công</a></li>
+              <li><a href="about.html">Vật liệu</a></li>
+              <li><a href="contact.html">Tin tức</a></li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h4>Bản tin</h4>
+            <p>Cập nhật sản phẩm mới và ý tưởng trang trí nhà.</p>
+            <form class="newsletter-form footer-form">
+              <input type="email" class="form-control" placeholder="Địa chỉ email" required />
+              <button class="btn btn-light-custom" type="submit">Đăng ký</button>
+            </form>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2045 Furnora. Bảo lưu mọi quyền.</span>
+          <span>Designed By <a href="https://htmlcodex.com">HTML Codex</a></span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Back to top -->
+    <button id="backToTop" class="back-to-top" aria-label="Lên đầu trang"><i class="fa-solid fa-arrow-up"></i></button>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Template JS (handles preloader, cursor, cart count, renderCheckout IIFE) -->
+    <script src="js/main.js"></script>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         Checkout page enhancements
+         Runs AFTER main.js so renderCheckout() has already executed.
+         All cart data is read from localStorage via the same CART_KEY
+         used in main.js; we do NOT redeclare it here.
+    ═══════════════════════════════════════════════════════════════ -->
+    <script>
+    (function () {
+      "use strict";
+
+      /* ── helpers ───────────────────────────────────────────────── */
+      const CART_KEY = "furnoraCart";
+      const getCart  = () => JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+
+      /* ── Sản phẩm yêu cầu đặt cọc (QĐ10, QĐ11) ─────────────────
+         Admin đánh dấu; hàng nhỏ như gương (wren) không cần cọc.    */
+      const DEPOSIT_REQUIRED = new Set([
+        "nora","cove","owen","sage","theo","iris","elio","arlo","lena","mara","milo",
+        "pkg-studio-25","pkg-apt-60","pkg-penthouse-120"
+      ]);
+
+      function vnd(value) { return Number(value).toLocaleString("vi-VN") + " ₫"; }
+      function getSubtotalVND() {
+        return getCart().reduce((sum, item) => sum + item.price * item.qty, 0);
+      }
+
+      /* ── QĐ07: Tính phí vận chuyển theo km ─────────────────────── */
+      function calcShippingFee(km) {
+        km = Math.ceil(km); // làm tròn lên
+        if (km <= 0) return 0;
+        let fee = 180000; // 4km đầu
+        if (km > 4) fee += Math.min(km - 4, 6) * 14000; // km 5–10
+        if (km > 10) fee += (km - 10) * 11000;           // km 11+
+        return fee;
+      }
+
+      let shippingFee = 180000; // đồng bộ với giỏ hàng; cập nhật khi nhập km
+      let discountPct = 0;
+      let discountMax = 0; // giảm tối đa (đồng)
+      let paymentMode = "qr";
+
+      /* ── Voucher config (demo) ──────────────────────────────────── */
+      const VOUCHERS = {
+        "FURNORA10": { pct: 10, minOrder: 5000000, maxDiscount: 2000000, expiry: "2026-12-31", used: false }
+      };
+
+      /* ── Summary updater ────────────────────────────────────────── */
+      function updateSummary() {
+        const subtotal    = getSubtotalVND();
+        let   discountAmt = Math.round(subtotal * discountPct / 100);
+        if (discountMax > 0) discountAmt = Math.min(discountAmt, discountMax);
+        const afterDiscount = subtotal - discountAmt;
+        const total         = afterDiscount + shippingFee;
+
+        // Deposit = 10% of discounted price of deposit-required items only
+        const cart = getCart();
+        const depositBase = cart.reduce((sum, item) => {
+          if (!DEPOSIT_REQUIRED.has(item.id)) return sum;
+          return sum + item.price * item.qty;
+        }, 0);
+        let discountRatioForDeposit = discountPct > 0 ? (1 - discountPct / 100) : 1;
+        const deposit = Math.round(depositBase * discountRatioForDeposit * 0.10);
+
+        const el = id => document.getElementById(id);
+        if (el("checkoutSubtotal")) el("checkoutSubtotal").textContent = vnd(subtotal);
+        if (el("checkoutDelivery")) el("checkoutDelivery").textContent = vnd(shippingFee);
+
+        const discLine = el("discountLine");
+        const elDisc   = el("checkoutDiscount");
+        if (discLine && elDisc) {
+          if (discountPct > 0) {
+            discLine.style.display = "flex";
+            elDisc.textContent = "−" + vnd(discountAmt);
+          } else {
+            discLine.style.display = "none";
+          }
+        }
+
+        const depLine = el("depositSummaryLine");
+        const elDep   = el("checkoutDeposit");
+        if (depLine && elDep) {
+          depLine.classList.toggle("show", paymentMode === "cod");
+          elDep.textContent = vnd(deposit);
+        }
+        if (el("depositAmt")) el("depositAmt").textContent = vnd(deposit);
+        if (el("checkoutTotal")) el("checkoutTotal").textContent = vnd(total);
+      }
+
+      /* ── Tính phí ship ──────────────────────────────────────────── */
+      function initShippingCalc() {
+        const btn    = document.getElementById("calcShipping");
+        const kmIn   = document.getElementById("deliveryKm");
+        const result = document.getElementById("shippingCalcResult");
+        if (!btn) return;
+        btn.addEventListener("click", () => {
+          const km = parseFloat(kmIn?.value) || 5;
+          shippingFee = calcShippingFee(km);
+          if (result) result.textContent = "→ " + vnd(shippingFee);
+          const estEl = document.getElementById("deliveryEstimate");
+          if (estEl) {
+            const days = 3 + Math.ceil(km / 20); // rough estimate
+            const estDate = new Date();
+            estDate.setDate(estDate.getDate() + days);
+            estEl.textContent = "Dự kiến giao: " + estDate.toLocaleDateString("vi-VN");
+          }
+          updateSummary();
+        });
+      }
+
+      /* ── Ngày lắp + kiểm tra slot ────────────────────────────────── */
+      /* Mô phỏng: lưu số đơn đã đặt mỗi ngày vào localStorage */
+      function getSlots() {
+        return JSON.parse(localStorage.getItem("furnoraSlots") || "{}");
+      }
+
+      function initDatePicker() {
+        const input     = document.getElementById("installDate");
+        const errEl     = document.getElementById("dateError");
+        const slotEl    = document.getElementById("slotIndicator");
+        if (!input) return;
+
+        const today    = new Date();
+        const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
+        const maxDate  = new Date(today); maxDate.setDate(today.getDate() + 60);
+        const toISO    = d => d.toISOString().split("T")[0];
+        input.min = toISO(tomorrow);
+        input.max = toISO(maxDate);
+
+        input.addEventListener("change", function () {
+          const [y, m, d] = this.value.split("-").map(Number);
+          const sel = new Date(y, m - 1, d);
+          const dow = sel.getDay(); // 1=Mon
+
+          if (dow === 1) {
+            errEl?.classList.add("show");
+            if (errEl) errEl.textContent = "⚠ Chúng tôi không làm việc vào Thứ Hai, vui lòng chọn ngày khác.";
+            this.setCustomValidity("Không làm việc Thứ Hai");
+            if (slotEl) slotEl.style.display = "none";
+            return;
+          }
+          errEl?.classList.remove("show");
+          this.setCustomValidity("");
+
+          // Kiểm tra slot (tối đa 5 đơn/ngày)
+          const slots = getSlots();
+          const taken = slots[this.value] || 0;
+          const left  = 5 - taken;
+          if (slotEl) {
+            slotEl.style.display = "block";
+            if (left <= 0) {
+              slotEl.style.background = "#fee2e2";
+              slotEl.style.color      = "#b91c1c";
+              slotEl.textContent      = "⚠ Ngày này đã đủ 5 đơn. Vui lòng chọn ngày khác.";
+              this.setCustomValidity("Hết slot");
+            } else if (left <= 2) {
+              slotEl.style.background = "#ffedd5";
+              slotEl.style.color      = "#c2410c";
+              slotEl.textContent      = `⚡ Còn ${left} slot trong ngày này.`;
+              this.setCustomValidity("");
+            } else {
+              slotEl.style.background = "#dcfce7";
+              slotEl.style.color      = "#15803d";
+              slotEl.textContent      = `✓ Còn ${left}/5 slot trong ngày này.`;
+              this.setCustomValidity("");
+            }
+          }
+        });
+      }
+
+      /* ── Voucher ─────────────────────────────────────────────────── */
+      function initVoucher() {
+        const btn   = document.getElementById("applyVoucher");
+        const input = document.getElementById("voucherInput");
+        const msg   = document.getElementById("voucherMsg");
+        if (!btn) return;
+
+        btn.addEventListener("click", () => {
+          const code = input.value.trim().toUpperCase();
+          if (!code) { setMsg(msg, "Vui lòng nhập mã giảm giá.", "error"); return; }
+
+          const v = VOUCHERS[code];
+          if (!v) { setMsg(msg, "Mã không tồn tại.", "error"); discountPct = 0; discountMax = 0; updateSummary(); return; }
+
+          const subtotal = getSubtotalVND();
+          if (subtotal < v.minOrder) {
+            setMsg(msg, `Đơn tối thiểu ${vnd(v.minOrder)} để dùng mã này (đơn hiện tại ${vnd(subtotal)}).`, "error");
+            discountPct = 0; discountMax = 0; updateSummary(); return;
+          }
+          const today = new Date().toISOString().slice(0,10);
+          if (today > v.expiry) { setMsg(msg, "Mã đã hết hạn sử dụng.", "error"); return; }
+          if (v.used)           { setMsg(msg, "Mã đã được sử dụng.", "error"); return; }
+
+          discountPct = v.pct;
+          discountMax = v.maxDiscount;
+          const rawDiscount = Math.min(Math.round(subtotal * v.pct / 100), v.maxDiscount);
+          setMsg(msg, `✓ Áp dụng thành công! Giảm ${v.pct}% (tối đa ${vnd(v.maxDiscount)}) → tiết kiệm ${vnd(rawDiscount)}.`, "success");
+          btn.textContent = "Đã áp dụng"; btn.disabled = true; input.disabled = true;
+          updateSummary();
+        });
+        input.addEventListener("keydown", e => { if (e.key === "Enter") btn.click(); });
+      }
+
+      function setMsg(el, text, type) {
+        if (!el) return;
+        el.textContent = text;
+        el.className   = "voucher-msg " + (type === "success" ? "success" : "error");
+      }
+
+      /* ── Payment method ──────────────────────────────────────────── */
+      function initPaymentToggle() {
+        const radios = document.querySelectorAll('input[name="payment"]');
+        function apply(value) {
+          paymentMode = value;
+          document.querySelectorAll(".payment-option").forEach(el => el.classList.remove("selected"));
+          document.querySelector('input[name="payment"]:checked')?.closest(".payment-option")?.classList.add("selected");
+          document.getElementById("payNowNote")?.classList.toggle("show",  value === "qr");
+          document.getElementById("depositNote")?.classList.toggle("show", value === "cod");
+          updateSummary();
+        }
+        radios.forEach(r => r.addEventListener("change", () => apply(r.value)));
+        apply("qr");
+      }
+
+      /* ── 15-min timer gắn với sessionStorage ─────────────────────── */
+      function initTimer() {
+        const digits = document.getElementById("timerDigits");
+        const bar    = document.getElementById("timerBar");
+        if (!digits) return;
+
+        const KEY     = "furnoraCartExpiry";
+        const FIFTEEN = 15 * 60 * 1000;
+        let expiry    = parseInt(sessionStorage.getItem(KEY) || "0", 10);
+        // Only set new expiry if none exists yet (first time on checkout page)
+        if (!expiry) {
+          expiry = Date.now() + FIFTEEN;
+          sessionStorage.setItem(KEY, String(expiry));
+        }
+        // If already expired, show expired state immediately without renewing
+
+        const showExpired = () => {
+          digits.textContent = "00:00";
+          bar?.classList.add("urgent");
+          // Lock the place order button
+          const placeBtn = document.getElementById("placeOrder");
+          if (placeBtn) {
+            placeBtn.disabled = true;
+            placeBtn.innerHTML = '<i class="fa-solid fa-clock me-2"></i>Đơn hàng đã hết hạn';
+          }
+          // Show expired notice
+          const expiredNotice = document.createElement("div");
+          expiredNotice.style.cssText = "background:#fee2e2;color:#b91c1c;border-radius:12px;padding:12px 16px;margin-top:12px;font-size:.82rem;font-weight:700;text-align:center;";
+          expiredNotice.innerHTML = '⚠ Thời gian giữ hàng đã hết. <a href="cart.html" style="color:inherit;font-weight:800;text-decoration:underline;">Quay lại giỏ hàng</a> để đặt lại.';
+          bar?.insertAdjacentElement("afterend", expiredNotice);
+        };
+
+        const tick = () => {
+          const left = expiry - Date.now();
+          if (left <= 0) {
+            showExpired();
+            return; // stop tick
+          }
+          const mm = String(Math.floor(left / 60000)).padStart(2, "0");
+          const ss = String(Math.floor((left % 60000) / 1000)).padStart(2, "0");
+          digits.textContent = `${mm}:${ss}`;
+          if (left <= 120000) bar?.classList.add("urgent");
+          setTimeout(tick, 500);
+        };
+        tick();
+      }
+
+      /* ── Place order ─────────────────────────────────────────────── */
+      function initPlaceOrder() {
+        const btn = document.getElementById("placeOrder");
+        if (!btn) return;
+        btn.addEventListener("click", () => {
+          if (!getCart().length) return;
+          const required = ["recipientName","recipientPhone","recipientAddress","recipientDistrict","recipientCity","installDate"];
+          let ok = true;
+          required.forEach(id => {
+            const el = document.getElementById(id);
+            if (!el || !el.value.trim()) { el?.classList.add("is-invalid"); ok = false; }
+            else el.classList.remove("is-invalid");
+          });
+          const dateEl = document.getElementById("installDate");
+          if (dateEl?.value) {
+            const [y,m,d] = dateEl.value.split("-").map(Number);
+            if (new Date(y,m-1,d).getDay() === 1) ok = false;
+            // Check slot
+            const slots = getSlots();
+            if ((slots[dateEl.value] || 0) >= 5) ok = false;
+          }
+          if (!ok) { document.querySelector(".is-invalid, .date-error.show")?.scrollIntoView({behavior:"smooth",block:"center"}); return; }
+
+          // Ghi nhận slot
+          const dateVal = dateEl?.value;
+          if (dateVal) {
+            const slots = getSlots();
+            slots[dateVal] = (slots[dateVal] || 0) + 1;
+            localStorage.setItem("furnoraSlots", JSON.stringify(slots));
+          }
+
+          sessionStorage.removeItem("furnoraCartExpiry");
+          localStorage.removeItem(CART_KEY);
+          document.getElementById("checkoutContent")?.classList.add("d-none");
+
+          // Build new order object
+          const cart = getCart();
+          const subtotal = getSubtotalVND();
+          let discountAmt = Math.round(subtotal * discountPct / 100);
+          if (discountMax > 0) discountAmt = Math.min(discountAmt, discountMax);
+
+          const newOrder = {
+            id: "FN-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + String(Date.now()).slice(-4),
+            date: new Date().toLocaleDateString("vi-VN"),
+            status: "Đã cọc",
+            invoiceCode: "FN-INV-" + new Date().getFullYear() + "-" + Math.random().toString(36).slice(2,10).toUpperCase(),
+            products: cart.map(item => ({ name: item.name, qty: item.qty, price: item.price })),
+            shipping: shippingFee,
+            deliveryDate: (() => {
+              const d = new Date(); d.setDate(d.getDate() + Math.ceil(shippingFee / 50000) + 3);
+              return d.toLocaleDateString("vi-VN");
+            })(),
+            paymentMethod: paymentMode.toUpperCase(),
+            depositPaid: paymentMode === "cod",
+            cancelReason: null,
+            cancelNote: null
+          };
+
+          // Save to furnoraOrders
+          const existingOrders = JSON.parse(localStorage.getItem("furnoraOrders") || "[]");
+          existingOrders.unshift(newOrder);
+          localStorage.setItem("furnoraOrders", JSON.stringify(existingOrders));
+
+          // Show success with order ID
+          const successEl = document.getElementById("orderSuccess");
+          if (successEl) {
+            const h2 = successEl.querySelector("h2");
+            if (h2) h2.insertAdjacentHTML("afterend", `<p style="font-size:.88rem;color:var(--muted);margin-top:8px;">Mã đơn hàng: <strong style="color:var(--accent);">${newOrder.id}</strong></p>`);
+            const ordersLink = successEl.querySelector("a.btn");
+            if (ordersLink) ordersLink.insertAdjacentHTML("afterend", `<a href="orders.html" class="btn btn-outline-custom ms-2">Xem đơn hàng</a>`);
+          }
+          successEl?.classList.add("show");
+          document.querySelectorAll(".cart-count-js").forEach(el => el.textContent = "0");
+        });
+      }
+
+      /* ── Init ───────────────────────────────────────────────────── */
+      function init() {
+        updateSummary();
+        initShippingCalc();
+        initDatePicker();
+        initVoucher();
+        initPaymentToggle();
+        initTimer();
+        initPlaceOrder();
+      }
+
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+      else init();
+    })();
+    </script>
+

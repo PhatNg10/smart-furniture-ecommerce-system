@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Xem chi tiết sản phẩm nội thất Furnora – chất lượng cao, thiết kế tinh tế." />
+    <title id="pageTitle">Furnora - Chi tiết sản phẩm</title>
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Bootstrap + Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet" />
+
+    <!-- Template CSS -->
+    <link rel="stylesheet" href="css/style.css" />
+
+    <style>
+      /* ── Stock badge ── */
+      .stock-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: .72rem;
+        font-weight: 800;
+        margin-left: 12px;
+        vertical-align: middle;
+      }
+      .stock-ok  { background: #dcfce7; color: #15803d; }
+      .stock-low { background: #ffedd5; color: #c2410c; }
+      .stock-out { background: #fee2e2; color: #b91c1c; }
+
+      /* ── Reviews section ── */
+      .reviews-section { padding: 80px 0; }
+      .reviews-section .section-heading h2 { margin: 0; }
+
+      .review-overall {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 24px 28px;
+        margin-bottom: 32px;
+      }
+      .review-overall .big-rating {
+        font-family: "DM Serif Display", serif;
+        font-size: 3.5rem;
+        color: var(--primary);
+        line-height: 1;
+      }
+      .review-overall .stars { font-size: 1rem; letter-spacing: 3px; color: var(--accent); }
+      .review-overall .review-count { color: var(--muted); font-size: .82rem; margin: 0; }
+
+      .review-form-card {
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 28px;
+        margin-bottom: 28px;
+      }
+      .review-form-card h5 {
+        font-size: 1rem;
+        font-weight: 800;
+        margin-bottom: 18px;
+        color: var(--text);
+      }
+      .thumb-row { display: flex; gap: 12px; margin-bottom: 20px; }
+      .thumb-btn {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        border: 2px solid var(--line);
+        background: var(--bg);
+        color: var(--muted);
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: var(--transition);
+        display: grid;
+        place-items: center;
+      }
+      .thumb-btn:hover { border-color: var(--primary); color: var(--primary); }
+      .thumb-btn.active.good { background: #dcfce7; border-color: #15803d; color: #15803d; }
+      .thumb-btn.active.bad  { background: #fee2e2; border-color: #b91c1c; color: #b91c1c; }
+      .review-textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 13px 15px;
+        font-family: "Manrope", sans-serif;
+        font-size: .88rem;
+        color: var(--text);
+        background: var(--bg);
+        resize: vertical;
+        min-height: 90px;
+        outline: none;
+        transition: var(--transition);
+        margin-bottom: 14px;
+      }
+      .review-textarea:focus {
+        border-color: var(--primary);
+        background: white;
+        box-shadow: 0 0 0 4px rgba(63,74,60,.07);
+      }
+
+      .review-login-notice {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 22px;
+        background: var(--bg);
+        border: 1px dashed var(--line);
+        border-radius: 14px;
+        color: var(--muted);
+        font-size: .85rem;
+        margin-bottom: 28px;
+      }
+      .review-login-notice a { color: var(--primary); font-weight: 800; border-bottom: 1px solid rgba(63,74,60,.3); }
+
+      .review-card {
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 14px;
+        display: flex;
+        gap: 14px;
+      }
+      .review-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: white;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: .9rem;
+        flex: 0 0 auto;
+      }
+      .review-body { flex: 1; }
+      .review-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+      .review-name { font-weight: 800; font-size: .9rem; color: var(--text); }
+      .review-date { color: var(--muted); font-size: .75rem; }
+      .review-thumb-icon { font-size: .85rem; }
+      .review-thumb-icon.good { color: #15803d; }
+      .review-thumb-icon.bad  { color: #b91c1c; }
+      .review-comment { color: var(--muted); font-size: .88rem; margin: 0; }
+
+      .my-review-display {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 14px;
+        padding: 16px 18px;
+        margin-bottom: 18px;
+        font-size: .88rem;
+        color: var(--text);
+      }
+      .my-review-display p { margin: 4px 0 0; color: var(--muted); font-size: .85rem; }
+
+      /* ── Related products tweak ── */
+      .related-section { padding: 100px 0; }
+    </style>
+  </head>
+  <body>
+    <!-- Preloader -->
+    <div id="preloader" aria-hidden="true">
+      <div class="loader-mark"><span></span><span></span><span></span></div>
+      <p>Furnora</p>
+    </div>
+
+    <!-- Custom cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-ring"></div>
+
+    <!-- Fixed Navigation -->
+    <header class="site-header">
+      <nav class="navbar navbar-expand-lg">
+        <div class="container">
+          <a class="navbar-brand" href="index.html"><span class="brand-mark">F</span> Furnora</a>
+          <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Mở menu">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+              <li class="nav-item"><a class="nav-link" href="index.html">Trang chủ</a></li>
+              <li class="nav-item"><a class="nav-link active" aria-current="page" href="shop.html">Cửa hàng</a></li>
+              <li class="nav-item"><a class="nav-link" href="packages.html">Gói căn hộ</a></li>
+              <li class="nav-item"><a class="nav-link" href="about.html">Giới thiệu</a></li>
+              <li class="nav-item"><a class="nav-link" href="contact.html">Liên hệ</a></li>
+            </ul>
+            <div class="nav-actions d-flex align-items-center gap-3">
+              <button class="icon-btn" aria-label="Tìm kiếm"><i class="fa-solid fa-magnifying-glass"></i></button>
+              <a href="cart.html" class="icon-btn position-relative" aria-label="Giỏ hàng">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span class="cart-count cart-count-js">0</span>
+              </a>
+              <a href="login.html" class="icon-btn" id="navLoginBtn" aria-label="Tài khoản">
+                <i class="fa-regular fa-user"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Page Hero / Breadcrumb -->
+      <section class="page-hero">
+        <div class="container">
+          <span class="eyebrow" id="heroEyebrow">Chi tiết sản phẩm</span>
+          <p id="heroBreadcrumb">
+            <a href="shop.html" class="text-link">Cửa hàng</a>
+            / <span id="breadcrumbCat">—</span>
+            / <span id="breadcrumbName">—</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- Product Details -->
+      <section class="product-detail-section">
+        <div class="container">
+          <div class="row g-5 align-items-start">
+
+            <!-- Gallery -->
+            <div class="col-lg-6 reveal">
+              <div class="product-gallery">
+                <div class="product-gallery-main">
+                  <img id="mainProductImage" src="img/product-1.png" alt="" />
+                </div>
+                <div class="product-thumbs" id="productThumbs">
+                  <!-- Filled by JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Info -->
+            <div class="col-lg-6 reveal">
+              <div class="detail-copy">
+                <span class="detail-category" id="detailCategory">—</span>
+                <h1 class="detail-title" id="detailTitle">—</h1>
+
+                <div class="rating-row">
+                  <span class="stars" id="detailStars">★★★★★</span>
+                  <span id="detailRatingText">— · — đánh giá</span>
+                </div>
+
+                <div style="display:flex; align-items:center; flex-wrap:wrap; margin-bottom:25px;">
+                  <div class="detail-price" id="detailPrice" style="margin-bottom:0;">—</div>
+                  <span class="stock-badge" id="stockBadge"></span>
+                </div>
+
+                <p id="detailDesc">—</p>
+
+                <div class="detail-options">
+                  <div class="mb-4">
+                    <span class="option-label">Màu sắc</span>
+                    <div class="swatches" id="detailSwatches">
+                      <!-- Filled by JS -->
+                    </div>
+                  </div>
+                  <div>
+                    <span class="option-label">Số lượng</span>
+                    <div class="qty-control">
+                      <button type="button" class="qty-minus" aria-label="Giảm số lượng">−</button>
+                      <input id="productQty" value="1" inputmode="numeric" aria-label="Số lượng" />
+                      <button type="button" class="qty-plus" aria-label="Tăng số lượng">+</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="detail-actions">
+                  <button
+                    id="addToCartBtn"
+                    class="btn btn-primary-custom add-to-cart"
+                    data-id=""
+                    data-name=""
+                    data-price=""
+                    data-image=""
+                    data-category=""
+                  >
+                    <i class="fa-solid fa-bag-shopping me-2"></i>Thêm vào giỏ
+                  </button>
+                  <button
+                    id="wishlistBtn"
+                    class="btn btn-outline-custom heart-btn"
+                    aria-label="Thêm vào yêu thích"
+                    data-id=""
+                    data-name=""
+                    data-price=""
+                    data-image=""
+                    data-category=""
+                  >
+                    <i class="fa-regular fa-heart"></i>
+                  </button>
+                </div>
+
+                <div class="detail-meta" id="detailMeta">
+                  <div>
+                    <span>Chất liệu</span>
+                    <strong id="metaMaterial">—</strong>
+                  </div>
+                  <div>
+                    <span>Kích thước</span>
+                    <strong id="metaDims">—</strong>
+                  </div>
+                  <div>
+                    <span>Giao hàng</span>
+                    <strong id="metaShipping">—</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- Product Tabs -->
+      <section class="product-tabs">
+        <div class="container">
+          <ul class="nav nav-tabs" id="productTabNav" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabDescription" role="tab">Mô tả</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabMaterials" role="tab">Chất liệu &amp; bảo quản</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabShipping" role="tab">Vận chuyển &amp; lắp đặt</button>
+            </li>
+          </ul>
+          <div class="tab-content">
+            <div class="tab-pane fade show active" id="tabDescription" role="tabpanel">
+              <p id="tabDescText">—</p>
+            </div>
+            <div class="tab-pane fade" id="tabMaterials" role="tabpanel">
+              <p id="tabMaterialText">—</p>
+            </div>
+            <div class="tab-pane fade" id="tabShipping" role="tabpanel">
+              <p id="tabShippingText">—</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reviews Section -->
+      <section class="reviews-section">
+        <div class="container">
+
+          <!-- Heading -->
+          <div class="section-heading mb-5">
+            <span class="eyebrow">Đánh giá</span>
+            <h2>Khách hàng nói gì?</h2>
+          </div>
+
+          <!-- Overall rating -->
+          <div class="review-overall">
+            <div class="big-rating" id="overallRating">—</div>
+            <div>
+              <div class="stars" id="overallStars">★★★★★</div>
+              <p class="review-count" id="overallCount">— đánh giá</p>
+            </div>
+          </div>
+
+          <!-- Write review form or login notice -->
+          <div id="reviewFormArea"></div>
+
+          <!-- Reviews list -->
+          <div id="reviewsList"></div>
+
+        </div>
+      </section>
+
+      <!-- Related Products -->
+      <section class="related-section">
+        <div class="container">
+          <div class="section-heading d-flex justify-content-between align-items-end mb-5">
+            <div>
+              <span class="eyebrow">Có thể bạn thích</span>
+              <h2>Hoàn thiện không gian.</h2>
+            </div>
+            <a href="shop.html" class="text-link">Xem tất cả</a>
+          </div>
+          <div class="row g-4" id="relatedGrid">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="row g-5">
+          <div class="col-lg-4">
+            <a class="navbar-brand footer-brand" href="index.html"><span class="brand-mark">F</span> Furnora</a>
+            <p class="footer-intro">Nội thất thiết kế tối giản – gắn kết không gian sống với cảm xúc và chất liệu tự nhiên.</p>
+            <div class="socials">
+              <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+              <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+              <a href="#" aria-label="Pinterest"><i class="fa-brands fa-pinterest-p"></i></a>
+            </div>
+          </div>
+          <div class="col-6 col-lg-2">
+            <h4>Cửa hàng</h4>
+            <ul>
+              <li><a href="shop.html">Tất cả sản phẩm</a></li>
+              <li><a href="shop.html">Phòng khách</a></li>
+              <li><a href="shop.html">Phòng ăn</a></li>
+              <li><a href="shop.html">Phòng ngủ</a></li>
+            </ul>
+          </div>
+          <div class="col-6 col-lg-2">
+            <h4>Furnora</h4>
+            <ul>
+              <li><a href="about.html">Câu chuyện</a></li>
+              <li><a href="about.html">Thủ công mỹ nghệ</a></li>
+              <li><a href="about.html">Vật liệu</a></li>
+              <li><a href="contact.html">Liên hệ</a></li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h4>Bản tin</h4>
+            <p>Sản phẩm mới và ý tưởng trang trí nhà, thỉnh thoảng thôi.</p>
+            <form class="newsletter-form footer-form" novalidate>
+              <input type="email" class="form-control" placeholder="Địa chỉ email" required />
+              <button class="btn btn-light-custom" type="submit">Đăng ký</button>
+            </form>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2045 Furnora. Bảo lưu mọi quyền.</span>
+          <span>Designed By <a href="https://htmlcodex.com">HTML Codex</a></span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Back to top -->
+    <button id="backToTop" class="back-to-top" aria-label="Về đầu trang"><i class="fa-solid fa-arrow-up"></i></button>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Template JS -->
+    <script src="js/main.js"></script>
+
+    <!-- ── Product data ── -->
+    <script>
+    "use strict";
+
+    const PRODUCTS = [
+      {id:"lena",  name:"Ghế bành Lena",       cat:"Phòng khách", price:10725000, img:"img/product-1.png",  badge:"Mới",        stock:8,  material:"Gỗ sồi · vải lanh", dims:"76×78×82 cm", color:"#c8a98c", rating:4.9, reviews:38, desc:"Ghế bành Lena mang đến sự kết hợp hoàn hảo giữa thiết kế hiện đại và sự thoải mái. Khung gỗ sồi nguyên khối, đệm bọc vải lanh cao cấp, chân ghế tiện thủ công.", material_detail:"Gỗ sồi nguyên khối, vải lanh tự nhiên, foam mật độ cao D35.", shipping_detail:"Phí lắp đặt đã bao gồm trong giá (QĐ01). Giao 3–7 ngày làm việc."},
+      {id:"milo",  name:"Bàn phụ Milo",         cat:"Bàn",         price:4725000,  img:"img/product-2.png",  badge:"Bestseller", stock:15, material:"Gỗ sồi",          dims:"45×45×55 cm", color:"#c8a98c", rating:4.8, reviews:52, desc:"Bàn phụ Milo nhỏ gọn, đa năng. Chất liệu gỗ sồi với lớp dầu hoàn thiện tự nhiên.",                                                                   material_detail:"Gỗ sồi, dầu tự nhiên.",                                                   shipping_detail:"Phí lắp đặt đã bao gồm trong giá (QĐ01). Giao 3–7 ngày làm việc."},
+      {id:"nora",  name:"Giường Nora",           cat:"Phòng ngủ",   price:22475000, img:"img/product-3.png",  badge:"",           stock:4,  material:"Gỗ óc chó",       dims:"160×200 cm",  color:"#5b4b3d", rating:4.7, reviews:21, desc:"Giường platform Nora thiết kế thấp, hiện đại. Khung gỗ óc chó ghép nguyên khối, bo góc mềm mại.",                                                   material_detail:"Gỗ óc chó ghép.",                                                        shipping_detail:"Phí lắp đặt đã bao gồm trong giá (QĐ01). Giao 5–10 ngày làm việc."},
+      {id:"owen",  name:"Bàn ăn Owen",           cat:"Phòng ăn",    price:16975000, img:"img/product-4.png",  badge:"-15%",       stock:6,  material:"Gỗ sồi",          dims:"160×90×75 cm",color:"#c8a98c", rating:4.6, reviews:17, desc:"Bàn ăn Owen dáng chắc chắn, phù hợp gia đình 6–8 người. Mặt bàn gỗ sồi dày 4cm.",                                                                   material_detail:"Gỗ sồi nguyên khối 4cm.",                                                shipping_detail:"Phí lắp đặt đã bao gồm trong giá (QĐ01). Giao 5–10 ngày làm việc."},
+      {id:"arlo",  name:"Ghế thư giãn Arlo",    cat:"Phòng khách", price:8725000,  img:"img/product-5.png",  badge:"",           stock:10, material:"Da",               dims:"72×75×78 cm", color:"#5b4b3d", rating:4.8, reviews:29, desc:"Ghế thư giãn Arlo bọc da thật cao cấp, chân kim loại mạ đen.",                                                                                      material_detail:"Da bò nguyên miếng, chân thép mạ đen.",                                  shipping_detail:"Phí lắp đặt đã bao gồm trong giá (QĐ01). Giao 3–7 ngày làm việc."},
+      {id:"sage",  name:"Kệ tivi Sage",         cat:"Lưu trữ",     price:14725000, img:"img/product-6.png",  badge:"Mới",        stock:7,  material:"Gỗ sồi",          dims:"180×45×55 cm",color:"#c8a98c", rating:4.7, reviews:14, desc:"Kệ tivi Sage hiện đại với ngăn hở và ngăn có cánh, tối ưu không gian phòng khách.",                                                                  material_detail:"Gỗ sồi, chân kim loại.",                                                 shipping_detail:"Phí lắp đặt đã bao gồm trong giá (QĐ01). Giao 5–10 ngày làm việc."},
+      {id:"elio",  name:"Tủ đầu giường Elio",   cat:"Phòng ngủ",   price:5475000,  img:"img/product-7.png",  badge:"",           stock:12, material:"Gỗ óc chó",       dims:"50×40×55 cm", color:"#5b4b3d", rating:4.5, reviews:9,  desc:"Tủ đầu giường Elio nhỏ gọn, có ngăn kéo tiện lợi.",                                                                                                material_detail:"Gỗ óc chó, tay nắm đồng.",                                               shipping_detail:"Phí lắp đặt đã bao gồm trong giá (QĐ01). Giao 3–7 ngày làm việc."},
+      {id:"cove",  name:"Sofa 3 chỗ Cove",      cat:"Phòng khách", price:32475000, img:"img/product-8.png",  badge:"Bestseller", stock:3,  material:"Vải lanh",         dims:"220×90×82 cm",color:"#3f4a3c", rating:4.9, reviews:63, desc:"Sofa 3 chỗ Cove là điểm nhấn hoàn hảo cho phòng khách. Khung gỗ thông, đệm foam cao cấp, bọc vải lanh.",                                           material_detail:"Khung gỗ thông, vải lanh Bỉ, foam D40.",                                 shipping_detail:"Phí lắp đặt đã bao gồm trong giá (QĐ01). Giao 7–14 ngày làm việc."},
+      {id:"mara",  name:"Ghế ăn Mara",           cat:"Phòng ăn",    price:6225000,  img:"img/product-9.png",  badge:"",           stock:20, material:"Gỗ sồi",          dims:"48×52×88 cm", color:"#c8a98c", rating:4.6, reviews:31, desc:"Ghế ăn Mara thiết kế tối giản, dễ phối với nhiều bộ bàn ăn.",                                                                                     material_detail:"Gỗ sồi, đệm ngồi vải lanh.",                                             shipping_detail:"Phí lắp đặt đã bao gồm trong giá (QĐ01). Giao 3–7 ngày làm việc."},
+      {id:"theo",  name:"Kệ sách Theo",           cat:"Lưu trữ",     price:13225000, img:"img/product-10.png", badge:"",           stock:5,  material:"Gỗ sồi",          dims:"120×35×180 cm",color:"#c8a98c",rating:4.7, reviews:11, desc:"Kệ sách Theo 5 tầng, thiết kế mở, tối giản.",                                                                                                    material_detail:"Gỗ sồi, bu lông ẩn.",                                                    shipping_detail:"Phí lắp đặt đã bao gồm trong giá (QĐ01). Giao 5–10 ngày làm việc."},
+      {id:"iris",  name:"Bàn cà phê Iris",        cat:"Bàn",         price:9975000,  img:"img/product-11.png", badge:"Mới",        stock:9,  material:"Kim loại",         dims:"110×60×42 cm",color:"#2a2a2a", rating:4.8, reviews:24, desc:"Bàn cà phê Iris khung thép mạ đen, mặt kính cường lực 10mm.",                                                                                    material_detail:"Thép mạ đen, kính cường lực 10mm.",                                      shipping_detail:"Phí lắp đặt đã bao gồm trong giá (QĐ01). Giao 3–7 ngày làm việc."},
+      {id:"wren",  name:"Đèn sàn Wren",           cat:"Chiếu sáng",  price:4475000,  img:"img/product-12.png", badge:"",           stock:0,  material:"Kim loại",         dims:"Φ30×160 cm",  color:"#2a2a2a", rating:4.5, reviews:18, desc:"Đèn sàn Wren phong cách Scandinavian, thân kim loại mạ đồng, chụp đèn vải.",                                                                    material_detail:"Kim loại mạ đồng, chụp vải cotton.",                                     shipping_detail:"Phí lắp đặt đã bao gồm trong giá (QĐ01). Giao 3–7 ngày làm việc."},
+    ];
+    </script>
+
+    <!-- ── Product details page logic ── -->
+    <script>
+    (function () {
+      "use strict";
+
+      /* ── Helpers ── */
+      function formatVND(n) {
+        return n.toLocaleString("vi-VN") + "\u00a0₫";
+      }
+
+      function starsHTML(rating) {
+        var full  = Math.floor(rating);
+        var half  = rating - full >= 0.5 ? 1 : 0;
+        var empty = 5 - full - half;
+        var s = "";
+        for (var i = 0; i < full;  i++) s += "★";
+        for (var i = 0; i < half;  i++) s += "½";
+        for (var i = 0; i < empty; i++) s += "☆";
+        return s;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g,"&amp;")
+          .replace(/</g,"&lt;")
+          .replace(/>/g,"&gt;")
+          .replace(/"/g,"&quot;");
+      }
+
+      /* ── Get current product from URL ── */
+      var params  = new URLSearchParams(location.search);
+      var pid     = params.get("id") || "";
+      var product = PRODUCTS.find(function(p){ return p.id === pid; }) || PRODUCTS[0];
+
+      /* ── Page title + breadcrumb ── */
+      document.getElementById("pageTitle").textContent = "Furnora – " + product.name;
+      document.getElementById("breadcrumbCat").textContent  = product.cat;
+      document.getElementById("breadcrumbName").textContent = product.name;
+
+      /* ── Main image + thumbs ── */
+      var mainImg = document.getElementById("mainProductImage");
+      mainImg.src = product.img;
+      mainImg.alt = product.name;
+
+      var thumbsContainer = document.getElementById("productThumbs");
+      var thumbImgs = [product.img, product.img, product.img, product.img];
+      var thumbLabels = ["Vista trước", "Vista bên", "Chi tiết", "Trong phòng"];
+      thumbsContainer.innerHTML = thumbImgs.map(function(src, i){
+        return '<button class="product-thumb' + (i === 0 ? " active" : "") + '" data-image="' + escapeHtml(src) + '" aria-label="' + thumbLabels[i] + '">' +
+               '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(product.name) + ' – ' + thumbLabels[i] + '" loading="lazy" />' +
+               '</button>';
+      }).join("");
+
+      /* Thumb click → swap main image */
+      thumbsContainer.querySelectorAll(".product-thumb").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          mainImg.src = btn.dataset.image;
+          thumbsContainer.querySelectorAll(".product-thumb").forEach(function(b){ b.classList.remove("active"); });
+          btn.classList.add("active");
+        });
+      });
+
+      /* ── Category, title, rating ── */
+      document.getElementById("detailCategory").textContent = product.cat;
+      document.getElementById("detailTitle").textContent    = product.name;
+      document.getElementById("detailStars").textContent    = starsHTML(product.rating);
+      document.getElementById("detailRatingText").textContent = product.rating.toFixed(1) + " · " + product.reviews + " đánh giá";
+
+      /* ── Price ── */
+      document.getElementById("detailPrice").textContent = formatVND(product.price);
+
+      /* ── Stock badge ── */
+      var stockBadge = document.getElementById("stockBadge");
+      var addToCartBtn = document.getElementById("addToCartBtn");
+      if (product.stock === 0) {
+        stockBadge.className = "stock-badge stock-out";
+        stockBadge.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Hết hàng';
+        addToCartBtn.disabled = true;
+        addToCartBtn.classList.add("disabled");
+        addToCartBtn.setAttribute("aria-disabled", "true");
+      } else if (product.stock <= 5) {
+        stockBadge.className = "stock-badge stock-low";
+        stockBadge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Sắp hết (còn ' + product.stock + ' sản phẩm)';
+      } else {
+        stockBadge.className = "stock-badge stock-ok";
+        stockBadge.innerHTML = '<i class="fa-solid fa-circle-check"></i> Còn hàng';
+      }
+
+      /* ── Description ── */
+      document.getElementById("detailDesc").textContent = product.desc;
+
+      /* ── Color swatch ── */
+      document.getElementById("detailSwatches").innerHTML =
+        '<button class="swatch active" style="background:' + escapeHtml(product.color) + '" aria-label="Màu chính" title="Màu chính"></button>';
+
+      /* ── Add-to-cart + wishlist data attrs ── */
+      function setDataAttrs(el) {
+        el.dataset.id       = product.id;
+        el.dataset.name     = product.name;
+        el.dataset.price    = product.price;
+        el.dataset.image    = product.img;
+        el.dataset.category = product.cat;
+      }
+      setDataAttrs(addToCartBtn);
+      setDataAttrs(document.getElementById("wishlistBtn"));
+
+      /* ── Quantity control ── */
+      var qtyInput = document.getElementById("productQty");
+      document.querySelector(".qty-minus").addEventListener("click", function(){
+        var v = parseInt(qtyInput.value, 10) || 1;
+        if (v > 1) qtyInput.value = v - 1;
+      });
+      document.querySelector(".qty-plus").addEventListener("click", function(){
+        var v = parseInt(qtyInput.value, 10) || 1;
+        if (product.stock === 0) return;
+        if (product.stock > 0 && v >= product.stock) return;
+        qtyInput.value = v + 1;
+      });
+      qtyInput.addEventListener("change", function(){
+        var v = parseInt(qtyInput.value, 10);
+        if (isNaN(v) || v < 1) qtyInput.value = 1;
+        else if (product.stock > 0 && v > product.stock) qtyInput.value = product.stock;
+      });
+
+      /* ── Meta ── */
+      document.getElementById("metaMaterial").textContent = product.material;
+      document.getElementById("metaDims").textContent     = product.dims;
+      document.getElementById("metaShipping").textContent = product.shipping_detail;
+
+      /* ── Tabs ── */
+      document.getElementById("tabDescText").textContent     = product.desc;
+      document.getElementById("tabMaterialText").textContent = product.material_detail;
+      document.getElementById("tabShippingText").textContent = product.shipping_detail;
+
+      /* ── Overall rating in review section ── */
+      document.getElementById("overallRating").textContent = product.rating.toFixed(1);
+      document.getElementById("overallStars").textContent  = starsHTML(product.rating);
+      document.getElementById("overallCount").textContent  = product.reviews + " đánh giá";
+
+      /* ── Review section ── */
+      var DEMO_REVIEWS = [
+        {name:"Nguyễn Thị Mai", type:"good", comment:"Chất lượng rất tốt, giao hàng đúng hẹn, đội lắp đặt chuyên nghiệp!", date:"15/05/2025"},
+        {name:"Trần Văn Hùng",  type:"good", comment:"Sản phẩm đúng như mô tả, rất hài lòng.",                               date:"02/06/2025"},
+        {name:"Lê Thị Lan",     type:"bad",  comment:"Màu sắc hơi khác ảnh một chút nhưng chất lượng ổn.",                   date:"10/06/2025"},
+      ];
+
+      var session = null;
+      try { session = JSON.parse(localStorage.getItem("furnoraSession") || "null"); } catch(e){}
+
+      var reviewFormArea = document.getElementById("reviewFormArea");
+      var reviewsList    = document.getElementById("reviewsList");
+
+      /* Load user reviews from localStorage */
+      function loadUserReviews() {
+        try { return JSON.parse(localStorage.getItem("furnoraReviews") || "[]"); } catch(e){ return []; }
+      }
+      function saveUserReviews(arr) {
+        localStorage.setItem("furnoraReviews", JSON.stringify(arr));
+      }
+
+      /* ── STT9: Check whether the logged-in user has a completed order ── */
+      function hasPurchased(productId, sess) {
+        var orders = [];
+        try { orders = JSON.parse(localStorage.getItem("furnoraOrders") || "[]"); } catch(e){}
+        // Allow review if ANY order with status "Hoàn tất" exists (demo-friendly)
+        return orders.some(function(order) {
+          if (order.status !== "Hoàn tất") return false;
+          // If the order has a products array, check for this specific product
+          if (order.products && order.products.length) {
+            return order.products.some(function(p) {
+              var pid = p.id || "";
+              var pr  = PRODUCTS.find(function(x){ return x.id === productId; });
+              return pid === productId || (pr && p.name === pr.name);
+            });
+          }
+          // Order exists and is completed but has no products list → count as purchased (seed data)
+          return true;
+        });
+      }
+
+      /* Build a review card HTML */
+      function reviewCardHTML(r) {
+        var initial = r.name.charAt(0).toUpperCase();
+        var iconClass = r.type === "good"
+          ? "fa-thumbs-up review-thumb-icon good"
+          : "fa-thumbs-down review-thumb-icon bad";
+        var labelText = r.type === "good" ? "Hài lòng" : "Chưa hài lòng";
+        return '<div class="review-card">' +
+          '<div class="review-avatar">' + escapeHtml(initial) + '</div>' +
+          '<div class="review-body">' +
+            '<div class="review-header">' +
+              '<span class="review-name">' + escapeHtml(r.name) + '</span>' +
+              '<div style="display:flex;align-items:center;gap:10px;">' +
+                '<i class="fa-solid ' + iconClass + '" title="' + labelText + '"></i>' +
+                '<span class="review-date">' + escapeHtml(r.date) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<p class="review-comment">' + escapeHtml(r.comment) + '</p>' +
+          '</div>' +
+        '</div>';
+      }
+
+      /* Render user reviews + demo reviews into the list */
+      function renderReviewsList() {
+        var userReviews = loadUserReviews().filter(function(r){ return r.productId === product.id; });
+        var html = "";
+        userReviews.forEach(function(r){
+          html += reviewCardHTML({name: r.userId || "Bạn", type: r.type, comment: r.comment, date: r.date});
+        });
+        DEMO_REVIEWS.forEach(function(r){ html += reviewCardHTML(r); });
+        reviewsList.innerHTML = html;
+      }
+
+      /* Render the write-review form or login notice */
+      function renderReviewForm() {
+        // Not logged in → show login prompt
+        if (!session || !(session.username || session.name || session.email)) {
+          reviewFormArea.innerHTML =
+            '<div class="review-login-notice">' +
+            '<i class="fa-regular fa-user" style="font-size:1.1rem;color:var(--accent);"></i>' +
+            '<span><a href="login.html">Đăng nhập</a> để chia sẻ đánh giá của bạn về sản phẩm này.</span>' +
+            '</div>';
+          return;
+        }
+
+        // STT9: Logged in but hasn't purchased → show locked notice
+        if (!hasPurchased(product.id, session)) {
+          reviewFormArea.innerHTML =
+            '<div style="text-align:center;padding:20px;color:var(--muted);font-size:.84rem;">' +
+            '<i class="fa-solid fa-lock" style="font-size:1.3rem;color:var(--accent);display:block;margin-bottom:8px;"></i>' +
+            'Bạn cần mua sản phẩm này trước khi đánh giá.' +
+            '<br><a href="shop.html" class="text-link" style="margin-top:8px;display:inline-block;">Xem cửa hàng</a>' +
+            '</div>';
+          return;
+        }
+
+        // STT11: use username, fallback to name or email
+        var userId  = session.username || session.name || session.email || "Người dùng";
+        var reviews = loadUserReviews();
+        var existing = reviews.find(function(r){ return r.productId === product.id && r.userId === userId; });
+
+        if (existing && !existing._editing) {
+          /* STT11: Show existing review with Edit button */
+          reviewFormArea.innerHTML =
+            '<div class="review-form-card">' +
+            '<h5><i class="fa-solid fa-circle-check text-success me-2"></i>Đánh giá của bạn</h5>' +
+            '<div class="my-review-display">' +
+              '<div style="display:flex;align-items:center;gap:8px;font-weight:800;">' +
+                (existing.type === "good"
+                  ? '<i class="fa-solid fa-thumbs-up" style="color:#15803d;"></i> Hài lòng'
+                  : '<i class="fa-solid fa-thumbs-down" style="color:#b91c1c;"></i> Chưa hài lòng') +
+              '</div>' +
+              '<p>' + escapeHtml(existing.comment) + '</p>' +
+              '<small style="color:var(--muted);">' + escapeHtml(existing.date) + '</small>' +
+            '</div>' +
+            '<button type="button" class="btn btn-outline-custom btn-sm" id="editReviewBtn" style="font-size:.78rem;padding:8px 18px;">Sửa đánh giá</button>' +
+            '</div>';
+
+          document.getElementById("editReviewBtn").addEventListener("click", function(){
+            existing._editing = true;
+            saveUserReviews(reviews);
+            renderReviewForm();
+          });
+          return;
+        }
+
+        /* Fresh form or edit mode */
+        var isEditing      = !!(existing && existing._editing);
+        var prefillType    = existing ? existing.type    : "";
+        var prefillComment = existing ? existing.comment : "";
+
+        reviewFormArea.innerHTML =
+          '<div class="review-form-card">' +
+          '<h5>' + (isEditing ? "Sửa đánh giá" : "Viết đánh giá") + '</h5>' +
+          '<div class="thumb-row">' +
+            '<button type="button" class="thumb-btn good' + (prefillType === "good" ? " active" : "") + '" data-value="good" aria-label="Hài lòng" title="Hài lòng">' +
+              '<i class="fa-solid fa-thumbs-up"></i>' +
+            '</button>' +
+            '<button type="button" class="thumb-btn bad' + (prefillType === "bad" ? " active" : "") + '" data-value="bad" aria-label="Chưa hài lòng" title="Chưa hài lòng">' +
+              '<i class="fa-solid fa-thumbs-down"></i>' +
+            '</button>' +
+            '<span id="thumbError" style="color:#b91c1c;font-size:.78rem;align-self:center;display:none;">Vui lòng chọn đánh giá</span>' +
+          '</div>' +
+          '<textarea class="review-textarea" id="reviewComment" placeholder="Chia sẻ trải nghiệm của bạn..." required>' + escapeHtml(prefillComment) + '</textarea>' +
+          '<div id="reviewCommentError" style="color:#c0392b;font-size:.75rem;display:none;margin-top:4px;"></div>' +
+          '<button type="button" class="btn btn-primary-custom" id="submitReviewBtn" style="font-size:.82rem;padding:11px 24px;margin-top:14px;">' +
+            (isEditing ? "Cập nhật đánh giá" : "Gửi đánh giá") +
+          '</button>' +
+          '</div>';
+
+        /* Thumb toggle */
+        var selectedType = prefillType;
+        reviewFormArea.querySelectorAll(".thumb-btn").forEach(function(btn){
+          btn.addEventListener("click", function(){
+            selectedType = btn.dataset.value;
+            reviewFormArea.querySelectorAll(".thumb-btn").forEach(function(b){ b.classList.remove("active"); });
+            btn.classList.add("active");
+            document.getElementById("thumbError").style.display = "none";
+          });
+        });
+
+        /* Submit — STT10: mandatory comment, STT11: save with userId */
+        document.getElementById("submitReviewBtn").addEventListener("click", function(){
+          var commentEl = document.getElementById("reviewComment");
+          var errDiv    = document.getElementById("reviewCommentError");
+
+          // STT10: validate thumb selection
+          if (!selectedType) {
+            document.getElementById("thumbError").style.display = "inline";
+            return;
+          }
+
+          // STT10: validate comment is not empty
+          if (!commentEl || !commentEl.value.trim()) {
+            commentEl && commentEl.classList.add("is-invalid");
+            if (errDiv) { errDiv.textContent = "Vui lòng nhập bình luận."; errDiv.style.display = "block"; }
+            return;
+          }
+          commentEl.classList.remove("is-invalid");
+          if (errDiv) errDiv.style.display = "none";
+
+          var today = new Date();
+          var dateStr = ("0"+today.getDate()).slice(-2) + "/" +
+                        ("0"+(today.getMonth()+1)).slice(-2) + "/" +
+                        today.getFullYear();
+
+          // STT11: save with productId + userId; replace any existing review for this product+user
+          var allReviews = loadUserReviews().filter(function(r){
+            return !(r.productId === product.id && r.userId === userId);
+          });
+          allReviews.push({
+            productId: product.id,
+            userId: userId,
+            type: selectedType,
+            comment: commentEl.value.trim(),
+            date: dateStr
+          });
+          saveUserReviews(allReviews);
+
+          renderReviewForm();
+          renderReviewsList();
+        });
+      }
+
+      renderReviewForm();
+      renderReviewsList();
+
+      /* ── Related products ── */
+      var sameCategory = PRODUCTS.filter(function(p){ return p.id !== product.id && p.cat === product.cat; });
+      var others       = PRODUCTS.filter(function(p){ return p.id !== product.id && p.cat !== product.cat; });
+      var related      = sameCategory.concat(others).slice(0, 4);
+
+      var relatedGrid = document.getElementById("relatedGrid");
+      relatedGrid.innerHTML = related.map(function(p){
+        var badgeHTML = p.badge
+          ? '<span class="badge-soft' + (p.badge.includes("-") ? " accent" : "") + '">' + escapeHtml(p.badge) + '</span>'
+          : "";
+        return '<div class="col-6 col-lg-3 reveal">' +
+          '<article class="product-card">' +
+            '<a href="product-details.html?id=' + escapeHtml(p.id) + '" aria-label="Xem chi tiết ' + escapeHtml(p.name) + '">' +
+              '<div class="product-media">' +
+                badgeHTML +
+                '<button type="button" class="heart-btn" ' +
+                  'aria-label="Thêm ' + escapeHtml(p.name) + ' vào yêu thích" ' +
+                  'data-id="' + escapeHtml(p.id) + '" ' +
+                  'data-name="' + escapeHtml(p.name) + '" ' +
+                  'data-price="' + p.price + '" ' +
+                  'data-image="' + escapeHtml(p.img) + '" ' +
+                  'data-category="' + escapeHtml(p.cat) + '">' +
+                  '<i class="fa-regular fa-heart"></i>' +
+                '</button>' +
+                '<img src="' + escapeHtml(p.img) + '" alt="' + escapeHtml(p.name) + '" loading="lazy" />' +
+              '</div>' +
+              '<div class="product-info">' +
+                '<p>' + escapeHtml(p.cat) + '</p>' +
+                '<h3>' + escapeHtml(p.name) + '</h3>' +
+                '<div class="price">' + formatVND(p.price) + '</div>' +
+              '</div>' +
+            '</a>' +
+          '</article>' +
+        '</div>';
+      }).join("");
+
+      /* Re-trigger reveal on related cards */
+      if ("IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function(entries){
+          entries.forEach(function(entry){
+            if (entry.isIntersecting){ entry.target.classList.add("visible"); io.unobserve(entry.target); }
+          });
+        }, { threshold: 0.08 });
+        relatedGrid.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+      } else {
+        relatedGrid.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("visible"); });
+      }
+
+      /* Notify wishlist.js to rescan */
+      document.dispatchEvent(new CustomEvent("shop:rendered"));
+
+    })();
+    </script>
+
+    <!-- Session-aware login link -->
+    <script>
+    (function () {
+      var btn = document.getElementById("navLoginBtn");
+      if (!btn) return;
+      try {
+        var session = JSON.parse(localStorage.getItem("furnoraSession") || "null");
+        if (session && session.name) {
+          btn.href = "account.html";
+          btn.setAttribute("aria-label", session.name);
+        }
+      } catch (e) {}
+    })();
+    </script>
+
+    <script src="js/wishlist.js"></script>
+    <script src="js/chat.js"></script>
+  </body>
+</html>

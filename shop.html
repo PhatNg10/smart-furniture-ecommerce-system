@@ -1,0 +1,921 @@
+﻿<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Khám phá bộ sưu tập nội thất Furnora – thiết kế tinh tế, chất liệu tự nhiên, phù hợp mọi không gian sống." />
+    <title>Furnora - Cửa hàng</title>
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Bootstrap + Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet" />
+
+    <!-- Template CSS -->
+    <link rel="stylesheet" href="css/style.css" />
+
+    <!-- Scoped filter sidebar styles -->
+    <style>
+      /* ── Filter card container ── */
+      .filter-card {
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 28px 24px;
+        position: sticky;
+        top: 108px;
+      }
+
+      /* ── Each collapsible filter block ── */
+      .filter-section {
+        padding-bottom: 22px;
+        margin-bottom: 22px;
+        border-bottom: 1px solid var(--line);
+      }
+      .filter-section:last-of-type {
+        padding-bottom: 0;
+        margin-bottom: 0;
+        border-bottom: 0;
+      }
+
+      /* ── Section label / heading ── */
+      .filter-label {
+        display: block;
+        font-size: .68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .12em;
+        color: var(--text);
+        margin-bottom: 14px;
+      }
+
+      /* ── Search input wrapper ── */
+      .filter-search-wrap {
+        position: relative;
+      }
+      .filter-search-wrap .fa-magnifying-glass {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+        font-size: .78rem;
+        pointer-events: none;
+      }
+      .filter-search-wrap input[type="text"] {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--bg);
+        padding: 10px 14px 10px 36px;
+        font-size: .82rem;
+        font-family: "Manrope", sans-serif;
+        color: var(--text);
+        outline: none;
+        transition: var(--transition);
+      }
+      .filter-search-wrap input[type="text"]:focus {
+        border-color: var(--primary);
+        background: white;
+        box-shadow: 0 0 0 4px rgba(63,74,60,.07);
+      }
+
+      /* ── Checkboxes ── */
+      .filter-check-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 8px;
+      }
+      .filter-check-list li label {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: .82rem;
+        color: var(--text);
+        cursor: pointer;
+        line-height: 1.3;
+      }
+      .filter-check-list li label input[type="checkbox"] {
+        accent-color: var(--primary);
+        width: 15px;
+        height: 15px;
+        flex: 0 0 auto;
+        cursor: pointer;
+      }
+      .filter-check-list li label:hover {
+        color: var(--primary);
+      }
+
+      /* ── Price inputs ── */
+      .price-inputs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .price-input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .price-input-group small {
+        font-size: .62rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .1em;
+        color: var(--muted);
+      }
+      .price-input-group input[type="number"] {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--bg);
+        padding: 8px 10px;
+        font-size: .78rem;
+        font-family: "Manrope", sans-serif;
+        color: var(--text);
+        outline: none;
+        width: 100%;
+        transition: var(--transition);
+      }
+      .price-input-group input[type="number"]:focus {
+        border-color: var(--primary);
+        background: white;
+        box-shadow: 0 0 0 4px rgba(63,74,60,.07);
+      }
+
+      /* ── Range slider ── */
+      .filter-range {
+        width: 100%;
+        accent-color: var(--primary);
+        cursor: pointer;
+        height: 4px;
+      }
+      .price-range-hint {
+        font-size: .72rem;
+        color: var(--muted);
+        margin-top: 6px;
+        display: block;
+      }
+
+      /* ── Color swatches ── */
+      .color-swatch-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .color-swatch-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 2px solid var(--bg);
+        outline: 1px solid var(--line);
+        padding: 0;
+        cursor: pointer;
+        transition: var(--transition);
+        flex: 0 0 auto;
+      }
+      .color-swatch-btn:hover {
+        outline-color: var(--primary);
+        transform: scale(1.12);
+      }
+      .color-swatch-btn.active {
+        outline: 2px solid var(--accent);
+        transform: scale(1.12);
+      }
+      .color-swatch-btn[title]::after {
+        /* tooltip via title attr handled by browser */
+      }
+
+      /* ── Reset link ── */
+      .filter-reset-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: .72rem;
+        font-weight: 800;
+        color: var(--muted);
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        letter-spacing: .05em;
+        transition: var(--transition);
+        margin-top: 20px;
+      }
+      .filter-reset-btn:hover {
+        color: var(--accent);
+      }
+
+      /* ── No results message ── */
+      .no-results {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--muted);
+      }
+      .no-results i {
+        font-size: 2.2rem;
+        color: var(--line);
+        margin-bottom: 14px;
+      }
+      .no-results p {
+        font-size: .9rem;
+      }
+
+      /* ── Product grid container ── */
+      #productGrid {
+        min-height: 400px;
+      }
+
+      /* ── Toolbar tweaks for sidebar layout ── */
+      .shop-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding-bottom: 20px;
+        margin-bottom: 28px;
+        border-bottom: 1px solid var(--line);
+      }
+      .results-count {
+        color: var(--muted);
+        font-size: .78rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .1em;
+      }
+      .shop-toolbar .form-select {
+        min-width: 200px;
+        border-color: var(--line);
+        border-radius: 999px;
+        padding: 10px 36px 10px 16px;
+        font-size: .78rem;
+        font-weight: 700;
+        background-color: var(--bg);
+        outline: none;
+      }
+      .shop-toolbar .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(63,74,60,.07);
+      }
+
+      /* ── Responsive collapse for sidebar on mobile ── */
+      @media (max-width: 991.98px) {
+        .filter-card {
+          position: static;
+          margin-bottom: 28px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Preloader -->
+    <div id="preloader" aria-hidden="true">
+      <div class="loader-mark"><span></span><span></span><span></span></div>
+      <p>Furnora</p>
+    </div>
+
+    <!-- Custom cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-ring"></div>
+
+    <!-- Fixed Navigation -->
+    <header class="site-header">
+      <nav class="navbar navbar-expand-lg">
+        <div class="container">
+          <a class="navbar-brand" href="index.html"><span class="brand-mark">F</span> Furnora</a>
+          <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+              <li class="nav-item"><a class="nav-link" href="index.html">Trang chủ</a></li>
+              <li class="nav-item"><a class="nav-link active" aria-current="page" href="shop.html">Cửa hàng</a></li>
+              <li class="nav-item"><a class="nav-link" href="packages.html">Gói căn hộ</a></li>
+              <li class="nav-item"><a class="nav-link" href="about.html">Giới thiệu</a></li>
+              <li class="nav-item"><a class="nav-link" href="contact.html">Liên hệ</a></li>
+            </ul>
+            <div class="nav-actions d-flex align-items-center gap-3">
+              <button class="icon-btn" aria-label="Tìm kiếm"><i class="fa-solid fa-magnifying-glass"></i></button>
+              <a href="cart.html" class="icon-btn position-relative" aria-label="Giỏ hàng">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span class="cart-count cart-count-js">0</span>
+              </a>
+              <a href="login.html" class="icon-btn" aria-label="Tài khoản">
+                <i class="fa-regular fa-user"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Page Hero -->
+      <section class="page-hero">
+        <div class="container">
+          <span class="eyebrow">Cửa hàng</span>
+          <h1>Bộ sưu tập nội thất.</h1>
+          <p>Khám phá những sản phẩm được thiết kế quanh sự thoải mái, chất liệu tự nhiên và nhịp sống hằng ngày.</p>
+        </div>
+      </section>
+
+      <!-- Shop -->
+      <section class="shop-section">
+        <div class="container">
+          <div class="row g-4 align-items-start">
+
+            <!-- ── Filter Sidebar ── -->
+            <div class="col-lg-3">
+              <aside class="filter-card reveal" aria-label="Bộ lọc sản phẩm">
+
+                <!-- Tìm kiếm -->
+                <div class="filter-section">
+                  <span class="filter-label">Tìm kiếm</span>
+                  <div class="filter-search-wrap">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input
+                      type="text"
+                      id="filterSearch"
+                      placeholder="Tìm sản phẩm..."
+                      autocomplete="off"
+                      aria-label="Tìm sản phẩm"
+                    />
+                  </div>
+                </div>
+
+                <!-- Danh mục -->
+                <div class="filter-section">
+                  <span class="filter-label">Danh mục</span>
+                  <ul class="filter-check-list" id="filterCategories">
+                    <li>
+                      <label>
+                        <input type="checkbox" name="category" value="Tất cả" checked />
+                        Tất cả
+                      </label>
+                    </li>
+                    <li>
+                      <label>
+                        <input type="checkbox" name="category" value="Phòng khách" />
+                        Phòng khách
+                      </label>
+                    </li>
+                    <li>
+                      <label>
+                        <input type="checkbox" name="category" value="Phòng ngủ" />
+                        Phòng ngủ
+                      </label>
+                    </li>
+                    <li>
+                      <label>
+                        <input type="checkbox" name="category" value="Phòng ăn" />
+                        Phòng ăn
+                      </label>
+                    </li>
+                    <li>
+                      <label>
+                        <input type="checkbox" name="category" value="Bàn" />
+                        Bàn
+                      </label>
+                    </li>
+                    <li>
+                      <label>
+                        <input type="checkbox" name="category" value="Lưu trữ" />
+                        Lưu trữ
+                      </label>
+                    </li>
+                    <li>
+                      <label>
+                        <input type="checkbox" name="category" value="Chiếu sáng" />
+                        Chiếu sáng
+                      </label>
+                    </li>
+                  </ul>
+                </div>
+
+                <!-- Khoảng giá -->
+                <div class="filter-section">
+                  <span class="filter-label">Khoảng giá</span>
+                  <div class="price-inputs">
+                    <div class="price-input-group">
+                      <small>Từ (₫ nghìn)</small>
+                      <input
+                        type="number"
+                        id="filterPriceMin"
+                        min="0"
+                        value="0"
+                        step="500"
+                        aria-label="Giá tối thiểu (nghìn đồng)"
+                      />
+                    </div>
+                    <div class="price-input-group">
+                      <small>Đến (₫ nghìn)</small>
+                      <input
+                        type="number"
+                        id="filterPriceMax"
+                        min="0"
+                        value="40000"
+                        step="500"
+                        aria-label="Giá tối đa (nghìn đồng)"
+                      />
+                    </div>
+                  </div>
+                  <input
+                    type="range"
+                    class="filter-range"
+                    id="filterPriceRange"
+                    min="0"
+                    max="40000"
+                    value="40000"
+                    step="500"
+                    aria-label="Thanh kéo giá tối đa"
+                  />
+                  <span class="price-range-hint" id="priceRangeHint">Đến: 40.000 nghìn ₫</span>
+                </div>
+
+                <!-- Chất liệu -->
+                <div class="filter-section">
+                  <span class="filter-label">Chất liệu</span>
+                  <ul class="filter-check-list" id="filterMaterials">
+                    <li>
+                      <label>
+                        <input type="checkbox" name="material" value="Gỗ sồi" />
+                        Gỗ sồi
+                      </label>
+                    </li>
+                    <li>
+                      <label>
+                        <input type="checkbox" name="material" value="Gỗ óc chó" />
+                        Gỗ óc chó
+                      </label>
+                    </li>
+                    <li>
+                      <label>
+                        <input type="checkbox" name="material" value="Vải lanh" />
+                        Vải lanh
+                      </label>
+                    </li>
+                    <li>
+                      <label>
+                        <input type="checkbox" name="material" value="Da" />
+                        Da
+                      </label>
+                    </li>
+                    <li>
+                      <label>
+                        <input type="checkbox" name="material" value="Kim loại" />
+                        Kim loại
+                      </label>
+                    </li>
+                  </ul>
+                </div>
+
+                
+                <!-- Kích thước -->
+                <div class="filter-section">
+                  <span class="filter-label">Kích thước</span>
+                  <div id="filterSizes">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" value="compact" id="sz-compact" data-filter-size="compact">
+                      <label class="form-check-label" for="sz-compact">Nhỏ gọn (&lt;60cm)</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" value="medium" id="sz-medium" data-filter-size="medium">
+                      <label class="form-check-label" for="sz-medium">Trung bình (60–120cm)</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" value="large" id="sz-large" data-filter-size="large">
+                      <label class="form-check-label" for="sz-large">Lớn (&gt;120cm)</label>
+                    </div>
+                  </div>
+                </div>
+<!-- Màu sắc -->
+                <div class="filter-section">
+                  <span class="filter-label">Màu sắc</span>
+                  <div class="color-swatch-row" id="filterColors" role="group" aria-label="Lọc theo màu sắc">
+                    <button
+                      type="button"
+                      class="color-swatch-btn"
+                      data-color="#c8a98c"
+                      style="background:#c8a98c"
+                      title="Natural / Oak"
+                      aria-label="Màu Natural / Oak"
+                    ></button>
+                    <button
+                      type="button"
+                      class="color-swatch-btn"
+                      data-color="#5b4b3d"
+                      style="background:#5b4b3d"
+                      title="Walnut"
+                      aria-label="Màu Walnut"
+                    ></button>
+                    <button
+                      type="button"
+                      class="color-swatch-btn"
+                      data-color="#f5f5f0"
+                      style="background:#f5f5f0"
+                      title="White"
+                      aria-label="Màu Trắng"
+                    ></button>
+                    <button
+                      type="button"
+                      class="color-swatch-btn"
+                      data-color="#2a2a2a"
+                      style="background:#2a2a2a"
+                      title="Black"
+                      aria-label="Màu Đen"
+                    ></button>
+                    <button
+                      type="button"
+                      class="color-swatch-btn"
+                      data-color="#3f4a3c"
+                      style="background:#3f4a3c"
+                      title="Olive"
+                      aria-label="Màu Olive"
+                    ></button>
+                  </div>
+                </div>
+
+                <!-- Xóa bộ lọc -->
+                <button type="button" class="filter-reset-btn" id="filterReset" aria-label="Xóa toàn bộ bộ lọc">
+                  <i class="fa-solid fa-rotate-left"></i> Xóa bộ lọc
+                </button>
+
+              </aside>
+            </div><!-- /col-lg-3 -->
+
+            <!-- ── Product Area ── -->
+            <div class="col-lg-9">
+
+              <!-- Toolbar -->
+              <div class="shop-toolbar">
+                <span class="results-count" id="resultsCount" aria-live="polite">Tìm thấy 12 sản phẩm</span>
+                <div>
+                  <select class="form-select" id="sortSelect" aria-label="Sắp xếp sản phẩm">
+                    <option value="featured">Nổi bật</option>
+                    <option value="price-asc">Giá: Thấp đến cao</option>
+                    <option value="price-desc">Giá: Cao đến thấp</option>
+                    <option value="newest">Mới nhất</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Product Grid -->
+              <div class="row g-4" id="productGrid" aria-label="Danh sách sản phẩm">
+                <!-- Rendered by JS -->
+              </div>
+
+            </div><!-- /col-lg-9 -->
+
+          </div><!-- /row -->
+        </div><!-- /container -->
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="row g-5">
+          <div class="col-lg-4">
+            <a class="navbar-brand footer-brand" href="index.html"><span class="brand-mark">F</span> Furnora</a>
+            <p class="footer-intro">Nội thất thiết kế tối giản – gắn kết không gian sống với cảm xúc và chất liệu tự nhiên.</p>
+            <div class="socials">
+              <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+              <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+              <a href="#" aria-label="Pinterest"><i class="fa-brands fa-pinterest-p"></i></a>
+            </div>
+          </div>
+          <div class="col-6 col-lg-2">
+            <h4>Cửa hàng</h4>
+            <ul>
+              <li><a href="shop.html">Tất cả sản phẩm</a></li>
+              <li><a href="shop.html">Phòng khách</a></li>
+              <li><a href="shop.html">Phòng ăn</a></li>
+              <li><a href="shop.html">Phòng ngủ</a></li>
+            </ul>
+          </div>
+          <div class="col-6 col-lg-2">
+            <h4>Furnora</h4>
+            <ul>
+              <li><a href="about.html">Câu chuyện</a></li>
+              <li><a href="about.html">Thủ công mỹ nghệ</a></li>
+              <li><a href="about.html">Vật liệu</a></li>
+              <li><a href="contact.html">Liên hệ</a></li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h4>Bản tin</h4>
+            <p>Sản phẩm mới và ý tưởng trang trí nhà, thỉnh thoảng thôi.</p>
+            <form class="newsletter-form footer-form" novalidate>
+              <input type="email" class="form-control" placeholder="Địa chỉ email" required />
+              <button class="btn btn-light-custom" type="submit">Đăng ký</button>
+            </form>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2045 Furnora. Bảo lưu mọi quyền.</span>
+          <span>Designed By <a href="https://htmlcodex.com">HTML Codex</a></span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Back to top -->
+    <button id="backToTop" class="back-to-top" aria-label="Về đầu trang"><i class="fa-solid fa-arrow-up"></i></button>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Template JS -->
+    <script src="js/main.js"></script>
+
+    <!-- Shop filter + render logic -->
+    <script>
+    (function () {
+      "use strict";
+
+      /* ── Product data ── */
+      const ALL_PRODUCTS = [
+        {id:"lena",  name:"Ghế bành Lena",        cat:"Phòng khách", price:10725000, img:"product-1",  badge:"Mới",        material:"Vải lanh", color:"#c8a98c", size:"compact"},
+        {id:"milo",  name:"Bàn phụ Milo",          cat:"Bàn",         price:4725000,  img:"product-2",  badge:"Bestseller", material:"Gỗ sồi",   color:"#c8a98c"},
+        {id:"nora",  name:"Giường Nora",            cat:"Phòng ngủ",   price:22475000, img:"product-3",  badge:"",           material:"Gỗ óc chó",color:"#5b4b3d", size:"large"},
+        {id:"owen",  name:"Bàn ăn Owen",            cat:"Phòng ăn",    price:16975000, img:"product-4",  badge:"-15%",       material:"Gỗ sồi",   color:"#c8a98c"},
+        {id:"arlo",  name:"Ghế thư giãn Arlo",     cat:"Phòng khách", price:8725000,  img:"product-5",  badge:"",           material:"Da",        color:"#5b4b3d"},
+        {id:"sage",  name:"Kệ tivi Sage",           cat:"Lưu trữ",     price:14725000, img:"product-6",  badge:"Mới",        material:"Gỗ sồi",   color:"#c8a98c"},
+        {id:"elio",  name:"Tủ đầu giường Elio",    cat:"Phòng ngủ",   price:5475000,  img:"product-7",  badge:"",           material:"Gỗ óc chó",color:"#5b4b3d", size:"compact"},
+        {id:"cove",  name:"Sofa 3 chỗ Cove",       cat:"Phòng khách", price:32475000, img:"product-8",  badge:"Bestseller", material:"Vải lanh", color:"#3f4a3c", size:"large"},
+        {id:"mara",  name:"Ghế ăn Mara",            cat:"Phòng ăn",    price:6225000,  img:"product-9",  badge:"",           material:"Gỗ sồi",   color:"#c8a98c"},
+        {id:"theo",  name:"Kệ sách Theo",           cat:"Lưu trữ",     price:13225000, img:"product-10", badge:"",           material:"Gỗ sồi",   color:"#c8a98c"},
+        {id:"iris",  name:"Bàn cà phê Iris",        cat:"Bàn",         price:9975000,  img:"product-11", badge:"Mới",        material:"Kim loại", color:"#2a2a2a", size:"medium"},
+        {id:"wren",  name:"Đèn sàn Wren",           cat:"Chiếu sáng",  price:4475000,  img:"product-12", badge:"",           material:"Kim loại", color:"#2a2a2a", size:"compact"},
+      ];
+
+      /* ── Format VND price ── */
+      function formatVND(value) {
+        return value.toLocaleString("vi-VN") + "\u00a0₫";
+      }
+
+      /* ── Build a single product card HTML ── */
+      function buildCard(p) {
+        var badgeHTML = p.badge
+          ? '<span class="badge-soft' + (p.badge.includes("-") ? " accent" : "") + '">' + p.badge + '</span>'
+          : "";
+        var heartHTML =
+          '<button type="button" class="heart-btn" ' +
+          'aria-label="Thêm ' + p.name + ' vào yêu thích" ' +
+          'onclick="event.preventDefault();" ' +
+          'data-id="' + p.id + '" ' +
+          'data-name="' + p.name + '" ' +
+          'data-price="' + p.price + '" ' +
+          'data-image="img/' + p.img + '.png" ' +
+          'data-category="' + p.cat + '">' +
+          '<i class="fa-regular fa-heart"></i>' +
+          '</button>';
+
+        return (
+          '<div class="col-6 col-md-4 reveal">' +
+          '<article class="product-card">' +
+          '<a href="product-details.html?id=' + p.id + '" aria-label="Xem chi tiết ' + p.name + '">' +
+          '<div class="product-media">' +
+          badgeHTML + heartHTML +
+          '<img src="img/' + p.img + '.png" alt="' + p.name + '" loading="lazy" />' +
+          '</div>' +
+          '<div class="product-info">' +
+          '<p>' + p.cat + '</p>' +
+          '<h3>' + p.name + '</h3>' +
+          '<div class="price">' + formatVND(p.price) + '</div>' +
+          '</div>' +
+          '</a>' +
+          '</article>' +
+          '</div>'
+        );
+      }
+
+      /* ── Re-attach reveal animation after grid re-render ── */
+      function reobserveReveals() {
+        var reveals = document.querySelectorAll("#productGrid .reveal:not(.visible)");
+        if (!("IntersectionObserver" in window)) {
+          reveals.forEach(function (el) { el.classList.add("visible"); });
+          return;
+        }
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08 });
+        reveals.forEach(function (el) { io.observe(el); });
+      }
+
+      /* ── Re-attach heart button micro-interactions ── */
+      function reattachHearts() {
+        document.querySelectorAll("#productGrid .heart-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var icon = btn.querySelector("i");
+            icon.classList.toggle("fa-regular");
+            icon.classList.toggle("fa-solid");
+            btn.setAttribute(
+              "aria-label",
+              icon.classList.contains("fa-solid") ? "Xóa khỏi yêu thích" : "Thêm vào yêu thích"
+            );
+          });
+        });
+      }
+
+      /* ── Render filtered + sorted products ── */
+      function render(filtered) {
+        var grid = document.getElementById("productGrid");
+        var countEl = document.getElementById("resultsCount");
+
+        if (!filtered.length) {
+          grid.innerHTML =
+            '<div class="col-12 no-results">' +
+            '<i class="fa-regular fa-face-frown-open d-block mb-3"></i>' +
+            '<p>Không tìm thấy sản phẩm phù hợp.<br>Hãy thử điều chỉnh bộ lọc.</p>' +
+            '</div>';
+          countEl.textContent = "Tìm thấy 0 sản phẩm";
+          return;
+        }
+
+        grid.innerHTML = filtered.map(buildCard).join("");
+        var n = filtered.length;
+        countEl.textContent = "Tìm thấy " + n + " sản phẩm";
+
+        reobserveReveals();
+        reattachHearts();
+        /* Notify wishlist.js (if loaded) to rescan new buttons */
+        document.dispatchEvent(new CustomEvent("shop:rendered"));
+      }
+
+      /* ── Read filter state and return filtered + sorted array ── */
+      function applyFilters() {
+        /* 1. Search text */
+        var searchVal = (document.getElementById("filterSearch").value || "").trim().toLowerCase();
+
+        /* 2. Categories */
+        var catChecks = Array.from(
+          document.querySelectorAll('#filterCategories input[type="checkbox"]:checked')
+        ).map(function (cb) { return cb.value; });
+        var allCatChecked = catChecks.indexOf("Tất cả") !== -1;
+
+        /* 3. Price */
+        var maxPrice = Number(document.getElementById("filterPriceMax").value) * 1000;
+        var minPrice = Number(document.getElementById("filterPriceMin").value) * 1000;
+
+        /* 4. Materials */
+        var matChecks = Array.from(
+          document.querySelectorAll('#filterMaterials input[type="checkbox"]:checked')
+        ).map(function (cb) { return cb.value; });
+
+        /* 5. Color swatch */
+        var activeColor = null;
+        var activeSwatch = document.querySelector(".color-swatch-btn.active");
+        if (activeSwatch) activeColor = activeSwatch.dataset.color;
+        /* 6. Size */
+        var sizeChecks = Array.from(
+          document.querySelectorAll('#filterSizes input[type="checkbox"]:checked')
+        ).map(function (cb) { return cb.value; });
+
+        /* Filter */
+        var result = ALL_PRODUCTS.filter(function (p) {
+          if (searchVal && p.name.toLowerCase().indexOf(searchVal) === -1) return false;
+          if (!allCatChecked && catChecks.length && catChecks.indexOf(p.cat) === -1) return false;
+          if (p.price < minPrice || p.price > maxPrice) return false;
+          if (matChecks.length && matChecks.indexOf(p.material) === -1) return false;
+          if (activeColor && p.color !== activeColor) return false;
+          if (sizeChecks.length && p.size && sizeChecks.indexOf(p.size) === -1) return false;
+          return true;
+        });
+
+        /* Sort */
+        var sortVal = document.getElementById("sortSelect").value;
+        if (sortVal === "price-asc") {
+          result = result.slice().sort(function (a, b) { return a.price - b.price; });
+        } else if (sortVal === "price-desc") {
+          result = result.slice().sort(function (a, b) { return b.price - a.price; });
+        } else if (sortVal === "newest") {
+          /* "Newest" = reverse of original array order (last added first) */
+          result = result.slice().reverse();
+        }
+        /* "featured" keeps original order */
+
+        return result;
+      }
+
+      /* ── Sync range slider → max price input (and vice versa) ── */
+      var rangeInput = document.getElementById("filterPriceRange");
+      var maxInput   = document.getElementById("filterPriceMax");
+      var rangeHint  = document.getElementById("priceRangeHint");
+
+      function updateRangeHint(val) {
+        rangeHint.textContent = "Đến: " + Number(val).toLocaleString("vi-VN") + " nghìn ₫";
+      }
+
+      rangeInput.addEventListener("input", function () {
+        maxInput.value = rangeInput.value;
+        updateRangeHint(rangeInput.value);
+        render(applyFilters());
+      });
+
+      maxInput.addEventListener("input", function () {
+        var v = Math.min(Math.max(Number(maxInput.value), 0), 40000);
+        rangeInput.value = v;
+        updateRangeHint(v);
+        render(applyFilters());
+      });
+
+      /* ── Category "Tất cả" mutual exclusivity ── */
+      document.getElementById("filterCategories").addEventListener("change", function (e) {
+        var allCb = document.querySelector('#filterCategories input[value="Tất cả"]');
+        if (e.target.value === "Tất cả") {
+          if (allCb.checked) {
+            /* uncheck all specific categories */
+            document.querySelectorAll('#filterCategories input[type="checkbox"]').forEach(function (cb) {
+              if (cb.value !== "Tất cả") cb.checked = false;
+            });
+          }
+        } else {
+          /* if any specific cat is checked, uncheck "Tất cả" */
+          if (allCb.checked) allCb.checked = false;
+          /* if nothing is checked at all, re-check "Tất cả" */
+          var anyChecked = Array.from(
+            document.querySelectorAll('#filterCategories input[type="checkbox"]:not([value="Tất cả"])')
+          ).some(function (cb) { return cb.checked; });
+          if (!anyChecked) allCb.checked = true;
+        }
+        render(applyFilters());
+      });
+
+      /* ── Material checkboxes ── */
+      document.getElementById("filterMaterials").addEventListener("change", function () {
+        render(applyFilters());
+      });
+
+      /* ── Search input (debounced) ── */
+      var searchTimer;
+      document.getElementById("filterSearch").addEventListener("input", function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () { render(applyFilters()); }, 220);
+      });
+
+      /* ── Min price input ── */
+      document.getElementById("filterPriceMin").addEventListener("input", function () {
+        render(applyFilters());
+      });
+
+      /* ── Sort select ── */
+      document.getElementById("sortSelect").addEventListener("change", function () {
+        render(applyFilters());
+      });
+
+      /* ── Color swatches ── */
+      document.getElementById("filterColors").addEventListener("click", function (e) {
+        var btn = e.target.closest(".color-swatch-btn");
+        if (!btn) return;
+        var wasActive = btn.classList.contains("active");
+        /* Deselect all */
+        document.querySelectorAll(".color-swatch-btn").forEach(function (b) {
+          b.classList.remove("active");
+        });
+        /* Toggle: click active swatch again to clear */
+        if (!wasActive) btn.classList.add("active");
+        render(applyFilters());
+      });
+
+      /* ── Reset all filters ── */
+      document.getElementById("filterReset").addEventListener("click", function () {
+        document.getElementById("filterSearch").value = "";
+        document.querySelectorAll('#filterCategories input[type="checkbox"]').forEach(function (cb) {
+          cb.checked = cb.value === "Tất cả";
+        });
+        document.getElementById("filterPriceMin").value  = "0";
+        document.querySelectorAll('#filterSizes input').forEach(function(cb){ cb.checked=false; });
+        document.getElementById("filterPriceMax").value  = "40000";
+        document.getElementById("filterPriceRange").value = "40000";
+        updateRangeHint(40000);
+        document.querySelectorAll('#filterMaterials input[type="checkbox"]').forEach(function (cb) {
+          cb.checked = false;
+        });
+        document.querySelectorAll(".color-swatch-btn").forEach(function (b) {
+          b.classList.remove("active");
+        });
+        document.getElementById("sortSelect").value = "featured";
+        render(applyFilters());
+      });
+
+      /* ── Initial render ── */
+      render(applyFilters());
+
+    })();
+    </script>
+
+    <!-- Wishlist JS -->
+    <script src="js/wishlist.js"></script>
+  </body>
+</html>

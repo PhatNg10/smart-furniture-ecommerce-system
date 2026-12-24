@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Xác minh hóa đơn Furnora – Kiểm tra tính xác thực của hóa đơn mua hàng bằng mã xác thực." />
+    <title>Furnora – Kiểm tra hóa đơn</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Bootstrap 5.3.3 + Font Awesome 6.6.0 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet" />
+
+    <!-- Template CSS -->
+    <link rel="stylesheet" href="css/style.css" />
+
+    <style>
+      /* ── Invoice Verification Page – scoped styles ── */
+
+      /* Centered content wrapper */
+      .invoice-section {
+        padding: 80px 0 110px;
+      }
+      .invoice-wrap {
+        max-width: 700px;
+        margin: 0 auto;
+      }
+
+      /* Primary verification card */
+      .invoice-card {
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: clamp(28px, 5vw, 48px);
+        box-shadow: var(--shadow);
+      }
+      .invoice-card h3 {
+        font-size: 1.3rem;
+        margin-bottom: 22px;
+        color: var(--text);
+      }
+
+      /* Input group */
+      .invoice-input-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .invoice-input-group .form-control {
+        flex: 1 1 220px;
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        min-height: 50px;
+        font-size: .9rem;
+        background: var(--bg);
+        font-family: "Manrope", sans-serif;
+        letter-spacing: .02em;
+      }
+      .invoice-input-group .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(63, 74, 60, .08);
+        background: #fff;
+      }
+      .invoice-input-group .btn-verify {
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        border-radius: 999px;
+        padding: 13px 26px;
+        font-weight: 800;
+        font-size: .88rem;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .invoice-input-group .btn-verify:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(63, 74, 60, .18);
+        color: #fff;
+      }
+
+      /* Helper text */
+      .input-helper {
+        font-size: .75rem;
+        color: var(--muted);
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .input-helper i {
+        color: var(--accent);
+      }
+
+      /* ── Result cards ── */
+      .result-card {
+        display: none;
+        margin-top: 28px;
+        border-radius: 16px;
+        padding: 28px 30px;
+        animation: fadeSlideIn .35s ease both;
+      }
+      .result-card.show {
+        display: block;
+      }
+      @keyframes fadeSlideIn {
+        from { opacity: 0; transform: translateY(12px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      /* Success state */
+      .result-card--success {
+        background: #eef3ec;
+        border: 1.5px solid rgba(63, 74, 60, .22);
+      }
+      .result-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+      .result-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        flex: 0 0 auto;
+        font-size: 1.3rem;
+      }
+      .result-icon--success {
+        background: var(--primary);
+        color: #fff;
+      }
+      .result-icon--failure {
+        background: #c0392b;
+        color: #fff;
+      }
+      .result-title {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: var(--primary);
+        margin: 0;
+        line-height: 1.2;
+      }
+      .result-subtitle {
+        font-size: .78rem;
+        color: var(--muted);
+        margin: 2px 0 0;
+      }
+
+      /* Invoice detail table */
+      .invoice-detail-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: .85rem;
+        margin-top: 4px;
+      }
+      .invoice-detail-table tr {
+        border-bottom: 1px dashed rgba(63, 74, 60, .15);
+      }
+      .invoice-detail-table tr:last-child {
+        border-bottom: none;
+      }
+      .invoice-detail-table td {
+        padding: 10px 4px;
+        vertical-align: middle;
+      }
+      .invoice-detail-table td:first-child {
+        color: var(--muted);
+        font-weight: 600;
+        width: 46%;
+      }
+      .invoice-detail-table td:last-child {
+        color: var(--text);
+        font-weight: 700;
+        text-align: right;
+      }
+
+      /* Paid badge */
+      .badge-paid {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: var(--primary);
+        color: #fff;
+        font-size: .68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        padding: 5px 11px;
+        border-radius: 999px;
+      }
+
+      /* Failure state */
+      .result-card--failure {
+        background: #fdf0ee;
+        border: 1.5px solid rgba(192, 57, 43, .22);
+      }
+      .result-card--failure .result-title {
+        color: #c0392b;
+      }
+      .result-card--failure .result-message {
+        color: #7a3028;
+        font-size: .88rem;
+        margin: 0;
+        line-height: 1.65;
+      }
+
+      /* Reset button */
+      .btn-reset {
+        margin-top: 18px;
+        background: transparent;
+        border: 1.5px solid var(--line);
+        color: var(--text);
+        border-radius: 999px;
+        padding: 10px 22px;
+        font-weight: 800;
+        font-size: .82rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: var(--transition);
+      }
+      .btn-reset:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        transform: translateY(-2px);
+      }
+
+      /* ── Why verify card ── */
+      .why-card {
+        margin-top: 24px;
+        background: var(--secondary);
+        border-radius: var(--radius);
+        padding: clamp(24px, 4vw, 38px);
+        border: 1px solid var(--line);
+      }
+      .why-card h4 {
+        font-size: 1rem;
+        font-weight: 800;
+        color: var(--primary);
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .why-card h4 i {
+        color: var(--accent);
+        font-size: 1.1rem;
+      }
+      .why-card p {
+        font-size: .86rem;
+        color: var(--muted);
+        margin: 0;
+        line-height: 1.75;
+      }
+      .why-steps {
+        list-style: none;
+        padding: 0;
+        margin: 14px 0 0;
+        display: grid;
+        gap: 10px;
+      }
+      .why-steps li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: .85rem;
+        color: var(--muted);
+      }
+      .why-steps li i {
+        color: var(--accent);
+        margin-top: 2px;
+        flex: 0 0 auto;
+      }
+
+      @media (max-width: 575.98px) {
+        .invoice-input-group {
+          flex-direction: column;
+        }
+        .invoice-input-group .btn-verify {
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Preloader -->
+    <div id="preloader" aria-hidden="true">
+      <div class="loader-mark"><span></span><span></span><span></span></div>
+      <p>Furnora</p>
+    </div>
+
+    <!-- Custom cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-ring"></div>
+
+    <!-- Fixed Navigation -->
+    <header class="site-header">
+      <nav class="navbar navbar-expand-lg">
+        <div class="container">
+          <a class="navbar-brand" href="index.html" aria-label="Furnora trang chủ">
+            <span class="brand-mark">F</span> Furnora
+          </a>
+          <button
+            class="navbar-toggler border-0 shadow-none"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#mainNav"
+            aria-controls="mainNav"
+            aria-expanded="false"
+            aria-label="Mở menu điều hướng"
+          >
+            <span class="navbar-toggler-icon"></span>
+          </button>
+
+          <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+              <li class="nav-item"><a class="nav-link" href="index.html">Trang chủ</a></li>
+              <li class="nav-item"><a class="nav-link" href="shop.html">Cửa hàng</a></li>
+              <li class="nav-item"><a class="nav-link" href="about.html">Giới thiệu</a></li>
+              <li class="nav-item"><a class="nav-link" href="contact.html">Liên hệ</a></li>
+            </ul>
+
+            <div class="nav-actions d-flex align-items-center gap-3">
+              <button class="icon-btn" aria-label="Tìm kiếm">
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </button>
+              <a href="cart.html" class="icon-btn position-relative" aria-label="Giỏ hàng">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span class="cart-count cart-count-js">0</span>
+              </a>
+              <a href="login.html" class="icon-btn" aria-label="Tài khoản">
+                <i class="fa-solid fa-user"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Page Hero -->
+      <section class="page-hero">
+        <div class="container">
+          <span class="eyebrow">Xác thực</span>
+          <h1>Kiểm tra hóa đơn.</h1>
+          <p>Nhập mã xác thực trên hóa đơn để xác nhận hóa đơn được phát hành chính thức bởi Furnora.</p>
+        </div>
+      </section>
+
+      <!-- Invoice Verification -->
+      <section class="invoice-section">
+        <div class="container">
+          <div class="invoice-wrap reveal">
+
+            <!-- Input card -->
+            <div class="invoice-card">
+              <h3><i class="fa-solid fa-file-invoice me-2" style="color:var(--accent);"></i>Nhập mã xác thực hóa đơn</h3>
+
+              <div class="invoice-input-group">
+                <input
+                  id="invoiceCodeInput"
+                  type="text"
+                  class="form-control"
+                  placeholder="Ví dụ: FN-INV-2025-XXXXXXXX"
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-label="Mã xác thực hóa đơn"
+                />
+                <button class="btn btn-verify" id="verifyBtn" type="button">
+                  <i class="fa-solid fa-shield-halved"></i>
+                  Xác minh hóa đơn
+                </button>
+              </div>
+              <p class="input-helper">
+                <i class="fa-solid fa-circle-info"></i>
+                Mã xác thực nằm ở góc dưới bên phải của hóa đơn
+              </p>
+
+              <!-- QR scan shortcut -->
+              <div style="margin-top:16px; padding-top:16px; border-top:1px dashed var(--line);">
+                <p style="font-size:.78rem; color:var(--muted); margin-bottom:10px;">
+                  <i class="fa-solid fa-qrcode me-1" style="color:var(--accent);"></i>
+                  Hoặc dùng mã QR trên hóa đơn:
+                </p>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                  <button class="btn btn-outline-custom" id="scanQrBtn" type="button" style="font-size:.8rem; padding:10px 18px;">
+                    <i class="fa-solid fa-camera me-1"></i>Quét mã QR
+                  </button>
+                  <span style="font-size:.72rem; color:var(--muted); align-self:center;">(Mô phỏng – chọn mã thử)</span>
+                </div>
+                <!-- QR demo picker (hiện khi bấm Quét mã QR) -->
+                <div id="qrPickerDemo" style="display:none; margin-top:12px; background:var(--secondary); border-radius:12px; padding:14px; border:1px solid var(--line);">
+                  <p style="font-size:.72rem; font-weight:800; color:var(--muted); margin-bottom:8px; text-transform:uppercase; letter-spacing:.08em;">Chọn mã QR để thử:</p>
+                  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button class="qr-demo-code" data-code="FN-INV-2025-A1B2C3D4" style="border:1px solid var(--line); background:var(--white); border-radius:10px; padding:8px 14px; font-size:.75rem; font-weight:800; cursor:pointer; color:var(--primary);">
+                      <i class="fa-solid fa-qrcode me-1"></i>Hóa đơn #A1B2C3D4
+                    </button>
+                    <button class="qr-demo-code" data-code="FN-INV-2025-E5F6G7H8" style="border:1px solid var(--line); background:var(--white); border-radius:10px; padding:8px 14px; font-size:.75rem; font-weight:800; cursor:pointer; color:var(--primary);">
+                      <i class="fa-solid fa-qrcode me-1"></i>Hóa đơn #E5F6G7H8
+                    </button>
+                    <button class="qr-demo-code" data-code="FN-INV-FAKE-00000000" style="border:1px solid var(--line); background:var(--white); border-radius:10px; padding:8px 14px; font-size:.75rem; font-weight:800; cursor:pointer; color:#c0392b;">
+                      <i class="fa-solid fa-qrcode me-1"></i>Mã giả (thử lỗi)
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SUCCESS result -->
+              <div class="result-card result-card--success" id="resultSuccess" role="alert" aria-live="polite">
+                <div class="result-header">
+                  <div class="result-icon result-icon--success">
+                    <i class="fa-solid fa-check"></i>
+                  </div>
+                  <div>
+                    <p class="result-title">Hóa đơn hợp lệ</p>
+                    <p class="result-subtitle">Hóa đơn này được phát hành chính thức bởi Furnora</p>
+                  </div>
+                </div>
+
+                <table class="invoice-detail-table" id="invoiceDetailTable">
+                  <!-- Rows injected by JS -->
+                </table>
+
+                <button class="btn-reset" id="resetBtnSuccess" type="button">
+                  <i class="fa-solid fa-rotate-left"></i>
+                  Nhập lại
+                </button>
+              </div>
+
+              <!-- FAILURE result -->
+              <div class="result-card result-card--failure" id="resultFailure" role="alert" aria-live="polite">
+                <div class="result-header">
+                  <div class="result-icon result-icon--failure">
+                    <i class="fa-solid fa-xmark"></i>
+                  </div>
+                  <div>
+                    <p class="result-title">Không tìm thấy hóa đơn</p>
+                    <p class="result-subtitle">Mã xác thực không khớp với bất kỳ hóa đơn nào</p>
+                  </div>
+                </div>
+                <p class="result-message">
+                  Mã xác thực không đúng hoặc hóa đơn không tồn tại trong hệ thống Furnora.
+                  Vui lòng kiểm tra lại mã trên hóa đơn giấy hoặc email xác nhận đơn hàng của bạn.
+                </p>
+                <button class="btn-reset" id="resetBtnFailure" type="button">
+                  <i class="fa-solid fa-rotate-left"></i>
+                  Nhập lại
+                </button>
+              </div>
+            </div>
+            <!-- /input card -->
+
+            <!-- Why verify card -->
+            <div class="why-card">
+              <h4><i class="fa-solid fa-shield-heart"></i>Tại sao cần xác minh hóa đơn?</h4>
+              <p>
+                Mỗi hóa đơn Furnora đều mang một mã xác thực duy nhất được tạo tự động tại thời điểm thanh toán.
+                Khách hàng có thể dùng trang này để xác nhận hóa đơn là thật, tránh trường hợp làm giả hoặc chỉnh sửa thông tin.
+              </p>
+              <ul class="why-steps">
+                <li>
+                  <i class="fa-solid fa-check-circle"></i>
+                  <span>Xác nhận hóa đơn được phát hành chính thức, không bị làm giả.</span>
+                </li>
+                <li>
+                  <i class="fa-solid fa-check-circle"></i>
+                  <span>Bảo vệ quyền lợi của bạn khi cần bảo hành hoặc đổi trả sản phẩm.</span>
+                </li>
+                <li>
+                  <i class="fa-solid fa-check-circle"></i>
+                  <span>Dùng mã xác thực làm căn cứ hợp lệ khi liên hệ bộ phận hỗ trợ Furnora.</span>
+                </li>
+              </ul>
+            </div>
+            <!-- /why card -->
+
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="row g-5">
+          <div class="col-lg-4">
+            <a class="navbar-brand footer-brand" href="index.html"><span class="brand-mark">F</span> Furnora</a>
+            <p class="footer-intro">Nội thất hiện đại từ vật liệu tự nhiên — mang hơi ấm vào từng góc nhà.</p>
+            <div class="socials">
+              <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+              <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+              <a href="#" aria-label="Pinterest"><i class="fa-brands fa-pinterest-p"></i></a>
+              <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+            </div>
+          </div>
+          <div class="col-6 col-lg-2">
+            <h4>Cửa hàng</h4>
+            <ul>
+              <li><a href="shop.html">Tất cả sản phẩm</a></li>
+              <li><a href="shop.html">Phòng khách</a></li>
+              <li><a href="shop.html">Phòng ăn</a></li>
+              <li><a href="shop.html">Phòng ngủ</a></li>
+            </ul>
+          </div>
+          <div class="col-6 col-lg-2">
+            <h4>Furnora</h4>
+            <ul>
+              <li><a href="about.html">Câu chuyện</a></li>
+              <li><a href="about.html">Quy trình</a></li>
+              <li><a href="about.html">Vật liệu</a></li>
+              <li><a href="contact.html">Liên hệ</a></li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h4>Bản tin</h4>
+            <p>Nhận thông tin bộ sưu tập mới và ý tưởng trang trí nhà.</p>
+            <form class="newsletter-form footer-form">
+              <input type="email" class="form-control" placeholder="Địa chỉ email" />
+              <button class="btn btn-light-custom" type="submit">Đăng ký</button>
+            </form>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2025 Furnora. Bảo lưu mọi quyền.</span>
+          <span>Designed By <a href="https://htmlcodex.com">HTML Codex</a></span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Back to top -->
+    <button id="backToTop" class="back-to-top" aria-label="Về đầu trang">
+      <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Template JS -->
+    <script src="js/main.js"></script>
+
+    <!-- Invoice Verification Logic -->
+    <script>
+      (function () {
+        "use strict";
+
+        /* ── Demo invoice database ── */
+        const INVOICES = {
+          "FN-INV-2025-A1B2C3D4": {
+            ma:        "FN-INV-2025-A1B2C3D4",
+            ngay:      "15/03/2025",
+            khachHang: "Nguyễn Thị Lan",
+            tongTien:  "12.500.000 ₫",
+            trangThai: "Đã thanh toán",
+          },
+          "FN-INV-2025-E5F6G7H8": {
+            ma:        "FN-INV-2025-E5F6G7H8",
+            ngay:      "02/06/2025",
+            khachHang: "Trần Minh Khoa",
+            tongTien:  "8.750.000 ₫",
+            trangThai: "Đã thanh toán",
+          },
+        };
+
+        /* ── Element references ── */
+        const input          = document.getElementById("invoiceCodeInput");
+        const verifyBtn      = document.getElementById("verifyBtn");
+        const resultSuccess  = document.getElementById("resultSuccess");
+        const resultFailure  = document.getElementById("resultFailure");
+        const detailTable    = document.getElementById("invoiceDetailTable");
+        const resetBtnOk     = document.getElementById("resetBtnSuccess");
+        const resetBtnFail   = document.getElementById("resetBtnFailure");
+
+        /* ── Helpers ── */
+        function hideResults() {
+          resultSuccess.classList.remove("show");
+          resultFailure.classList.remove("show");
+        }
+
+        function resetForm() {
+          hideResults();
+          input.value = "";
+          input.focus();
+        }
+
+        function buildDetailRows(inv) {
+          const rows = [
+            ["Mã hóa đơn",    `<code style="font-size:.82rem;color:var(--accent);font-weight:800;">${inv.ma}</code>`],
+            ["Ngày phát hành", inv.ngay],
+            ["Tên khách hàng", inv.khachHang],
+            ["Tổng tiền",      `<span style="color:var(--primary);font-size:.95rem;">${inv.tongTien}</span>`],
+            ["Trạng thái",     `<span class="badge-paid"><i class="fa-solid fa-circle-check"></i>${inv.trangThai}</span>`],
+          ];
+          return rows.map(([label, value]) =>
+            `<tr><td>${label}</td><td>${value}</td></tr>`
+          ).join("");
+        }
+
+        function verify() {
+          const code = input.value.trim().toUpperCase();
+
+          if (!code) {
+            input.focus();
+            return;
+          }
+
+          hideResults();
+
+          const invoice = INVOICES[code];
+          if (invoice) {
+            detailTable.innerHTML = buildDetailRows(invoice);
+            resultSuccess.classList.add("show");
+            resultSuccess.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          } else {
+            resultFailure.classList.add("show");
+            resultFailure.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        }
+
+        /* ── Event listeners ── */
+        verifyBtn.addEventListener("click", verify);
+
+        input.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") verify();
+        });
+
+        /* Auto-uppercase as user types */
+        input.addEventListener("input", function () {
+          const sel = this.selectionStart;
+          this.value = this.value.toUpperCase();
+          this.setSelectionRange(sel, sel);
+        });
+
+        resetBtnOk.addEventListener("click",   resetForm);
+        resetBtnFail.addEventListener("click", resetForm);
+
+        /* QR scan demo */
+        document.getElementById("scanQrBtn").addEventListener("click", () => {
+          const picker = document.getElementById("qrPickerDemo");
+          picker.style.display = picker.style.display === "none" ? "block" : "none";
+        });
+        document.querySelectorAll(".qr-demo-code").forEach(btn => {
+          btn.addEventListener("click", () => {
+            input.value = btn.dataset.code;
+            document.getElementById("qrPickerDemo").style.display = "none";
+            verify();
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
