@@ -4,7 +4,7 @@ Website bán nội thất cho một cửa hàng: khách xem sản phẩm 3D, x�
 
 Mô hình: B2C kết hợp O2O. Đồ án cuối kỳ môn Thương mại điện tử (ECOM430984).
 
-> **Trạng thái:** đã xong phần thiết kế (mô tả, đặc tả, ERD). Chưa có mã nguồn backend và frontend.
+> **Trạng thái:** đã xong phần thiết kế (mô tả, đặc tả, ERD). Backend mới có khung dự án chạy được, chưa có chức năng. Chưa có frontend.
 
 ## Mục lục
 
@@ -47,7 +47,7 @@ Hàng và ngày lắp được giữ 15 phút để chờ khoản trả trước
 
 ```
 .
-├── backend/        Ứng dụng Spring Boot (chưa có mã nguồn)
+├── backend/        Ứng dụng Spring Boot
 ├── data/           Script sinh dữ liệu mô phỏng (chưa có)
 ├── docs/           Mô tả, đặc tả, ERD và sơ đồ
 ├── .env.example    Mẫu biến môi trường
@@ -57,9 +57,30 @@ Hàng và ngày lắp được giữ 15 phút để chờ khoản trả trước
 
 Thư mục `frontend/` được thêm sau khi chọn framework.
 
+Backend chia theo lớp, trong `backend/src/main/java/com/smartfurniture/`:
+
+```
+├── controller/     Nhận yêu cầu, gọi service
+│   ├── customer/   API cho khách, kể cả chưa đăng nhập
+│   ├── staff/      API cho nhân viên
+│   └── admin/      API cho quản trị viên
+├── service/        Nghiệp vụ
+├── repository/     Đọc ghi cơ sở dữ liệu
+├── entity/         Class ứng với bảng, enums/ chứa các kiểu liệt kê
+├── dto/            Dữ liệu gửi (response/) và nhận (request/) qua API
+├── security/       Đăng nhập, phân quyền
+├── websocket/      Chat thời gian thực
+├── client/         Gọi dịch vụ ngoài
+├── scheduler/      Tác vụ hẹn giờ
+├── exception/      Xử lý lỗi chung
+└── config/         Cấu hình Spring
+```
+
+File SQL tạo bảng nằm trong `backend/src/main/resources/db/migration/`. Log hệ thống được ghi vào `backend/logs/` khi chạy và không đưa lên GitHub.
+
 ## Cài đặt
 
-Cần có sẵn: Git, JDK 25, MySQL 8 trở lên.
+Cần có sẵn: Git, JDK 25, MySQL 8 trở lên. Không cần cài Maven.
 
 1. Tải mã nguồn:
 
@@ -88,7 +109,16 @@ Cần có sẵn: Git, JDK 25, MySQL 8 trở lên.
 
    File `.env` chứa mật khẩu nên không được commit.
 
-Lệnh chạy ứng dụng sẽ được bổ sung khi có mã nguồn backend.
+4. Chạy backend. Maven được tải tự động ở lần chạy đầu:
+
+   ```bash
+   cd backend
+   ./mvnw spring-boot:run
+   ```
+
+   Trên Windows, dùng `.\mvnw.cmd spring-boot:run`.
+
+Backend chạy tại `http://localhost:8080`. Flyway tự tạo bảng khi khởi động.
 
 ## Cơ sở dữ liệu
 

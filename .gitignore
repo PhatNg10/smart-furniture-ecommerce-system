@@ -9,6 +9,7 @@ build/
 .gradle/
 *.class
 *.log
+logs/
 !**/src/**/target/
 !**/src/**/build/
 

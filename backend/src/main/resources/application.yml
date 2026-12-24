@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: smart-furniture
+
+  # Đọc file .env ở thư mục gốc, dù chạy từ backend/ hay từ thư mục gốc
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:smart_furniture}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway tạo bảng; Hibernate chỉ kiểm tra entity có khớp bảng không
+      ddl-auto: validate
+
+  session:
+    jdbc:
+      # Bảng phiên do Flyway tạo
+      initialize-schema: never
+
+logging:
+  file:
+    name: logs/smart-furniture.log
