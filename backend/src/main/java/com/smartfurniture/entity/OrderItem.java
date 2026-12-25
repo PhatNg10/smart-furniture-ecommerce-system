@@ -15,6 +15,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 
+/** Một dòng trong đơn hàng: sản phẩm hoặc gói đã mua, số lượng và giá tại lúc đặt. */
 @Entity
 @Table(name = "order_item")
 @Getter
@@ -30,7 +31,7 @@ public class OrderItem {
     @JoinColumn(name = "order_id", nullable = false)
     private Order order;
 
-    // Mỗi dòng là một sản phẩm hoặc một gói, cột còn lại null
+    // Chỉ có một trong hai: sản phẩm hoặc gói căn hộ
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id")
     private Product product;
@@ -48,7 +49,7 @@ public class OrderItem {
     @Column(nullable = false, columnDefinition = "TINYINT")
     private Integer discountPercent;
 
-    // Đã trừ giảm giá và voucher; tổng tiền đơn = tổng lineTotal + shippingFee
+    // Thành tiền của dòng này, đã trừ giảm giá và voucher
     @Column(nullable = false, precision = 12, scale = 0)
     private BigDecimal lineTotal;
 }

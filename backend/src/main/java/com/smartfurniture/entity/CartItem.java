@@ -16,6 +16,7 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
+/** Một dòng trong giỏ hàng: một sản phẩm hoặc một gói căn hộ, kèm số lượng. */
 @Entity
 @Table(name = "cart_item")
 @Getter
@@ -31,7 +32,7 @@ public class CartItem {
     @JoinColumn(name = "cart_id", nullable = false)
     private Cart cart;
 
-    // Mỗi dòng là một sản phẩm hoặc một gói, cột còn lại null
+    // Chỉ có một trong hai: sản phẩm hoặc gói căn hộ
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id")
     private Product product;

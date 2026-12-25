@@ -19,6 +19,7 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
+/** Một phiên chat tư vấn giữa khách và nhân viên. */
 @Entity
 @Table(name = "chat_session")
 @Getter
@@ -34,12 +35,12 @@ public class ChatSession {
     @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
 
-    // null = chưa có nhân viên nhận
+    // Nhân viên tư vấn, để trống khi chưa có ai nhận
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "staff_id")
     private Staff staff;
 
-    // Sản phẩm hoặc gói khách đang xem khi bấm nút tư vấn; cả hai null = mở chat từ nút chung
+    // Sản phẩm hoặc gói khách muốn hỏi, để trống nếu khách hỏi chung
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id")
     private Product product;

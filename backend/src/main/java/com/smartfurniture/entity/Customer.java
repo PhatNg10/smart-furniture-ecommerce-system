@@ -13,6 +13,7 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
+/** Tài khoản của khách hàng, dùng để đăng nhập, mua hàng và chat tư vấn. */
 @Entity
 @Table(name = "customer")
 @Getter
@@ -33,7 +34,7 @@ public class Customer {
     @Column(nullable = false)
     private String passwordHash;
 
-    // Họ tên và số điện thoại được điền ở lần đặt hàng đầu
+    // Để trống khi mới đăng ký, khách điền khi đặt hàng lần đầu
     @Column(length = 100)
     private String fullName;
 

@@ -15,6 +15,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 
+/** Quy định của mã giảm giá: giảm bao nhiêu phần trăm, đơn tối thiểu, giảm tối đa. */
 @Entity
 @Table(name = "voucher_policy")
 @Getter
@@ -38,7 +39,7 @@ public class VoucherPolicy {
     @Column(precision = 12, scale = 0)
     private BigDecimal maxDiscountAmount;
 
-    // null = áp dụng cho mọi loại sản phẩm
+    // Loại sản phẩm được giảm, để trống nếu áp dụng cho mọi loại
     @Enumerated(EnumType.STRING)
     private ProductType productType;
 }

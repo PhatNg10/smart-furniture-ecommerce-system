@@ -15,6 +15,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/** Đợt giảm giá theo phần trăm của một sản phẩm, có ngày bắt đầu và kết thúc. */
 @Entity
 @Table(name = "sale_product")
 @Getter

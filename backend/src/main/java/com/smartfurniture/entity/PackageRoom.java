@@ -18,6 +18,7 @@ import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Một phòng trong gói căn hộ, ví dụ phòng khách, kèm kích thước phòng. */
 @Entity
 @Table(name = "package_room")
 @Getter

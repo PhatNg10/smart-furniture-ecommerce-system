@@ -19,6 +19,7 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
+/** Một tin nhắn trong phiên chat giữa khách và nhân viên. */
 @Entity
 @Table(name = "chat_message")
 @Getter

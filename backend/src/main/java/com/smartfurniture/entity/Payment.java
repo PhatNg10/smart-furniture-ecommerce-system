@@ -22,6 +22,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/** Một khoản tiền của đơn hàng: tiền cọc, tiền thanh toán hoặc tiền hoàn cho khách. */
 @Entity
 @Table(name = "payment")
 @Getter
@@ -41,7 +42,7 @@ public class Payment {
     @Column(nullable = false)
     private PaymentType type;
 
-    // Dòng FINAL là VIETQR thì đơn trả toàn bộ bằng QR, còn lại là đơn COD
+    // Cách trả khoản tiền này: quét mã VietQR, tiền mặt hoặc chuyển khoản
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private PaymentMethod method;

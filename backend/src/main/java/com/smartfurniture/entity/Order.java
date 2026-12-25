@@ -24,6 +24,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Đơn hàng: người mua, nơi giao, phí vận chuyển và trạng thái xử lý. */
 @Entity
 @Table(name = "orders")
 @Getter
@@ -42,7 +43,7 @@ public class Order {
     @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
 
-    // null = khách tự đặt trên website
+    // Nhân viên lập đơn tại cửa hàng, để trống nếu khách tự đặt trên website
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "staff_id")
     private Staff staff;
@@ -55,11 +56,11 @@ public class Order {
     @Column(nullable = false)
     private OrderStatus status;
 
-    // Mã xác thực in trên hóa đơn PDF
+    // Mã in trên hóa đơn để kiểm tra hóa đơn thật hay giả
     @Column(nullable = false, unique = true, columnDefinition = "CHAR(64)")
     private String verifyCode;
 
-    // null = lấy họ tên, số điện thoại của customer
+    // Người nhận hàng, để trống nếu chính khách đặt hàng nhận
     @Column(length = 100)
     private String receiverName;
 

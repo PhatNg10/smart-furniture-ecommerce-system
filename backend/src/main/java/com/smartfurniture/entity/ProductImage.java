@@ -13,6 +13,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/** Ảnh của sản phẩm. Một sản phẩm có thể có nhiều ảnh. */
 @Entity
 @Table(name = "product_image")
 @Getter

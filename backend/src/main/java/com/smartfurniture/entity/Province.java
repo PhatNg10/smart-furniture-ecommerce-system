@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/** Danh mục tỉnh, thành phố, dùng cho địa chỉ giao hàng. */
 @Entity
 @Table(name = "province")
 @Getter

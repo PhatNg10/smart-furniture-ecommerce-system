@@ -20,6 +20,7 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
+/** Ghi lại hành vi của người dùng trên website (xem trang, thêm vào giỏ, mua hàng...) để làm báo cáo. */
 @Entity
 @Table(name = "event_log")
 @Getter
@@ -60,7 +61,7 @@ public class EventLog {
     @Column(length = 50)
     private String utmSource;
 
-    // Ghép với campaign.utm_campaign theo giá trị, không có khóa ngoại
+    // Mã chiến dịch trên đường link, trùng với utmCampaign của Campaign
     @Column(length = 100)
     private String utmCampaign;
 

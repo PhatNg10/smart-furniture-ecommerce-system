@@ -2,6 +2,6 @@ package com.smartfurniture.entity;
 
 import java.io.Serializable;
 
-// Khóa ghép của Wishlist
+/** Khóa chính của Wishlist, gồm khách hàng và sản phẩm. */
 public record WishlistId(Long customer, Long product) implements Serializable {
 }

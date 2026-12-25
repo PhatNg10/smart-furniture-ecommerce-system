@@ -19,6 +19,7 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+/** Chiến dịch quảng cáo. Mỗi chiến dịch có một mã riêng gắn trên đường link để biết khách đến từ đâu. */
 @Entity
 @Table(name = "campaign")
 @Getter

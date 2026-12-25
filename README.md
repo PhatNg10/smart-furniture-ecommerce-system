@@ -20,8 +20,8 @@ Mô hình: B2C kết hợp O2O. Đồ án cuối kỳ môn Thương mại điệ
 | Người dùng | Chức năng chính |
 |---|---|
 | Khách chưa đăng nhập | Tìm và lọc sản phẩm, xem 3D, xem gói căn hộ mẫu, đăng ký tài khoản, kiểm tra hóa đơn |
-| Khách hàng | Giỏ hàng, danh sách yêu thích, xếp thử đồ vào phòng, đặt hàng, theo dõi và hủy đơn, đánh giá, chat tư vấn |
-| Nhân viên | Nhận chat tư vấn, lập đơn tại cửa hàng, cập nhật đơn, xác nhận hoàn trả, xem lịch lắp |
+| Khách hàng | Giỏ hàng, danh sách yêu thích, xếp thử đồ vào phòng, đặt hàng, theo dõi, hủy và yêu cầu hoàn trả đơn, đánh giá, chat tư vấn |
+| Nhân viên | Nhận chat tư vấn, lập đơn tại cửa hàng, cập nhật đơn, duyệt yêu cầu hoàn trả, xem lịch lắp |
 | Quản trị viên | Quản lý sản phẩm, kho, voucher, chiến dịch, tài khoản; xem báo cáo và cảnh báo an toàn. Làm được việc của nhân viên, trừ nhận chat |
 
 Khách phải có tài khoản mới đặt hàng được. Khi đặt, khách chọn một trong hai cách thanh toán:
@@ -122,7 +122,7 @@ Backend chạy tại `http://localhost:8080`. Flyway tự tạo bảng khi khở
 
 ## Cơ sở dữ liệu
 
-ERD gồm 30 bảng. Bản chỉnh sửa được: [`ERD_noi_that.drawio`](docs/erd/ERD_noi_that.drawio), mở bằng [draw.io](https://app.diagrams.net).
+ERD gồm 31 bảng. Bản chỉnh sửa được: [`ERD_noi_that.drawio`](docs/erd/ERD_noi_that.drawio), mở bằng [draw.io](https://app.diagrams.net).
 
 ![ERD của hệ thống](docs/erd/ERD_noi_that_preview.png)
 

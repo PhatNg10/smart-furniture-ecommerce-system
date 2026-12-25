@@ -16,6 +16,7 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
+/** Tài khoản của nhân viên và quản trị viên cửa hàng. */
 @Entity
 @Table(name = "staff")
 @Getter
@@ -52,7 +53,7 @@ public class Staff {
     @Column(name = "is_active", nullable = false)
     private boolean active = true;
 
-    // null = offline; giờ sớm nhất = đầu hàng đợi chat; admin luôn null
+    // Thời điểm bắt đầu chờ nhận chat, ai chờ lâu nhất được nhận khách trước. Để trống khi không trực chat
     private LocalDateTime chatQueueAt;
 
     @CreationTimestamp

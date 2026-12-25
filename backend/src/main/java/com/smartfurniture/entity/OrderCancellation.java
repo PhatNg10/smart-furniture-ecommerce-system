@@ -1,6 +1,6 @@
 package com.smartfurniture.entity;
 
-import com.smartfurniture.entity.enums.CancellationType;
+import com.smartfurniture.entity.enums.CancelReason;
 import com.smartfurniture.entity.enums.CancelledBy;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -9,7 +9,6 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
@@ -20,6 +19,7 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
+/** Thông tin hủy của một đơn hàng: ai hủy, lý do gì. */
 @Entity
 @Table(name = "order_cancellation")
 @Getter
@@ -35,14 +35,11 @@ public class OrderCancellation {
     @JoinColumn(name = "order_id", nullable = false)
     private Order order;
 
+    // Để trống nếu người hủy không chọn lý do
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private CancellationType type;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "reason_id")
     private CancelReason reason;
 
+    // Bắt buộc ghi khi chọn "Lý do khác"
     private String note;
 
     @Enumerated(EnumType.STRING)

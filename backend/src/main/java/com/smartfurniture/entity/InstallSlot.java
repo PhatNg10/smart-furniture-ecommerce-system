@@ -17,6 +17,7 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 
+/** Lịch làm việc của đội lắp đặt: một đội nhận một đơn trong một ngày. */
 @Entity
 @Table(name = "install_slot", uniqueConstraints = @UniqueConstraint(columnNames = {"work_date", "team_id"}))
 @Getter
@@ -35,7 +36,7 @@ public class InstallSlot {
     @JoinColumn(name = "team_id", nullable = false)
     private InstallTeam team;
 
-    // null = chỗ còn trống
+    // Đơn hàng đã đặt lịch, để trống nếu đội còn rảnh ngày đó
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id", unique = true)
     private Order order;

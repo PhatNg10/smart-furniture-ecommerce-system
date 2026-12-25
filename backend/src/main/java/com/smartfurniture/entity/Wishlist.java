@@ -15,6 +15,7 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
+/** Sản phẩm khách lưu vào danh sách yêu thích. */
 @Entity
 @Table(name = "wishlist")
 @IdClass(WishlistId.class)

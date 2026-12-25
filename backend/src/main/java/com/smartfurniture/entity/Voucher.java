@@ -15,6 +15,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/** Mã giảm giá khách nhập khi đặt hàng. Mức giảm và điều kiện lấy từ VoucherPolicy. */
 @Entity
 @Table(name = "voucher")
 @Getter

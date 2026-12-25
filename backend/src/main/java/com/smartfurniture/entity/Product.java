@@ -22,6 +22,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Sản phẩm nội thất đang bán: giá, kích thước, chất liệu, số lượng tồn kho. */
 @Entity
 @Table(name = "product")
 @Getter

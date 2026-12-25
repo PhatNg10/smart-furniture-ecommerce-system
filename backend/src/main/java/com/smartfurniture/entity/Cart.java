@@ -20,6 +20,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Giỏ hàng của khách. Mỗi khách có một giỏ. */
 @Entity
 @Table(name = "cart")
 @Getter

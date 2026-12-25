@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/** Đội giao hàng và lắp đặt của cửa hàng. */
 @Entity
 @Table(name = "install_team")
 @Getter

@@ -15,6 +15,7 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+/** Chi phí và số lượt hiển thị quảng cáo của một chiến dịch trong một ngày, dùng cho báo cáo. */
 @Entity
 @Table(name = "campaign_daily_cost")
 @IdClass(CampaignDailyCostId.class)

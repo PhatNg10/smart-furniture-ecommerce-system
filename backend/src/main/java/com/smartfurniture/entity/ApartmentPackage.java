@@ -19,7 +19,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-// Bảng package; đổi tên class vì package là từ khóa của Java
+/** Gói nội thất trọn bộ cho một loại căn hộ (studio, 1, 2, 3 phòng ngủ), bán theo một giá chung. */
 @Entity
 @Table(name = "package")
 @Getter

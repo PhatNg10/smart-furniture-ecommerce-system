@@ -19,6 +19,7 @@ import org.hibernate.type.SqlTypes;
 import java.time.LocalDateTime;
 import java.util.Map;
 
+/** Nhật ký các thao tác nhạy cảm như đăng nhập, đổi trạng thái đơn, hoàn tiền: ai làm, làm gì, lúc nào. */
 @Entity
 @Table(name = "audit_log")
 @Getter

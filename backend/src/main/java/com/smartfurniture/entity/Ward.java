@@ -11,6 +11,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/** Danh mục phường, xã, dùng cho địa chỉ giao hàng. */
 @Entity
 @Table(name = "ward")
 @Getter

@@ -17,6 +17,7 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
+/** Đánh giá của khách về sản phẩm đã mua: tốt hoặc không tốt, kèm bình luận. */
 @Entity
 @Table(name = "review", uniqueConstraints = @UniqueConstraint(columnNames = {"customer_id", "product_id"}))
 @Getter

@@ -12,6 +12,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/** Một sản phẩm được đặt trong phòng của gói căn hộ, kèm số lượng. */
 @Entity
 @Table(name = "room_item")
 @IdClass(RoomItemId.class)
