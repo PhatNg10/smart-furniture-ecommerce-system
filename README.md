@@ -67,7 +67,7 @@ Backend chia theo lớp, trong `backend/src/main/java/com/smartfurniture/`:
 ├── service/        Nghiệp vụ
 ├── repository/     Đọc ghi cơ sở dữ liệu
 ├── entity/         Class ứng với bảng, enums/ chứa các kiểu liệt kê
-├── dto/            Dữ liệu gửi (response/) và nhận (request/) qua API
+├── dto/            Dữ liệu nhận (Request...) và trả về (Response...) qua API, chia folder theo entity
 ├── security/       Đăng nhập, phân quyền
 ├── websocket/      Chat thời gian thực
 ├── client/         Gọi dịch vụ ngoài
