@@ -12,10 +12,13 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.DynamicUpdate;
 
 import java.time.LocalDateTime;
 
 /** Mã giảm giá khách nhập khi đặt hàng. Mức giảm và điều kiện lấy từ VoucherPolicy. */
+// Chỉ ghi các cột có thay đổi, để hai người sửa hai cột khác nhau cùng lúc không ghi đè nhau
+@DynamicUpdate
 @Entity
 @Table(name = "voucher")
 @Getter

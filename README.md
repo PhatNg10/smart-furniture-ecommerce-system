@@ -4,7 +4,7 @@ Website bán nội thất cho một cửa hàng: khách xem sản phẩm 3D, x�
 
 Mô hình: B2C kết hợp O2O. Đồ án cuối kỳ môn Thương mại điện tử (ECOM430984).
 
-> **Trạng thái:** đã xong phần thiết kế (mô tả, đặc tả, ERD). Backend đã có khung dự án, entity và bảng dữ liệu, chưa có chức năng. Chưa có frontend.
+> **Trạng thái:** đã xong phần thiết kế (mô tả, đặc tả, ERD) và backend. Chưa có frontend.
 
 ## Mục lục
 
@@ -39,6 +39,9 @@ Hàng và ngày lắp được giữ 15 phút để chờ khoản trả trước
 | Cơ sở dữ liệu | MySQL, Spring Data JPA, Flyway |
 | Đăng nhập, phân quyền | Spring Security với session, BCrypt |
 | Chat thời gian thực | Spring WebSocket, STOMP |
+| Thanh toán | VietQR, webhook SePay |
+| Hóa đơn PDF, mã QR | openhtmltopdf, ZXing |
+| Email | Spring Mail |
 | Bản đồ, quãng đường | Leaflet, OpenStreetMap, openrouteservice |
 | Mô hình 3D | Three.js |
 | Frontend, thư viện biểu đồ | Chưa chọn |
@@ -48,7 +51,7 @@ Hàng và ngày lắp được giữ 15 phút để chờ khoản trả trước
 ```
 .
 ├── backend/        Ứng dụng Spring Boot
-├── data/           Script sinh dữ liệu mô phỏng (chưa có)
+├── data/           Dữ liệu mẫu và script sinh dữ liệu
 ├── docs/           Mô tả, đặc tả, ERD và sơ đồ
 ├── .env.example    Mẫu biến môi trường
 ├── .gitignore
@@ -60,7 +63,7 @@ Thư mục `frontend/` được thêm sau khi chọn framework.
 Backend chia theo lớp, trong `backend/src/main/java/com/smartfurniture/`:
 
 ```
-├── controller/     Nhận yêu cầu, gọi service
+├── controller/     Nhận yêu cầu, gọi service; AuthController và webhook thanh toán nằm ngay ở đây
 │   ├── customer/   API cho khách, kể cả chưa đăng nhập
 │   ├── staff/      API cho nhân viên
 │   └── admin/      API cho quản trị viên
@@ -76,7 +79,7 @@ Backend chia theo lớp, trong `backend/src/main/java/com/smartfurniture/`:
 └── config/         Cấu hình Spring
 ```
 
-File SQL tạo bảng nằm trong `backend/src/main/resources/db/migration/`. Log hệ thống được ghi vào `backend/logs/` khi chạy và không đưa lên GitHub.
+File SQL tạo bảng nằm trong `backend/src/main/resources/db/migration/`. Khi chạy, log hệ thống được ghi vào `backend/logs/`, ảnh và mô hình 3D nằm trong `backend/uploads/`; cả hai không đưa lên GitHub.
 
 ## Cài đặt
 
@@ -105,7 +108,12 @@ Cần có sẵn: Git, JDK 25, MySQL 8 trở lên. Không cần cài Maven.
    |---|---|
    | `DB_HOST`, `DB_PORT`, `DB_NAME` | Địa chỉ và tên cơ sở dữ liệu |
    | `DB_USERNAME`, `DB_PASSWORD` | Tài khoản MySQL |
-   | `ORS_API_KEY` | Khóa API của [openrouteservice](https://openrouteservice.org) |
+   | `ADMIN_EMAIL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Quản trị viên đầu tiên, tạo khi hệ thống chưa có quản trị viên nào |
+   | `ORS_API_KEY` | Khóa API của [openrouteservice](https://openrouteservice.org). Để trống thì quãng đường được ước tính theo đường chim bay |
+   | `SEPAY_...` | Tài khoản nhận tiền và khóa bí mật của webhook [SePay](https://sepay.vn). Để trống thì không thanh toán QR được |
+   | `FRONTEND_URL` | Địa chỉ frontend |
+   | `MAIL_...` | Máy chủ gửi email. Mặc định là [Mailpit](https://mailpit.axllent.org) chạy trên máy |
+   | `STORE_...` | Thông tin cửa hàng in trên hóa đơn, tọa độ để tính phí giao |
 
    File `.env` chứa mật khẩu nên không được commit.
 
@@ -119,6 +127,10 @@ Cần có sẵn: Git, JDK 25, MySQL 8 trở lên. Không cần cài Maven.
    Trên Windows, dùng `.\mvnw.cmd spring-boot:run`.
 
 Backend chạy tại `http://localhost:8080`. Flyway tự tạo bảng khi khởi động.
+
+5. Nạp dữ liệu mẫu (không bắt buộc): xem [data/README.md](data/README.md).
+
+Chạy kiểm thử bằng `./mvnw test`. Kiểm thử dùng cơ sở dữ liệu riêng `smart_furniture_test`, tự tạo khi chạy.
 
 ## Cơ sở dữ liệu
 

@@ -13,10 +13,13 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.DynamicUpdate;
 
 import java.time.LocalDateTime;
 
 /** Tài khoản của nhân viên và quản trị viên cửa hàng. */
+// Chỉ ghi các cột có thay đổi, để hai người sửa hai cột khác nhau cùng lúc không ghi đè nhau
+@DynamicUpdate
 @Entity
 @Table(name = "staff")
 @Getter

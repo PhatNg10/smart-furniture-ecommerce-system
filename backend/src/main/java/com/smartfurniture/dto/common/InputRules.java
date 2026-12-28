@@ -16,6 +16,12 @@ public final class InputRules {
     public static final String NOT_BLANK = ".*\\S.*";
     public static final String NOT_BLANK_MESSAGE = "Không được để trống";
 
+    public static final String VOUCHER_CODE = "[A-Z0-9_-]{3,30}";
+    public static final String VOUCHER_CODE_MESSAGE = "Mã voucher từ 3 đến 30 ký tự, chỉ gồm chữ in hoa không dấu, số, gạch ngang và gạch dưới";
+
+    public static final String CAMPAIGN_CODE = "[a-z0-9_-]{3,100}";
+    public static final String CAMPAIGN_CODE_MESSAGE = "Mã chiến dịch từ 3 đến 100 ký tự, chỉ gồm chữ thường không dấu, số, gạch ngang và gạch dưới";
+
     private InputRules() {
     }
 }

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="${order.orderCode}">Hóa đơn</title>
+    <style>
+        @page { size: A4; margin: 18mm 16mm; }
+        body { font-family: "DejaVu Sans"; font-size: 10pt; color: #222222; }
+        h1 { font-size: 17pt; margin: 0 0 4pt 0; }
+        p { margin: 2pt 0; }
+        table { width: 100%; border-collapse: collapse; }
+        .head td { vertical-align: top; }
+        .qr { width: 110pt; text-align: center; font-size: 7.5pt; }
+        .qr img { width: 95pt; height: 95pt; }
+        .block { margin-top: 12pt; }
+        .items { margin-top: 14pt; }
+        .items th { background-color: #eeeeee; text-align: left; font-weight: 700; }
+        .items th, .items td { border: 1px solid #bbbbbb; padding: 5pt; }
+        .items tr { page-break-inside: avoid; }
+        .number { text-align: right !important; white-space: nowrap; }
+        .total { margin-top: 12pt; }
+        .total .space { width: 45%; }
+        .total td { padding: 3pt 5pt; }
+        .strong { font-weight: 700; }
+    </style>
+</head>
+<body>
+<table class="head">
+    <tr>
+        <td>
+            <h1>HÓA ĐƠN BÁN HÀNG</h1>
+            <p class="strong" th:text="${store.name}">Tên cửa hàng</p>
+            <p th:text="${store.address}">Địa chỉ</p>
+            <p>Điện thoại: <span th:text="${store.phone}">0900000000</span></p>
+            <div class="block">
+                <p>Số hóa đơn: <span class="strong" th:text="${order.orderCode}">NT</span></p>
+                <p>Ngày lập: <span th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026</span></p>
+            </div>
+        </td>
+        <td class="qr">
+            <img th:src="${qrImage}" alt="Mã QR"/>
+            <p>Quét mã để kiểm tra hóa đơn</p>
+        </td>
+    </tr>
+</table>
+
+<div class="block">
+    <p>Khách hàng: <span class="strong" th:text="${customerName}">Tên khách</span></p>
+    <p>Người nhận: <span th:text="${receiverName}">Tên</span>, <span th:text="${receiverPhone}">SĐT</span></p>
+    <p>Địa chỉ giao: <span th:text="${address}">Địa chỉ</span></p>
+    <p>Ngày giao và lắp đặt: <span th:text="${#temporals.format(order.estimatedArrivalAt, 'dd/MM/yyyy')}">01/01/2026</span></p>
+</div>
+
+<table class="items">
+    <thead>
+    <tr>
+        <th>Tên hàng</th>
+        <th class="number">SL</th>
+        <th class="number">Đơn giá</th>
+        <th class="number">Giảm</th>
+        <th class="number">Thành tiền</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="item : ${items}">
+        <td th:text="${item.name}">Sản phẩm</td>
+        <td class="number" th:text="${item.quantity}">1</td>
+        <td class="number" th:text="${#numbers.formatDecimal(item.unitPrice, 1, 'POINT', 0, 'COMMA')}">0</td>
+        <td class="number" th:text="${item.discountPercent + '%'}">0%</td>
+        <td class="number" th:text="${#numbers.formatDecimal(item.lineTotal, 1, 'POINT', 0, 'COMMA')}">0</td>
+    </tr>
+    </tbody>
+</table>
+
+<table class="total">
+    <tr>
+        <td class="space"></td>
+        <td>Phí vận chuyển</td>
+        <td class="number" th:text="${#numbers.formatDecimal(order.shippingFee, 1, 'POINT', 0, 'COMMA')} + ' đ'">0</td>
+    </tr>
+    <tr class="strong">
+        <td class="space"></td>
+        <td>Tổng cộng</td>
+        <td class="number" th:text="${#numbers.formatDecimal(total, 1, 'POINT', 0, 'COMMA')} + ' đ'">0</td>
+    </tr>
+    <tr>
+        <td class="space"></td>
+        <td>Đã thanh toán</td>
+        <td class="number" th:text="${#numbers.formatDecimal(paid, 1, 'POINT', 0, 'COMMA')} + ' đ'">0</td>
+    </tr>
+    <tr>
+        <td class="space"></td>
+        <td>Còn lại</td>
+        <td class="number" th:text="${#numbers.formatDecimal(remaining, 1, 'POINT', 0, 'COMMA')} + ' đ'">0</td>
+    </tr>
+</table>
+</body>
+</html>

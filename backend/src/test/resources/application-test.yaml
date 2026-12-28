@@ -1,0 +1,23 @@
+# Cấu hình khi chạy test: dùng database riêng, tự tạo nếu chưa có, không đụng đến dữ liệu thật
+spring:
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/smart_furniture_test?createDatabaseIfNotExist=true
+
+# Test tự tạo tài khoản, không dùng quản trị viên trong file .env
+app:
+  jobs-enabled: false
+  upload-dir: target/test-uploads
+  ors-api-key: ""
+  sepay:
+    bank: Vietcombank
+    account-number: "0123456789"
+    account-name: CUA HANG NOI THAT
+    webhook-secret: khoa-bi-mat-de-test
+  first-admin:
+    email: ""
+    username: ""
+    password: ""
+
+logging:
+  file:
+    name: target/test.log

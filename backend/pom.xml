@@ -18,6 +18,8 @@
 
     <properties>
         <java.version>25</java.version>
+        <openhtmltopdf.version>1.1.35</openhtmltopdf.version>
+        <zxing.version>3.6.0</zxing.version>
     </properties>
 
     <dependencies>
@@ -64,6 +66,28 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+
+        <!-- Email -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
+        <!-- Hóa đơn: Thymeleaf dựng trang HTML, OpenHTMLtoPDF chuyển thành PDF, ZXing vẽ mã QR -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.openhtmltopdf</groupId>
+            <artifactId>openhtmltopdf-pdfbox</artifactId>
+            <version>${openhtmltopdf.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>core</artifactId>
+            <version>${zxing.version}</version>
         </dependency>
 
         <!-- Sinh getter, setter khi biên dịch -->

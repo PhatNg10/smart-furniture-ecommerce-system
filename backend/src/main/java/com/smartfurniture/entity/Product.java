@@ -16,6 +16,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.DynamicUpdate;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -23,6 +24,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Sản phẩm nội thất đang bán: giá, kích thước, chất liệu, số lượng tồn kho. */
+// Chỉ ghi các cột có thay đổi, để hai người sửa hai cột khác nhau cùng lúc không ghi đè nhau
+@DynamicUpdate
 @Entity
 @Table(name = "product")
 @Getter

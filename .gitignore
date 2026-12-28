@@ -13,6 +13,9 @@ logs/
 !**/src/**/target/
 !**/src/**/build/
 
+# Ảnh, video và mô hình 3D được lưu khi chạy
+backend/uploads/
+
 # Frontend
 node_modules/
 dist/

@@ -5,8 +5,8 @@ spring:
   # Đọc file .env ở thư mục gốc, dù chạy từ backend/ hay từ thư mục gốc
   config:
     import:
-      - optional:file:.env[.properties]
-      - optional:file:../.env[.properties]
+      - optional:file:.env[.properties][encoding=utf-8]
+      - optional:file:../.env[.properties][encoding=utf-8]
 
   datasource:
     url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:smart_furniture}
@@ -15,6 +15,9 @@ spring:
 
   jpa:
     open-in-view: false
+    properties:
+      # Đọc danh sách con theo nhóm 50 dòng, tránh gọi MySQL một lần cho mỗi dòng
+      hibernate.default_batch_fetch_size: 50
     hibernate:
       # Flyway tạo bảng; Hibernate chỉ kiểm tra entity có khớp bảng không
       ddl-auto: validate
@@ -23,6 +26,62 @@ spring:
     jdbc:
       # Bảng phiên do Flyway tạo
       initialize-schema: never
+
+  # Số tác vụ hẹn giờ chạy được cùng lúc, để gửi email chậm không làm trễ việc chia chat
+  task:
+    scheduling:
+      pool:
+        size: 4
+
+  servlet:
+    multipart:
+      # Video hoàn trả tối đa 100 MB, cộng thêm 5 ảnh
+      max-file-size: 100MB
+      max-request-size: 130MB
+
+  # Mặc định gửi tới Mailpit chạy trên máy (cổng 1025) để xem thử email
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.starttls.enable: true
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+
+# Quản trị viên đầu tiên, chỉ tạo khi hệ thống chưa có quản trị viên nào
+app:
+  # Địa chỉ website, dùng trong link chiến dịch và mã QR trên hóa đơn
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  # Folder lưu ảnh, video và mô hình 3D
+  upload-dir: ${UPLOAD_DIR:uploads}
+  mail-from: ${MAIL_FROM:no-reply@smartfurniture.local}
+  # Bật các tác vụ hẹn giờ
+  jobs-enabled: true
+
+  # Cửa hàng, tọa độ dùng để tính quãng đường giao
+  store:
+    name: ${STORE_NAME:Nội thất thông minh}
+    address: ${STORE_ADDRESS:1 Võ Văn Ngân, phường Thủ Đức, TP. Hồ Chí Minh}
+    phone: ${STORE_PHONE:0900000000}
+    lat: ${STORE_LAT:10.850600}
+    lng: ${STORE_LNG:106.771900}
+
+  # Tài khoản nhận tiền và khóa kiểm tra thông báo của SePay
+  sepay:
+    bank: ${SEPAY_BANK:}
+    account-number: ${SEPAY_ACCOUNT_NUMBER:}
+    account-name: ${SEPAY_ACCOUNT_NAME:}
+    webhook-secret: ${SEPAY_WEBHOOK_SECRET:}
+
+  # openrouteservice: tính quãng đường. Để trống thì ước tính theo đường chim bay
+  ors-api-key: ${ORS_API_KEY:}
+
+  first-admin:
+    email: ${ADMIN_EMAIL:}
+    username: ${ADMIN_USERNAME:}
+    password: ${ADMIN_PASSWORD:}
 
 logging:
   file:
