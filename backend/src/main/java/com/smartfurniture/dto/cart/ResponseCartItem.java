@@ -27,7 +27,10 @@ public record ResponseCartItem(
 
         BigDecimal lineTotal,
 
-        // Sai khi hết hàng hoặc đã ngừng bán
+        // Số lượng tối đa còn mua được
+        int stockQty,
+
+        // Sai khi không đủ hàng hoặc đã ngừng bán
         boolean available
 ) {
 }

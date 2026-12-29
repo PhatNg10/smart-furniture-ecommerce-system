@@ -24,6 +24,7 @@ public record ResponseProductSummary(
 
         String imageUrl,
 
-        boolean inStock
+        boolean inStock,
+        Integer stockQty
 ) {
 }

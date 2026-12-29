@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.List;
 import java.util.Optional;
 
 /** Đọc ghi gói căn hộ. Phòng và sản phẩm trong gói được lưu theo gói. */
@@ -26,4 +27,8 @@ public interface ApartmentPackageRepository extends JpaRepository<ApartmentPacka
     Page<ApartmentPackage> findByActiveTrue(Pageable pageable);
 
     Page<ApartmentPackage> findByActiveTrueAndApartmentType(ApartmentType apartmentType, Pageable pageable);
+
+    // Đường dẫn của mọi mục đang bán, để ghi vào sitemap
+    @Query("select p.slug from ApartmentPackage p where p.active = true order by p.id")
+    List<String> findActiveSlugs();
 }

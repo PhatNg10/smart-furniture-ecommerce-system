@@ -89,11 +89,11 @@ public class InstallSlotService {
         Order order = slot.getOrder();
         if (order == null) {
             return new ResponseInstallSchedule(slot.getWorkDate(), team.getId(), team.getName(),
-                    null, null, null, null, null, null, null);
+                    null, null, null, null, null, null, null, null);
         }
         return new ResponseInstallSchedule(slot.getWorkDate(), team.getId(), team.getName(), order.getId(),
                 order.getOrderCode(), order.getStatus(), OrderDetailService.receiverName(order),
-                OrderDetailService.receiverPhone(order), OrderDetailService.fullAddress(order),
+                OrderDetailService.receiverPhone(order), OrderDetailService.fullAddress(order), order.getNote(),
                 order.getEstimatedArrivalAt());
     }
 }

@@ -85,7 +85,7 @@ public class OrderPriceService {
             BigDecimal lineTotal = priceService.salePrice(unitPrice, discount)
                     .multiply(BigDecimal.valueOf(choice.quantity()));
             return new OrderLine(choice.product(), choice.apartmentPackage(), choice.quantity(),
-                    unitPrice, discount, lineTotal);
+                    unitPrice, discount, lineTotal, BigDecimal.ZERO);
         }).toList();
     }
 
@@ -124,61 +124,55 @@ public class OrderPriceService {
     }
 
     private List<OrderLine> applyVoucher(List<OrderLine> lines, VoucherPolicy policy) {
-        List<OrderLine> result = new ArrayList<>();
-        for (OrderLine line : lines) {
-            if (isInScope(line, policy)) {
-                int percent = Math.max(line.discountPercent(),
-                        Math.min(line.discountPercent() + policy.getDiscountPercent(), MAX_DISCOUNT_PERCENT));
-                BigDecimal lineTotal = priceService.salePrice(line.unitPrice(), percent)
-                        .multiply(BigDecimal.valueOf(line.quantity()));
-                result.add(line.withPrice(percent, lineTotal));
-            } else {
-                result.add(line);
-            }
-        }
-        BigDecimal reduced = sum(lines).subtract(sum(result));
+        List<OrderLine> result = lines.stream()
+                .map(line -> isInScope(line, policy)
+                        ? line.withVoucherDiscount(voucherDiscount(line, policy.getDiscountPercent()))
+                        : line)
+                .toList();
         BigDecimal max = policy.getMaxDiscountAmount();
-        return max == null || reduced.compareTo(max) <= 0 ? result : limitDiscount(lines, result, reduced, max);
+        return max == null || sumVoucherDiscount(result).compareTo(max) <= 0 ? result : limitDiscount(result, max);
+    }
+
+    // Phần trăm voucher cộng dồn với phần trăm giảm giá, tính trên giá gốc
+    private BigDecimal voucherDiscount(OrderLine line, int voucherPercent) {
+        int percent = Math.max(line.discountPercent(),
+                Math.min(line.discountPercent() + voucherPercent, MAX_DISCOUNT_PERCENT));
+        return line.lineTotal().subtract(priceService.salePrice(line.unitPrice(), percent)
+                .multiply(BigDecimal.valueOf(line.quantity())));
     }
 
     // Voucher vượt mức giảm tối đa: chia mức tối đa cho từng món theo tỷ lệ, món cuối nhận phần lẻ do làm tròn
-    private List<OrderLine> limitDiscount(List<OrderLine> before, List<OrderLine> after,
-                                          BigDecimal reduced, BigDecimal max) {
+    private List<OrderLine> limitDiscount(List<OrderLine> lines, BigDecimal max) {
+        BigDecimal total = sumVoucherDiscount(lines);
         int last = 0;
-        for (int i = 0; i < before.size(); i++) {
-            if (before.get(i).lineTotal().compareTo(after.get(i).lineTotal()) > 0) {
+        for (int i = 0; i < lines.size(); i++) {
+            if (lines.get(i).voucherDiscount().signum() > 0) {
                 last = i;
             }
         }
         BigDecimal left = max;
         List<OrderLine> result = new ArrayList<>();
-        for (int i = 0; i < before.size(); i++) {
-            OrderLine line = before.get(i);
-            BigDecimal lineReduced = line.lineTotal().subtract(after.get(i).lineTotal());
+        for (int i = 0; i < lines.size(); i++) {
+            OrderLine line = lines.get(i);
             BigDecimal share = i == last
                     ? left
-                    : lineReduced.multiply(max).divide(reduced, 0, RoundingMode.DOWN);
+                    : line.voucherDiscount().multiply(max).divide(total, 0, RoundingMode.DOWN);
             left = left.subtract(share);
-            BigDecimal lineTotal = line.lineTotal().subtract(share);
-            result.add(line.withPrice(realPercent(line, lineTotal), lineTotal));
+            result.add(line.withVoucherDiscount(share));
         }
         return result;
     }
 
-    // Phần trăm giảm thật sau khi bị chặn ở mức tối đa, làm tròn để hiện trên đơn
-    private int realPercent(OrderLine line, BigDecimal lineTotal) {
-        BigDecimal original = line.unitPrice().multiply(BigDecimal.valueOf(line.quantity()));
-        if (original.signum() == 0) {
-            return 0;
-        }
-        return original.subtract(lineTotal).multiply(BigDecimal.valueOf(100))
-                .divide(original, 0, RoundingMode.HALF_UP).intValue();
+    private OrderQuote newQuote(List<OrderLine> lines, Voucher voucher, String voucherError) {
+        BigDecimal depositBase = lines.stream().filter(OrderLine::isDepositRequired).map(OrderLine::payable)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return new OrderQuote(lines, sum(lines), sumVoucherDiscount(lines),
+                priceService.percentOf(depositBase, DEPOSIT_PERCENT),
+                voucher, voucherError);
     }
 
-    private OrderQuote newQuote(List<OrderLine> lines, Voucher voucher, String voucherError) {
-        BigDecimal depositBase = sum(lines.stream().filter(OrderLine::isDepositRequired).toList());
-        return new OrderQuote(lines, sum(lines), priceService.percentOf(depositBase, DEPOSIT_PERCENT),
-                voucher, voucherError);
+    private BigDecimal sumVoucherDiscount(List<OrderLine> lines) {
+        return lines.stream().map(OrderLine::voucherDiscount).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     static BigDecimal sum(List<OrderLine> lines) {

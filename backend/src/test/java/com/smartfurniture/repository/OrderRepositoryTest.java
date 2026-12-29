@@ -103,10 +103,10 @@ class OrderRepositoryTest extends RepositoryTest {
         Order done = order(customer("an"), OrderStatus.COMPLETED);
         order(customer("binh"), OrderStatus.PENDING_PAYMENT);
 
-        assertEquals(2, orderRepository.search(null, null, null, null, FIRST_PAGE).getTotalElements());
-        assertEquals(1, orderRepository.search("Khách binh", null, null, null, FIRST_PAGE).getTotalElements());
+        assertEquals(2, orderRepository.search(null, null, null, null, false, FIRST_PAGE).getTotalElements());
+        assertEquals(1, orderRepository.search("Khách binh", null, null, null, false, FIRST_PAGE).getTotalElements());
         assertEquals(List.of(done),
-                orderRepository.search(null, OrderStatus.COMPLETED, FROM, TO, FIRST_PAGE).getContent());
+                orderRepository.search(null, OrderStatus.COMPLETED, FROM, TO, false, FIRST_PAGE).getContent());
     }
 
     @Test

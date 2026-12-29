@@ -37,6 +37,6 @@ public class RoomPlanController {
 
     @PostMapping("/cart")
     ResponseCart addToCart(@AuthenticationPrincipal CurrentUser user, @Valid @RequestBody RequestAddRoomToCart form) {
-        return cartService.add(user.id(), form.items());
+        return cartService.putRoomPlan(user.id(), form.items());
     }
 }

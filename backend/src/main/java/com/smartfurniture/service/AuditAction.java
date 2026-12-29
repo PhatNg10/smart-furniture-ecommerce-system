@@ -26,6 +26,7 @@ public enum AuditAction {
     CANCEL_ORDER,
     APPROVE_RETURN,
     REJECT_RETURN,
+    UPDATE_REFUND_ACCOUNT,
     RECORD_REFUND,
     // Thông báo thanh toán sai chữ ký, sai số tiền, không khớp đơn nào hoặc đến khi đơn đã đóng
     PAYMENT_ERROR

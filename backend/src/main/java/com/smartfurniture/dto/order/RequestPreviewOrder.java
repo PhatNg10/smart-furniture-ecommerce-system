@@ -19,7 +19,7 @@ public record RequestPreviewOrder(
         @DecimalMax("180")
         BigDecimal lng,
 
-        @NotNull
+        // Để trống nếu khách chưa chọn ngày, khi đó không có thời gian giao dự kiến
         LocalDate installDate,
 
         // Để trống nếu không dùng voucher

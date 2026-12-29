@@ -1,12 +1,15 @@
 package com.smartfurniture.service;
 
 import com.smartfurniture.dto.campaign.ResponseCampaignResult;
+import com.smartfurniture.dto.common.ResponsePage;
+import com.smartfurniture.dto.order.ResponseOrderSummary;
 import com.smartfurniture.dto.report.RequestReportFilter;
 import com.smartfurniture.dto.report.ResponseAverageOrderValue;
 import com.smartfurniture.dto.report.ResponseConsultedItem;
 import com.smartfurniture.dto.report.ResponseConversionFunnel;
 import com.smartfurniture.dto.report.ResponseCustomerLocation;
 import com.smartfurniture.dto.report.ResponseRevenueByDate;
+import com.smartfurniture.entity.enums.ApartmentType;
 import com.smartfurniture.entity.enums.OrderStatus;
 import com.smartfurniture.exception.ApiException;
 import com.smartfurniture.repository.CampaignRepository;
@@ -14,6 +17,8 @@ import com.smartfurniture.repository.ChatSessionRepository;
 import com.smartfurniture.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,11 +42,11 @@ public class ReportService {
 
     private static final int MAX_DAYS = 366;
     private static final int TOP_CONSULTED = 10;
-
+    private static final int PAGE_SIZE = 20;
     private final OrderRepository orderRepository;
     private final CampaignRepository campaignRepository;
     private final ChatSessionRepository chatSessionRepository;
-
+    private final OrderDetailService orderDetailService;
     /** Doanh thu từng ngày. Ngày không có đơn vẫn có dòng bằng 0 để biểu đồ không bị đứt. */
     public List<ResponseRevenueByDate> getRevenue(RequestReportFilter filter) {
         Map<LocalDate, ResponseRevenueByDate> results = orderRepository
@@ -54,7 +59,7 @@ public class ReportService {
 
     public List<ResponseCampaignResult> getCampaigns(RequestReportFilter filter) {
         return campaignRepository.findResults(filter.fromDate(), filter.toDate().plusDays(1),
-                from(filter), to(filter), filter.channel());
+                from(filter), to(filter), filter.productType(), filter.channel());
     }
 
     /** Phễu tính trên các khách mở chat trong khoảng thời gian đang xem. */
@@ -62,29 +67,39 @@ public class ReportService {
         LocalDateTime from = from(filter);
         LocalDateTime to = to(filter);
         return new ResponseConversionFunnel(
-                chatSessionRepository.countCustomersOpenedChat(from, to),
-                chatSessionRepository.countCustomersConsulted(from, to),
+                chatSessionRepository.countCustomersOpenedChat(from, to, filter.productType(), filter.channel()),
+                chatSessionRepository.countCustomersConsulted(from, to, filter.productType(), filter.channel()),
                 chatSessionRepository.countCustomersOrderedAfterChat(from, to, EnumSet.of(OrderStatus.DEPOSITED,
-                        OrderStatus.CONFIRMED, OrderStatus.DELIVERING, OrderStatus.COMPLETED, OrderStatus.RETURNED)),
-                chatSessionRepository.countCustomersOrderedAfterChat(from, to, EnumSet.of(OrderStatus.COMPLETED)));
+                        OrderStatus.CONFIRMED, OrderStatus.DELIVERING, OrderStatus.COMPLETED, OrderStatus.RETURNED),
+                        filter.productType(), filter.channel()),
+                chatSessionRepository.countCustomersOrderedAfterChat(from, to, EnumSet.of(OrderStatus.COMPLETED),
+                        filter.productType(), filter.channel()));
     }
 
     public List<ResponseConsultedItem> getMostConsulted(RequestReportFilter filter) {
         return chatSessionRepository.findMostConsulted(from(filter), to(filter), filter.productType(),
-                Limit.of(TOP_CONSULTED));
+                filter.channel(), Limit.of(TOP_CONSULTED));
     }
 
+    /** Chỉ tính đơn có mua gói nên không lọc theo loại sản phẩm. */
     public List<ResponseAverageOrderValue> getAverageOrderValue(RequestReportFilter filter) {
-        return orderRepository.findAverageValueByApartmentType(from(filter), to(filter)).stream()
+        return orderRepository.findAverageValueByApartmentType(from(filter), to(filter), filter.channel()).stream()
                 .map(item -> new ResponseAverageOrderValue(item.apartmentType(), item.orderCount(),
                         item.averageValue().setScale(0, RoundingMode.HALF_UP)))
                 .toList();
     }
 
     public List<ResponseCustomerLocation> getCustomerLocations(RequestReportFilter filter) {
-        return orderRepository.findCustomerLocations(from(filter), to(filter));
+        return orderRepository.findCustomerLocations(from(filter), to(filter), filter.productType(), filter.channel());
     }
 
+    /** Các đơn hoàn tất nằm sau một điểm trên biểu đồ, để bấm vào biểu đồ là xem được từng đơn. */
+    public ResponsePage<ResponseOrderSummary> getOrders(RequestReportFilter filter, Integer campaignId,
+                                                        ApartmentType apartmentType, int page) {
+        return orderDetailService.toPage(orderRepository.findCompleted(from(filter), to(filter), filter.productType(),
+                filter.channel(), campaignId, apartmentType,
+                PageRequest.of(page, PAGE_SIZE, Sort.by("completedAt", "id").descending())));
+    }
     private LocalDateTime from(RequestReportFilter filter) {
         if (ChronoUnit.DAYS.between(filter.fromDate(), filter.toDate()) >= MAX_DAYS) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "toDate", "Chỉ xem được tối đa " + MAX_DAYS + " ngày");

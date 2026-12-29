@@ -9,6 +9,7 @@ import com.smartfurniture.dto.order.ResponseOrderCancellation;
 import com.smartfurniture.dto.order.ResponseOrderDetail;
 import com.smartfurniture.dto.order.ResponseOrderItem;
 import com.smartfurniture.dto.order.ResponseOrderSummary;
+import com.smartfurniture.dto.order.ResponseRefundAccount;
 import com.smartfurniture.dto.order.ResponseStaffOrderDetail;
 import com.smartfurniture.dto.payment.ResponsePayment;
 import com.smartfurniture.entity.ApartmentPackage;
@@ -34,6 +35,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /** Xem danh sách và chi tiết đơn hàng. */
 @Service
@@ -59,6 +62,7 @@ public class OrderDetailService {
         return toPage(orderRepository.search(ProductService.blankToNull(filter.keyword()), filter.status(),
                 filter.fromDate() == null ? null : filter.fromDate().atStartOfDay(),
                 filter.toDate() == null ? null : filter.toDate().plusDays(1).atStartOfDay(),
+                Boolean.TRUE.equals(filter.needsRefund()),
                 PageRequest.of(page, PAGE_SIZE, Sort.by("id").descending())));
     }
 
@@ -84,7 +88,8 @@ public class OrderDetailService {
         Order order = orderRepository.findByVerifyCode(verifyCode)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Hóa đơn không có trong hệ thống"));
         return new ResponseInvoiceCheck(order.getOrderCode(), order.getCreatedAt(), order.getStatus(),
-                toItems(order), order.getShippingFee(), orderMoneyService.total(order));
+                toItems(order), orderMoneyService.itemsTotal(order), orderMoneyService.voucherDiscount(order),
+                order.getShippingFee(), orderMoneyService.total(order));
     }
 
     static ApiException notFound() {
@@ -117,20 +122,26 @@ public class OrderDetailService {
             case CANCELLED, EXPIRED, RETURNED -> BigDecimal.ZERO;
             default -> total.subtract(paid).max(BigDecimal.ZERO);
         };
+        boolean invoiceAvailable = orderMoneyService.isInvoiceAvailable(order, payments);
         boolean paidByQr = payments.stream().anyMatch(payment ->
                 payment.getType() == PaymentType.FINAL && payment.getMethod() == PaymentMethod.VIETQR);
         return new ResponseOrderDetail(order.getId(), order.getOrderCode(), order.getStatus(), toItems(order),
-                receiverName(order), receiverPhone(order), fullAddress(order),
-                order.getVoucher() == null ? null : order.getVoucher().getCode(), order.getShippingFee(), total,
+                receiverName(order), receiverPhone(order), fullAddress(order), order.getNote(),
+                order.getVoucher() == null ? null : order.getVoucher().getCode(),
+                orderMoneyService.itemsTotal(order), orderMoneyService.voucherDiscount(order),
+                order.getShippingFee(), total,
                 paidByQr ? CheckoutMethod.QR : CheckoutMethod.COD, paid, remaining,
                 order.getEstimatedArrivalAt().toLocalDate(), order.getEstimatedArrivalAt(), order.getCreatedAt(),
-                order.getCompletedAt(), orderMoneyService.isInvoiceAvailable(order, payments),
+                order.getCompletedAt(), invoiceAvailable, invoiceAvailable ? order.getVerifyCode() : null,
                 orderCancellationRepository.findById(order.getId())
                         .map(cancellation -> new ResponseOrderCancellation(cancellation.getReason(),
                                 cancellation.getReason() == null ? null : cancellation.getReason().getLabel(),
                                 cancellation.getNote(), cancellation.getCancelledBy(), cancellation.getCreatedAt()))
                         .orElse(null),
-                returnService.getByOrder(order));
+                returnService.getByOrder(order), orderMoneyService.refundDue(order, payments),
+                orderMoneyService.isRefundAccountOpen(payments),
+                order.getRefundAccountNumber() == null ? null : new ResponseRefundAccount(order.getRefundBank(),
+                        order.getRefundAccountNumber(), order.getRefundAccountName()));
     }
 
     static List<ResponseOrderItem> toItems(Order order) {
@@ -140,19 +151,25 @@ public class OrderDetailService {
     private static ResponseOrderItem toItem(OrderItem item) {
         Product product = item.getProduct();
         ApartmentPackage apartmentPackage = item.getApartmentPackage();
+        BigDecimal lineTotal = item.getLineTotal().add(item.getVoucherDiscount());
         return product != null
                 ? new ResponseOrderItem(product.getId(), null, product.getName(), product.getSlug(),
                 ProductService.firstImage(product), item.getQuantity(), item.getUnitPrice(),
-                item.getDiscountPercent(), item.getLineTotal())
+                item.getDiscountPercent(), lineTotal)
                 : new ResponseOrderItem(null, apartmentPackage.getId(), apartmentPackage.getName(),
                 apartmentPackage.getSlug(), apartmentPackage.getImageUrl(), item.getQuantity(), item.getUnitPrice(),
-                item.getDiscountPercent(), item.getLineTotal());
+                item.getDiscountPercent(), lineTotal);
     }
 
+    /** Đổi các đơn sang dạng dùng cho trang danh sách. */
     // Ngày lắp cũng là ngày dự kiến giao, nên đơn đã trả lại chỗ lắp vẫn biết được ngày đã chọn
-    private ResponsePage<ResponseOrderSummary> toPage(Page<Order> orders) {
+    ResponsePage<ResponseOrderSummary> toPage(Page<Order> orders) {
+        Map<Long, List<Payment>> payments = paymentRepository
+                .findByOrderIdInOrderById(orders.map(Order::getId).getContent()).stream()
+                .collect(Collectors.groupingBy(payment -> payment.getOrder().getId()));
         return ResponsePage.from(orders.map(order -> new ResponseOrderSummary(order.getId(), order.getOrderCode(),
-                displayName(order.getCustomer()), order.getStatus(), orderMoneyService.total(order),
-                order.getEstimatedArrivalAt().toLocalDate(), order.getCreatedAt())));
+                displayName(order.getCustomer()), order.getStatus(), toItems(order), orderMoneyService.total(order),
+                orderMoneyService.refundDue(order, payments.getOrDefault(order.getId(), List.of())),
+                order.getEstimatedArrivalAt().toLocalDate(), order.getCreatedAt(), order.getCompletedAt())));
     }
 }

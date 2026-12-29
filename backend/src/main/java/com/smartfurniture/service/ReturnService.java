@@ -153,7 +153,7 @@ public class ReturnService {
         return new ResponseReturn(request.getId(), order.getId(), order.getOrderCode(), request.getStatus(),
                 request.getReason(), request.getReason().getLabel(), request.getNote(),
                 request.getMedia().stream().map(media -> new ResponseReturnMedia(media.getType(), media.getUrl())).toList(),
-                orderMoneyService.itemsTotal(order), request.getRejectReason(), request.getCreatedAt(),
+                orderMoneyService.payable(order), request.getRejectReason(), request.getCreatedAt(),
                 request.getResolvedAt());
     }
 }

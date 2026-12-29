@@ -32,6 +32,9 @@ public record ResponseApartmentPackageDetail(
         // Đúng khi mọi sản phẩm trong gói đều còn đủ hàng
         boolean inStock,
 
+        // Số gói còn mua được
+        int stockQty,
+
         List<ResponsePackageRoom> rooms
 ) {
 }

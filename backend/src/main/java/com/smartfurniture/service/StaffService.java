@@ -92,6 +92,15 @@ public class StaffService {
         return toResponse(staff);
     }
 
+    /** Đặt mật khẩu mới cho nhân viên quên mật khẩu. Nhân viên đó bị đăng xuất khỏi mọi thiết bị. */
+    @Transactional
+    public void setPassword(Long staffId, String password, CurrentUser admin) {
+        checkNotSelf(staffId, admin, "Hãy đổi mật khẩu của chính mình ở mục đổi mật khẩu");
+        findStaff(staffId).setPasswordHash(passwordEncoder.encode(password));
+        auditLogService.write(AuditAction.RESET_PASSWORD, admin, AuditLogService.STAFF, staffId, null);
+        loginSessionManager.closeAll(CurrentUser.staffName(staffId));
+    }
+
     // Nhờ quy tắc này, hệ thống luôn còn ít nhất một quản trị viên đăng nhập được
     private void checkNotSelf(Long staffId, CurrentUser admin, String message) {
         if (staffId.equals(admin.id())) {

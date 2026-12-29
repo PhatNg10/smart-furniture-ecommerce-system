@@ -106,6 +106,8 @@ class OrderApiTest extends ApiTest {
         read("/api/staff/returns", staff).andExpect(jsonPath("$.totalElements").value(1));
         post("/api/staff/returns/" + returnId + "/approve", staff, null).andExpect(status().isOk());
         post("/api/staff/returns/" + returnId + "/approve", staff, null).andExpect(status().isConflict());
+        read("/api/staff/orders?needsRefund=true", staff).andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].refundDue").value(20_500_000));
         post("/api/staff/orders/" + order + "/refund", staff, "{\"method\": \"CASH\"}").andExpect(status().isOk())
                 .andExpect(jsonPath("$.refundDue").value(0))
                 .andExpect(jsonPath("$.payments[2].amount").value(20_500_000));
@@ -150,19 +152,29 @@ class OrderApiTest extends ApiTest {
 
         addToCart(customer, sofa, 1);
         addToCart(customer, lamp, 1);
-        preview("GIAM10").andExpect(jsonPath("$.items[0].lineTotal").value(7_000_000))
-                .andExpect(jsonPath("$.items[0].discountPercent").value(30))
-                .andExpect(jsonPath("$.items[1].lineTotal").value(900_000));
-        preview("sofa50").andExpect(jsonPath("$.items[0].lineTotal").value(6_500_000))
-                .andExpect(jsonPath("$.items[1].lineTotal").value(1_000_000));
-        preview("LONNHAT").andExpect(jsonPath("$.items[0].discountPercent").value(95))
-                .andExpect(jsonPath("$.itemsTotal").value(550_000));
+        preview("GIAM10").andExpect(jsonPath("$.items[0].lineTotal").value(8_000_000))
+                .andExpect(jsonPath("$.items[0].discountPercent").value(20))
+                .andExpect(jsonPath("$.items[1].lineTotal").value(1_000_000))
+                .andExpect(jsonPath("$.itemsTotal").value(9_000_000))
+                .andExpect(jsonPath("$.voucherDiscount").value(1_100_000))
+                .andExpect(jsonPath("$.totalAmount").value(8_080_000));
+        preview("sofa50").andExpect(jsonPath("$.voucherDiscount").value(1_500_000));
+        preview("LONNHAT").andExpect(jsonPath("$.voucherDiscount").value(8_450_000));
         preview("DONLON").andExpect(jsonPath("$.voucherError").exists())
                 .andExpect(jsonPath("$.itemsTotal").value(9_000_000));
         preview("KHONGCO").andExpect(jsonPath("$.voucherError").exists());
 
         long order = id(post("/api/customer/orders", customer, orderForm("COD", "GIAM10"))
-                .andExpect(status().isCreated()).andExpect(jsonPath("$.voucherCode").value("GIAM10")));
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.voucherCode").value("GIAM10"))
+                .andExpect(jsonPath("$.items[0].lineTotal").value(8_000_000))
+                .andExpect(jsonPath("$.itemsTotal").value(9_000_000))
+                .andExpect(jsonPath("$.voucherDiscount").value(1_100_000))
+                .andExpect(jsonPath("$.totalAmount").value(8_080_000)));
+        // Doanh thu tính theo tiền khách thật sự trả
+        assertEquals(7_900_000, count("select sum(line_total) from order_item"));
+        read("/api/customer/orders/" + order + "/invoice", customer).andExpect(status().isOk());
+        read("/api/invoices/" + json(read("/api/customer/orders/" + order, customer), "$.verifyCode"), null)
+                .andExpect(jsonPath("$.voucherDiscount").value(1_100_000));
         assertEquals(1, count("select used_count from voucher where code = 'GIAM10'"));
         addToCart(customer, sofa, 1);
         post("/api/customer/orders", customer, orderForm("COD", "GIAM10")).andExpect(status().isBadRequest())
@@ -200,6 +212,21 @@ class OrderApiTest extends ApiTest {
                 .andExpect(jsonPath("$.cancellation.reasonLabel").exists());
         cancel(order, "{}").andExpect(status().isConflict());
         read("/api/staff/orders/" + order, staff).andExpect(jsonPath("$.refundDue").value(2_180_000));
+
+        // Khách để lại tài khoản nhận tiền hoàn, nhân viên lọc ra đơn cần hoàn
+        String accountPath = "/api/customer/orders/" + order + "/refund-account";
+        String account = "{\"bank\": \"Vietcombank\", \"accountNumber\": \"0123456789\", \"accountName\": \"NGUYEN VAN AN\"}";
+        send(HttpMethod.PUT, accountPath, customer, account.replace("0123456789", "12-3")).andExpect(status().isBadRequest());
+        send(HttpMethod.PUT, accountPath, customer, account).andExpect(status().isOk())
+                .andExpect(jsonPath("$.refundDue").value(2_180_000))
+                .andExpect(jsonPath("$.refundAccountEditable").value(true));
+        read("/api/staff/orders?needsRefund=true", staff).andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].refundDue").value(2_180_000))
+                .andExpect(jsonPath("$.content[0].items[0].name").value("Sofa"));
+        post("/api/staff/orders/" + order + "/refund", staff, "{\"method\": \"CASH\"}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.order.refundAccount.bank").value("Vietcombank"));
+        read("/api/staff/orders?needsRefund=true", staff).andExpect(jsonPath("$.totalElements").value(0));
+        send(HttpMethod.PUT, accountPath, customer, account).andExpect(status().isConflict());
 
         // Đơn khác hết hạn rồi hàng bị bán hết, tiền đến trễ thì phải hoàn lại
         addToCart(customer, sofa, 2);
@@ -310,7 +337,8 @@ class OrderApiTest extends ApiTest {
         post("/api/staff/orders", staff, form.formatted(buyer, sofa, orderForm("COD", null)))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fieldErrors.customerName").exists());
         String order = orderForm("COD", null).replaceFirst("\\{",
-                "{\"customerName\": \"Trần Bình\", \"customerPhone\": \"0912345678\",");
+                "{\"customerName\": \"Trần Bình\", \"customerPhone\": \"0912345678\", \"note\": \"Gọi trước\","
+                        + "\"receiverName\": \"Lê Cúc\", \"receiverPhone\": \"0987654321\",");
         long id = ((Number) json(post("/api/staff/orders", staff, form.formatted(buyer, sofa, order))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.staffName").value("Tên nhanvien"))
@@ -324,7 +352,9 @@ class OrderApiTest extends ApiTest {
                 .andExpect(jsonPath("$.totalElements").value(1));
         read("/api/staff/install-schedule?fromDate=" + installDate() + "&toDate=" + installDate(), staff)
                 .andExpect(jsonPath("$.length()").value(5))
-                .andExpect(jsonPath("$[0].receiverName").value("Trần Bình"));
+                .andExpect(jsonPath("$[0].receiverName").value("Lê Cúc"))
+                .andExpect(jsonPath("$[0].note").value("Gọi trước"));
+        read("/api/staff/orders?keyword=0987654321", staff).andExpect(jsonPath("$.totalElements").value(1));
         post("/api/staff/orders/" + id + "/cancel", staff, "{\"reason\": \"UNREACHABLE\"}").andExpect(status().isOk());
     }
 
@@ -334,6 +364,9 @@ class OrderApiTest extends ApiTest {
         post("/api/customer/orders", customer, orderForm("COD", null)).andExpect(status().isBadRequest());
         long sofa = createProduct("Sofa", "SOFA", 1_000_000, 5, false);
         addToCart(customer, sofa, 1);
+        // Chưa chọn ngày lắp vẫn tính thử được tiền
+        post("/api/customer/orders/preview", customer, "{\"lat\": 10.8506, \"lng\": 106.7719}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.estimatedArrivalAt").value(org.hamcrest.Matchers.nullValue()));
         String today = orderForm("COD", null).replace(installDate().toString(), LocalDate.now().toString());
         post("/api/customer/orders", customer, today).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.fieldErrors.installDate").exists());

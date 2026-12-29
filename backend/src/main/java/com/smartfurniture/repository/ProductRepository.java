@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.List;
 import java.util.Optional;
 
 /** Đọc ghi sản phẩm. */
@@ -54,4 +55,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update Product p set p.stockQty = p.stockQty + :change where p.id = :id and p.stockQty + :change >= 0")
     int changeStock(Long id, int change);
+
+    // Đường dẫn của mọi mục đang bán, để ghi vào sitemap
+    @Query("select p.slug from Product p where p.active = true order by p.id")
+    List<String> findActiveSlugs();
 }

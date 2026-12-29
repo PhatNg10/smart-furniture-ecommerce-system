@@ -103,8 +103,9 @@ public class OrderService {
         return transaction.execute(status -> {
             OrderQuote quote = orderPriceService.quote(lines.get(), customerId, form.voucherCode());
             return new ResponseOrderPreview(quote.lines().stream().map(this::toItem).toList(), quote.itemsTotal(),
-                    shippingFee, quote.itemsTotal().add(shippingFee), quote.depositAmount(),
-                    shippingService.estimateArrival(form.installDate(), route), quote.voucherError());
+                    quote.voucherDiscount(), shippingFee, quote.payable().add(shippingFee), quote.depositAmount(),
+                    form.installDate() == null ? null : shippingService.estimateArrival(form.installDate(), route),
+                    quote.voucherError());
         });
     }
 
@@ -193,6 +194,7 @@ public class OrderService {
         order.setReceiverName(form.receiverName());
         order.setReceiverPhone(form.receiverPhone());
         order.setAddressText(form.addressText());
+        order.setNote(ProductService.blankToNull(form.note()));
         order.setWard(ward);
         order.setLat(form.lat());
         order.setLng(form.lng());
@@ -215,12 +217,13 @@ public class OrderService {
         item.setQuantity(line.quantity());
         item.setUnitPrice(line.unitPrice());
         item.setDiscountPercent(line.discountPercent());
-        item.setLineTotal(line.lineTotal());
+        item.setVoucherDiscount(line.voucherDiscount());
+        item.setLineTotal(line.payable());
         return item;
     }
 
     private void createPayments(Order order, CheckoutMethod method, OrderQuote quote) {
-        BigDecimal total = quote.itemsTotal().add(order.getShippingFee());
+        BigDecimal total = quote.payable().add(order.getShippingFee());
         if (method == CheckoutMethod.QR) {
             createPayment(order, PaymentType.FINAL, PaymentMethod.VIETQR, total);
             return;

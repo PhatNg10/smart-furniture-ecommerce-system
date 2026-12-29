@@ -18,12 +18,22 @@ import java.util.function.Predicate;
 @Service
 public class OrderMoneyService {
 
+    /** Tiền hàng đã trừ giảm giá, chưa trừ voucher. */
     public BigDecimal itemsTotal(Order order) {
+        return payable(order).add(voucherDiscount(order));
+    }
+
+    public BigDecimal voucherDiscount(Order order) {
+        return order.getItems().stream().map(OrderItem::getVoucherDiscount).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    /** Tiền hàng khách phải trả, đã trừ voucher. */
+    public BigDecimal payable(Order order) {
         return order.getItems().stream().map(OrderItem::getLineTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public BigDecimal total(Order order) {
-        return itemsTotal(order).add(order.getShippingFee());
+        return payable(order).add(order.getShippingFee());
     }
 
     public BigDecimal paid(List<Payment> payments) {
@@ -35,9 +45,15 @@ public class OrderMoneyService {
         BigDecimal refunded = sumPaid(payments, payment -> payment.getType() == PaymentType.REFUND);
         return switch (order.getStatus()) {
             case CANCELLED, EXPIRED -> paid(payments).subtract(refunded);
-            case RETURNED -> itemsTotal(order).subtract(refunded);
+            case RETURNED -> payable(order).subtract(refunded);
             default -> BigDecimal.ZERO;
         };
+    }
+
+    /** Khách nhập được tài khoản nhận hoàn khi đã trả tiền và cửa hàng chưa hoàn lần nào. */
+    public boolean isRefundAccountOpen(List<Payment> payments) {
+        return paid(payments).signum() > 0
+                && sumPaid(payments, payment -> payment.getType() == PaymentType.REFUND).signum() == 0;
     }
 
     /** Khoản khách phải chuyển trước bằng VietQR. Đơn COD không cần đặt cọc thì không có. */

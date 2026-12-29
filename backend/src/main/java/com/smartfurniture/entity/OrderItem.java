@@ -49,6 +49,9 @@ public class OrderItem {
     @Column(nullable = false, columnDefinition = "TINYINT")
     private Integer discountPercent;
 
+    // Phần voucher đã trừ vào dòng này
+    @Column(nullable = false, precision = 12, scale = 0)
+    private BigDecimal voucherDiscount = BigDecimal.ZERO;
     // Thành tiền của dòng này, đã trừ giảm giá và voucher
     @Column(nullable = false, precision = 12, scale = 0)
     private BigDecimal lineTotal;

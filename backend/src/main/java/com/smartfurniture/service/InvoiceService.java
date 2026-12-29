@@ -72,6 +72,7 @@ public class InvoiceService {
         context.setVariable("receiverName", OrderDetailService.receiverName(order));
         context.setVariable("receiverPhone", OrderDetailService.receiverPhone(order));
         context.setVariable("address", OrderDetailService.fullAddress(order));
+        context.setVariable("voucherDiscount", orderMoneyService.voucherDiscount(order));
         context.setVariable("total", total);
         context.setVariable("paid", paid);
         context.setVariable("remaining", total.subtract(paid).max(BigDecimal.ZERO));

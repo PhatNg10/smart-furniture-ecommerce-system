@@ -60,10 +60,10 @@ public class ProductService {
                 PageRequest.of(page, PAGE_SIZE, ProductSort.NEWEST.toSort()));
         Map<Long, Integer> discounts = findDiscounts(products.getContent());
         return ResponsePage.from(products.map(product -> new ResponseRoomPlanProduct(product.getId(),
-                product.getName(), product.getType(),
+                product.getName(), product.getSlug(), product.getType(),
                 priceService.salePrice(product.getPrice(), discounts.getOrDefault(product.getId(), 0)),
                 product.getLengthCm(), product.getWidthCm(), product.getHeightCm(),
-                product.getModelUrl(), firstImage(product))));
+                product.getModelUrl(), firstImage(product), product.getStockQty())));
     }
 
     public ResponseProductDetail getDetail(String slug) {
@@ -73,7 +73,7 @@ public class ProductService {
                 product.getPrice(), discount, priceService.salePrice(product.getPrice(), discount),
                 product.getLengthCm(), product.getWidthCm(), product.getHeightCm(), product.getMaterial(),
                 product.getColor(), product.getDescription(), product.getModelUrl(), imageUrls(product),
-                product.getStockQty() > 0, product.isRequiresDeposit(), reviewService.getSummary(product.getId()));
+                product.getStockQty() > 0, product.getStockQty(), product.isRequiresDeposit(), reviewService.getSummary(product.getId()));
     }
 
     public ResponsePage<ResponseAdminProduct> searchForAdmin(String keyword, ProductType type, Boolean active, int page) {
@@ -197,7 +197,7 @@ public class ProductService {
         int discount = discounts.getOrDefault(product.getId(), 0);
         return new ResponseProductSummary(product.getId(), product.getName(), product.getSlug(), product.getType(),
                 product.getPrice(), discount, priceService.salePrice(product.getPrice(), discount),
-                firstImage(product), product.getStockQty() > 0);
+                firstImage(product), product.getStockQty() > 0, product.getStockQty());
     }
 
     private ResponseAdminProduct toAdmin(Product product) {

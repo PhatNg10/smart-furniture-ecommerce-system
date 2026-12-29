@@ -8,7 +8,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import java.nio.file.Path;
 import java.time.Duration;
 
-/** Cho phép xem các file đã tải lên qua đường dẫn /uploads. */
+/** Đường dẫn của các file đã tải lên và của trang frontend. */
 @Configuration
 @RequiredArgsConstructor
 public class WebConfig implements WebMvcConfigurer {
@@ -21,5 +21,4 @@ public class WebConfig implements WebMvcConfigurer {
                 .addResourceLocations(Path.of(properties.uploadDir()).toAbsolutePath().toUri() + "/")
                 // Tên file không bao giờ dùng lại nên trình duyệt được giữ bản đã tải trong 30 ngày
                 .setCachePeriod((int) Duration.ofDays(30).toSeconds());
-    }
-}
+    }}

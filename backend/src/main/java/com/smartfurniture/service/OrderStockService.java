@@ -69,6 +69,7 @@ public class OrderStockService {
 
     private OrderLine toLine(OrderItem item) {
         return new OrderLine(item.getProduct(), item.getApartmentPackage(), item.getQuantity(), item.getUnitPrice(),
-                item.getDiscountPercent(), item.getLineTotal());
+                item.getDiscountPercent(), item.getLineTotal().add(item.getVoucherDiscount()),
+                item.getVoucherDiscount());
     }
 }

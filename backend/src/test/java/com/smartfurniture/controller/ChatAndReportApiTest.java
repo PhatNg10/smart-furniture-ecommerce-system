@@ -242,6 +242,16 @@ class ChatAndReportApiTest extends ApiTest {
         for (String name : new String[]{"funnel", "consulted-items", "average-order-value", "customer-locations"}) {
             read(reports + name + range, admin).andExpect(status().isOk());
         }
+        read(reports + "campaigns" + range + "&productType=BED", admin).andExpect(jsonPath("$[0].orderCount").value(0));
+        int campaignId = jdbc.queryForObject("select id from campaign", Integer.class);
+        read(reports + "orders" + range + "&channel=FACEBOOK&productType=SOFA&campaignId=" + campaignId, admin)
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(order))
+                .andExpect(jsonPath("$.content[0].completedAt").exists());
+        for (String filter : new String[]{"&channel=EMAIL", "&productType=BED", "&campaignId=0", "&apartmentType=STUDIO"}) {
+            read(reports + "orders" + range + filter, admin).andExpect(jsonPath("$.totalElements").value(0));
+        }
+        read(reports + "orders" + range, staff).andExpect(status().isForbidden());
         read(reports + "revenue", admin).andExpect(status().isBadRequest());
         read(reports + "revenue" + range, staff).andExpect(status().isForbidden());
 
@@ -267,7 +277,7 @@ class ChatAndReportApiTest extends ApiTest {
     }
 
     private StompSession open(Cookie cookie, BlockingQueue<String> events) throws Exception {
-        return open(cookie, "http://localhost:5173", events);
+        return open(cookie, "http://localhost:8080", events);
     }
 
     private StompSession open(Cookie cookie, String origin, BlockingQueue<String> events) throws Exception {

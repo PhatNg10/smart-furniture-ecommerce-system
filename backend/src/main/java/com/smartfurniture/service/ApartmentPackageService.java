@@ -70,7 +70,7 @@ public class ApartmentPackageService {
         return new ResponseApartmentPackageDetail(item.getId(), item.getName(), item.getSlug(),
                 item.getApartmentType(), item.getAreaM2(), item.getPackagePrice(), discount,
                 priceService.salePrice(item.getPackagePrice(), discount), item.getDescription(), item.getImageUrl(),
-                isInStock(item, 1), toRooms(item));
+                stockQty(item) > 0, stockQty(item), toRooms(item));
     }
 
     public ResponsePage<ResponseAdminApartmentPackage> getAllForAdmin(int page) {
@@ -124,13 +124,14 @@ public class ApartmentPackageService {
         return quantities;
     }
 
-    /** Mọi sản phẩm trong gói đều đủ hàng cho số gói cần mua. */
-    static boolean isInStock(ApartmentPackage item, int packageQuantity) {
+    /** Số gói còn bán được, tính theo sản phẩm còn ít nhất so với số lượng cần cho một gói. */
+    static int stockQty(ApartmentPackage item) {
         Map<Long, Integer> quantities = countProducts(item);
         return item.getRooms().stream()
                 .flatMap(room -> room.getItems().stream())
                 .map(RoomItem::getProduct)
-                .allMatch(product -> product.getStockQty() >= quantities.get(product.getId()) * packageQuantity);
+                .mapToInt(product -> product.getStockQty() / quantities.get(product.getId()))
+                .min().orElse(0);
     }
 
     private Map<Long, Integer> countProducts(RequestSaveApartmentPackage form) {

@@ -41,7 +41,7 @@ public record ResponseProductDetail(
         List<String> imageUrls,
 
         boolean inStock,
-
+        Integer stockQty,
         boolean requiresDeposit,
 
         ResponseReviewSummary reviewSummary

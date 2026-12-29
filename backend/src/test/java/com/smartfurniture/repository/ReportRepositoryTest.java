@@ -74,18 +74,26 @@ class ReportRepositoryTest extends RepositoryTest {
         addItem(order(an, OrderStatus.COMPLETED), null, a, 2000);
         addItem(order(an, OrderStatus.COMPLETED), sofa, null, 9000);
 
-        var result = orderRepository.findAverageValueByApartmentType(FROM, TO);
+        var result = orderRepository.findAverageValueByApartmentType(FROM, TO, null);
         assertEquals(1, result.size());
         assertEquals(2, result.getFirst().orderCount());
         assertMoney(4000, result.getFirst().averageValue());
+        assertTrue(orderRepository.findAverageValueByApartmentType(FROM, TO, CampaignChannel.EMAIL).isEmpty());
     }
 
     @Test
     @DisplayName("Lấy vị trí giao của đơn hoàn tất")
     void customerLocation() {
-        order(customer("an"), OrderStatus.COMPLETED);
+        Order done = order(customer("an"), OrderStatus.COMPLETED);
+        addItem(done, product("Ghế sofa", ProductType.SOFA, 5000, 3), null, 5000);
+        campaignWithPurchase(CampaignChannel.PINTEREST, done);
 
-        assertEquals("TP. Hồ Chí Minh", orderRepository.findCustomerLocations(FROM, TO).getFirst().provinceName());
+        assertEquals("TP. Hồ Chí Minh",
+                orderRepository.findCustomerLocations(FROM, TO, null, null).getFirst().provinceName());
+        assertEquals(1, orderRepository
+                .findCustomerLocations(FROM, TO, ProductType.SOFA, CampaignChannel.PINTEREST).size());
+        assertTrue(orderRepository.findCustomerLocations(FROM, TO, ProductType.BED, null).isEmpty());
+        assertTrue(orderRepository.findCustomerLocations(FROM, TO, null, CampaignChannel.EMAIL).isEmpty());
     }
 
     @Test
@@ -96,13 +104,19 @@ class ReportRepositoryTest extends RepositoryTest {
         campaignWithPurchase(CampaignChannel.PINTEREST, done);
         LocalDate today = LocalDate.now();
 
-        var result = campaignRepository.findResults(today, today.plusDays(1), FROM, TO, null).getFirst();
+        var result = campaignRepository.findResults(today, today.plusDays(1), FROM, TO, null, null).getFirst();
         assertEquals(100, result.impressions());
         assertMoney(500, result.cost());
         assertEquals(1, result.visitCount());
         assertEquals(1, result.orderCount());
         assertMoney(5000, result.revenue());
         assertTrue(campaignRepository.existsByUtmCampaign("test-tet"));
+
+        var bed = campaignRepository
+                .findResults(today, today.plusDays(1), FROM, TO, ProductType.BED, null).getFirst();
+        assertEquals(1, bed.visitCount());
+        assertEquals(0, bed.orderCount());
+        assertMoney(0, bed.revenue());
     }
 
     @Test
@@ -114,12 +128,16 @@ class ReportRepositoryTest extends RepositoryTest {
         chat(customer("binh"), null, null, ChatSessionStatus.MISSED);
         order(an, OrderStatus.COMPLETED);
 
-        assertEquals(2, chatSessionRepository.countCustomersOpenedChat(FROM, TO));
-        assertEquals(1, chatSessionRepository.countCustomersConsulted(FROM, TO));
-        assertEquals(1, chatSessionRepository.countCustomersOrderedAfterChat(FROM, TO, List.of(OrderStatus.COMPLETED)));
-        assertEquals(0, chatSessionRepository.countCustomersOrderedAfterChat(FROM, TO, List.of(OrderStatus.DEPOSITED)));
+        assertEquals(2, chatSessionRepository.countCustomersOpenedChat(FROM, TO, null, null));
+        assertEquals(1, chatSessionRepository.countCustomersOpenedChat(FROM, TO, ProductType.SOFA, null));
+        assertEquals(0, chatSessionRepository.countCustomersOpenedChat(FROM, TO, null, CampaignChannel.EMAIL));
+        assertEquals(1, chatSessionRepository.countCustomersConsulted(FROM, TO, null, null));
+        assertEquals(1, chatSessionRepository.countCustomersOrderedAfterChat(FROM, TO, List.of(OrderStatus.COMPLETED),
+                null, null));
+        assertEquals(0, chatSessionRepository.countCustomersOrderedAfterChat(FROM, TO, List.of(OrderStatus.DEPOSITED),
+                null, null));
 
-        var consulted = chatSessionRepository.findMostConsulted(FROM, TO, null, Limit.of(5));
+        var consulted = chatSessionRepository.findMostConsulted(FROM, TO, null, null, Limit.of(5));
         assertEquals(1, consulted.size());
         assertEquals("Ghế sofa", consulted.getFirst().name());
     }

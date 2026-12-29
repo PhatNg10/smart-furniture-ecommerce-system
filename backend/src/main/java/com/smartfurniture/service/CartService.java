@@ -18,7 +18,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /** Giỏ hàng của khách. */
@@ -42,16 +44,27 @@ public class CartService {
     /** Thêm các món vào giỏ, món đã có thì cộng thêm số lượng. */
     @Transactional
     public ResponseCart add(Long customerId, List<RequestItem> items) {
-        // Khóa dòng của khách để bấm thêm hai lần liên tiếp không tạo ra hai dòng trùng nhau
-        customerRepository.findByIdForUpdate(customerId).orElseThrow();
-        Cart cart = cartRepository.findByCustomerId(customerId).orElseGet(() -> {
-            Cart created = new Cart();
-            created.setCustomer(customerRepository.getReferenceById(customerId));
-            return cartRepository.save(created);
-        });
+        Cart cart = openCart(customerId);
         for (RequestItem item : items) {
-            addItem(cart, item);
+            CartItem cartItem = findOrCreateItem(cart, item);
+            setQuantity(cartItem, cartItem.getQuantity() + item.quantity());
         }
+        cartRepository.flush();
+        return toResponse(cart);
+    }
+
+    /**
+     * Đưa đồ đang xếp trong phòng vào giỏ. Món đã có trong giỏ thì đổi thành đúng số lượng trong phòng,
+     * nên bấm nhiều lần không bị cộng dồn.
+     */
+    @Transactional
+    public ResponseCart putRoomPlan(Long customerId, List<RequestItem> items) {
+        Cart cart = openCart(customerId);
+        Map<CartItem, Integer> quantities = new LinkedHashMap<>();
+        for (RequestItem item : items) {
+            quantities.merge(findOrCreateItem(cart, item), item.quantity(), Integer::sum);
+        }
+        quantities.forEach(this::setQuantity);
         cartRepository.flush();
         return toResponse(cart);
     }
@@ -59,7 +72,7 @@ public class CartService {
     @Transactional
     public ResponseCart updateQuantity(Long customerId, Long itemId, int quantity) {
         Cart cart = findCart(customerId);
-        findItem(cart, itemId).setQuantity(quantity);
+        setQuantity(findItem(cart, itemId), quantity);
         return toResponse(cart);
     }
 
@@ -70,19 +83,42 @@ public class CartService {
         return toResponse(cart);
     }
 
-    private void addItem(Cart cart, RequestItem form) {
+    private Cart openCart(Long customerId) {
+        // Khóa dòng của khách để bấm thêm hai lần liên tiếp không tạo ra hai dòng trùng nhau
+        customerRepository.findByIdForUpdate(customerId).orElseThrow();
+        return cartRepository.findByCustomerId(customerId).orElseGet(() -> {
+            Cart created = new Cart();
+            created.setCustomer(customerRepository.getReferenceById(customerId));
+            return cartRepository.save(created);
+        });
+    }
+
+    private void setQuantity(CartItem item, int quantity) {
+        boolean isProduct = item.getProduct() != null;
+        int stockQty = isProduct
+                ? item.getProduct().getStockQty()
+                : ApartmentPackageService.stockQty(item.getApartmentPackage());
+        if (quantity > stockQty) {
+            String name = isProduct ? item.getProduct().getName() : item.getApartmentPackage().getName();
+            throw new ApiException(HttpStatus.CONFLICT, "quantity", stockQty == 0
+                    ? name + " đã hết hàng"
+                    : name + " chỉ còn " + stockQty + ", tính cả số đã có trong giỏ");
+        }
+        item.setQuantity(quantity);
+    }
+
+    private CartItem findOrCreateItem(Cart cart, RequestItem form) {
         for (CartItem item : cart.getItems()) {
             boolean sameProduct = item.getProduct() != null && item.getProduct().getId().equals(form.productId());
             boolean samePackage = item.getApartmentPackage() != null
                     && item.getApartmentPackage().getId().equals(form.packageId());
             if (sameProduct || samePackage) {
-                item.setQuantity(item.getQuantity() + form.quantity());
-                return;
+                return item;
             }
         }
         CartItem item = new CartItem();
         item.setCart(cart);
-        item.setQuantity(form.quantity());
+        item.setQuantity(0);
         if (form.productId() != null) {
             item.setProduct(productRepository.findById(form.productId()).filter(Product::isActive)
                     .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Không tìm thấy sản phẩm")));
@@ -91,6 +127,7 @@ public class CartService {
                     .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Không tìm thấy gói căn hộ")));
         }
         cart.getItems().add(item);
+        return item;
     }
 
     private Cart findCart(Long customerId) {
@@ -126,6 +163,6 @@ public class CartService {
                 product == null ? item.getImageUrl() : ProductService.firstImage(product),
                 line.unitPrice(), line.discountPercent(),
                 priceService.salePrice(line.unitPrice(), line.discountPercent()),
-                line.quantity(), line.lineTotal(), line.isActive() && line.isInStock());
+                line.quantity(), line.lineTotal(), line.stockQty(), line.isActive() && line.isInStock());
     }
 }

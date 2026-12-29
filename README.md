@@ -4,7 +4,7 @@ Website bán nội thất cho một cửa hàng: khách xem sản phẩm 3D, x�
 
 Mô hình: B2C kết hợp O2O. Đồ án cuối kỳ môn Thương mại điện tử (ECOM430984).
 
-> **Trạng thái:** đã xong phần thiết kế (mô tả, đặc tả, ERD) và backend. Chưa có frontend.
+> **Trạng thái:** đã xong phần thiết kế (mô tả, đặc tả, ERD) và backend. Frontend đã nối với backend ở phần tài khoản và sản phẩm; giỏ hàng, đặt hàng, gói căn hộ, xếp phòng và chat còn dùng dữ liệu mẫu trong trình duyệt. Chưa có trang nhân viên, quản trị và báo cáo.
 
 ## Mục lục
 
@@ -44,7 +44,8 @@ Hàng và ngày lắp được giữ 15 phút để chờ khoản trả trước
 | Email | Spring Mail |
 | Bản đồ, quãng đường | Leaflet, OpenStreetMap, openrouteservice |
 | Mô hình 3D | Three.js |
-| Frontend, thư viện biểu đồ | Chưa chọn |
+| Frontend | HTML, CSS, JavaScript, Bootstrap 5, mẫu giao diện [Furnora của HTML Codex](https://htmlcodex.com/furniture-website-template-free) |
+| Thư viện biểu đồ | Chưa chọn |
 
 ## Cấu trúc thư mục
 
@@ -52,13 +53,14 @@ Hàng và ngày lắp được giữ 15 phút để chờ khoản trả trước
 .
 ├── backend/        Ứng dụng Spring Boot
 ├── data/           Dữ liệu mẫu và script sinh dữ liệu
+├── frontend/       Các trang HTML, CSS và JavaScript
 ├── docs/           Mô tả, đặc tả, ERD và sơ đồ
 ├── .env.example    Mẫu biến môi trường
 ├── .gitignore
 └── README.md
 ```
 
-Thư mục `frontend/` được thêm sau khi chọn framework.
+Backend phục vụ luôn các trang trong `frontend/`, không phải chạy riêng. Trong `frontend/js/`, file `api.js` gọi API và quản lý phiên đăng nhập, trang nào cũng nạp file này đầu tiên.
 
 Backend chia theo lớp, trong `backend/src/main/java/com/smartfurniture/`:
 
@@ -111,7 +113,7 @@ Cần có sẵn: Git, JDK 25, MySQL 8 trở lên. Không cần cài Maven.
    | `ADMIN_EMAIL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Quản trị viên đầu tiên, tạo khi hệ thống chưa có quản trị viên nào |
    | `ORS_API_KEY` | Khóa API của [openrouteservice](https://openrouteservice.org). Để trống thì quãng đường được ước tính theo đường chim bay |
    | `SEPAY_...` | Tài khoản nhận tiền và khóa bí mật của webhook [SePay](https://sepay.vn). Để trống thì không thanh toán QR được |
-   | `FRONTEND_URL` | Địa chỉ frontend |
+   | `FRONTEND_URL` | Địa chỉ website, mặc định là `http://localhost:8080` |
    | `MAIL_...` | Máy chủ gửi email. Mặc định là [Mailpit](https://mailpit.axllent.org) chạy trên máy |
    | `STORE_...` | Thông tin cửa hàng in trên hóa đơn, tọa độ để tính phí giao |
 
@@ -126,7 +128,7 @@ Cần có sẵn: Git, JDK 25, MySQL 8 trở lên. Không cần cài Maven.
 
    Trên Windows, dùng `.\mvnw.cmd spring-boot:run`.
 
-Backend chạy tại `http://localhost:8080`. Flyway tự tạo bảng khi khởi động.
+Mở website tại `http://localhost:8080`. Flyway tự tạo bảng khi khởi động.
 
 5. Nạp dữ liệu mẫu (không bắt buộc): xem [data/README.md](data/README.md).
 

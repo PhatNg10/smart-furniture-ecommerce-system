@@ -14,6 +14,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -22,11 +23,13 @@ import java.nio.charset.StandardCharsets;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+import com.smartfurniture.service.LoginLimitService;
 
 /**
  * Phần dùng chung của các test API: tài khoản mẫu, đăng nhập và gửi yêu cầu.
@@ -54,6 +57,9 @@ abstract class ApiTest {
     @Autowired
     InstallSlotService installSlotService;
 
+    @Autowired
+    LoginLimitService loginLimitService;
+
     Cookie csrf;
     Cookie customer;
     Cookie staff;
@@ -64,6 +70,8 @@ abstract class ApiTest {
     void prepare() throws Exception {
         // Dọn cả trước khi chạy, phòng khi lần chạy trước bị dừng giữa chừng
         deleteData();
+        // Số lần đăng nhập sai nằm trong bộ nhớ nên phải xóa riêng
+        ((Map<?, ?>) ReflectionTestUtils.getField(loginLimitService, "tries")).clear();
         installSlotService.createMissingSlots();
         customerId = insertCustomer("khach", "Nguyễn Văn An", "0901234567");
         insertStaff("nhanvien", "STAFF");

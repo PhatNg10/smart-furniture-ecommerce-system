@@ -34,6 +34,10 @@ public record RequestCreateOrder(
         @Size(max = 255)
         String addressText,
 
+        // Lời dặn khi giao hàng, để trống nếu không có
+        @Size(max = 255)
+        String note,
+
         @NotBlank
         String wardCode,
 

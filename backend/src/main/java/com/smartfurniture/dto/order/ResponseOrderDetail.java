@@ -25,8 +25,15 @@ public record ResponseOrderDetail(
         // Địa chỉ đầy đủ, gồm phường và tỉnh
         String address,
 
+        // Lời dặn khi giao hàng, để trống nếu không có
+        String note,
+
         String voucherCode,
 
+        // Tiền hàng đã trừ giảm giá, chưa trừ voucher
+        BigDecimal itemsTotal,
+
+        BigDecimal voucherDiscount,
         BigDecimal shippingFee,
 
         BigDecimal totalAmount,
@@ -47,9 +54,21 @@ public record ResponseOrderDetail(
 
         boolean invoiceAvailable,
 
+        // Mã kiểm tra hóa đơn, để trống nếu chưa có hóa đơn
+        String verifyCode,
+
         // Để trống nếu đơn không bị hủy
         ResponseOrderCancellation cancellation,
 
-        List<ResponseReturn> returnRequests
+        List<ResponseReturn> returnRequests,
+
+        // Số tiền cửa hàng còn phải hoàn, 0 nếu không phải hoàn
+        BigDecimal refundDue,
+
+        // Đúng khi khách được nhập hoặc sửa tài khoản nhận tiền hoàn
+        boolean refundAccountEditable,
+
+        // Để trống nếu khách chưa nhập
+        ResponseRefundAccount refundAccount
 ) {
 }

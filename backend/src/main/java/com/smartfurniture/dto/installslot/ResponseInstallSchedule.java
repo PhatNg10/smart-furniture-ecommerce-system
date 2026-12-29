@@ -26,6 +26,9 @@ public record ResponseInstallSchedule(
 
         String address,
 
+        // Lời dặn của khách khi giao
+        String note,
+
         LocalDateTime estimatedArrivalAt
 ) {
 }

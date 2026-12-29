@@ -9,13 +9,15 @@ import org.springframework.data.jpa.repository.Query;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import com.smartfurniture.entity.enums.ProductType;
 
 /** Đọc ghi chiến dịch quảng cáo. */
 public interface CampaignRepository extends JpaRepository<Campaign, Integer> {
 
     boolean existsByUtmCampaign(String utmCampaign);
 
-    // Kết quả từng chiến dịch: chi phí, lượt truy cập, số đơn hoàn tất và doanh thu. Không lấy ngày toDate
+    // Kết quả từng chiến dịch: chi phí, lượt truy cập, số đơn hoàn tất và doanh thu.
+    // Loại sản phẩm chỉ lọc số đơn và doanh thu. Không lấy ngày toDate
     @Query("""
             select new com.smartfurniture.dto.campaign.ResponseCampaignResult(
                 c.id, c.name, c.channel,
@@ -29,10 +31,13 @@ public interface CampaignRepository extends JpaRepository<Campaign, Integer> {
                 (select count(o) from Order o
                     where o.status = COMPLETED
                       and o.completedAt >= :fromTime and o.completedAt < :toTime
+                      and (:productType is null or exists (
+                            select 1 from OrderItem x where x.order = o and x.product.type = :productType))
                       and exists (select 1 from EventLog e where e.order = o
                                   and e.eventName = PURCHASE and e.utmCampaign = c.utmCampaign)),
-                (select coalesce(sum(i.lineTotal), 0) from OrderItem i join i.order o
+                (select coalesce(sum(i.lineTotal), 0) from OrderItem i join i.order o left join i.product p
                     where o.status = COMPLETED
+                      and (:productType is null or p.type = :productType)
                       and o.completedAt >= :fromTime and o.completedAt < :toTime
                       and exists (select 1 from EventLog e where e.order = o
                                   and e.eventName = PURCHASE and e.utmCampaign = c.utmCampaign)))
@@ -42,5 +47,5 @@ public interface CampaignRepository extends JpaRepository<Campaign, Integer> {
             """)
     List<ResponseCampaignResult> findResults(LocalDate fromDate, LocalDate toDate,
                                              LocalDateTime fromTime, LocalDateTime toTime,
-                                             CampaignChannel channel);
+                                             ProductType productType, CampaignChannel channel);
 }

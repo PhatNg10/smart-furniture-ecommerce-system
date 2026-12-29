@@ -12,7 +12,9 @@ public record OrderLine(
         int quantity,
         BigDecimal unitPrice,
         int discountPercent,
-        BigDecimal lineTotal
+        // Thành tiền đã trừ giảm giá, chưa trừ voucher
+        BigDecimal lineTotal,
+        BigDecimal voucherDiscount
 ) {
 
     public String name() {
@@ -24,9 +26,12 @@ public record OrderLine(
     }
 
     public boolean isInStock() {
-        return product != null
-                ? product.getStockQty() >= quantity
-                : ApartmentPackageService.isInStock(apartmentPackage, quantity);
+        return stockQty() >= quantity;
+    }
+
+    /** Số lượng tối đa còn mua được. */
+    public int stockQty() {
+        return product != null ? product.getStockQty() : ApartmentPackageService.stockQty(apartmentPackage);
     }
 
     // Gói căn hộ luôn phải đặt cọc
@@ -34,7 +39,13 @@ public record OrderLine(
         return product == null || product.isRequiresDeposit();
     }
 
-    public OrderLine withPrice(int newDiscountPercent, BigDecimal newLineTotal) {
-        return new OrderLine(product, apartmentPackage, quantity, unitPrice, newDiscountPercent, newLineTotal);
+    /** Tiền khách phải trả cho món này, đã trừ voucher. */
+    public BigDecimal payable() {
+        return lineTotal.subtract(voucherDiscount);
+    }
+
+    public OrderLine withVoucherDiscount(BigDecimal newVoucherDiscount) {
+        return new OrderLine(product, apartmentPackage, quantity, unitPrice, discountPercent, lineTotal,
+                newVoucherDiscount);
     }
 }

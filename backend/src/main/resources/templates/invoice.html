@@ -12,6 +12,7 @@
         .head td { vertical-align: top; }
         .qr { width: 110pt; text-align: center; font-size: 7.5pt; }
         .qr img { width: 95pt; height: 95pt; }
+        .qr .code { font-size: 4.6pt; margin: 0; }
         .block { margin-top: 12pt; }
         .items { margin-top: 14pt; }
         .items th { background-color: #eeeeee; text-align: left; font-weight: 700; }
@@ -40,6 +41,8 @@
         <td class="qr">
             <img th:src="${qrImage}" alt="Mã QR"/>
             <p>Quét mã để kiểm tra hóa đơn</p>
+            <p class="code" th:text="${#strings.substring(order.verifyCode, 0, 32)}">mã</p>
+            <p class="code" th:text="${#strings.substring(order.verifyCode, 32)}">mã</p>
         </td>
     </tr>
 </table>
@@ -73,6 +76,11 @@
 </table>
 
 <table class="total">
+    <tr th:if="${voucherDiscount.signum() > 0}">
+        <td class="space"></td>
+        <td>Voucher <span th:text="${order.voucher?.code}">MÃ</span></td>
+        <td class="number" th:text="'-' + ${#numbers.formatDecimal(voucherDiscount, 1, 'POINT', 0, 'COMMA')} + ' đ'">0</td>
+    </tr>
     <tr>
         <td class="space"></td>
         <td>Phí vận chuyển</td>

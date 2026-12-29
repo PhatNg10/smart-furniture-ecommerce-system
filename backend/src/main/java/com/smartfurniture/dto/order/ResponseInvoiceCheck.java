@@ -12,6 +12,11 @@ public record ResponseInvoiceCheck(
         LocalDateTime createdAt,
         OrderStatus status,
         List<ResponseOrderItem> items,
+
+        // Tiền hàng đã trừ giảm giá, chưa trừ voucher
+        BigDecimal itemsTotal,
+
+        BigDecimal voucherDiscount,
         BigDecimal shippingFee,
         BigDecimal totalAmount
 ) {

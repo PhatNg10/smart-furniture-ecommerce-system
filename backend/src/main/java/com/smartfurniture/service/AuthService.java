@@ -26,13 +26,14 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final LoginSessionManager loginSessionManager;
     private final AuditLogService auditLogService;
-
+    private final LoginLimitService loginLimitService;
     // Mật khẩu giả, dùng khi không tìm thấy tài khoản
     private final String dummyHash;
 
     public AuthService(CustomerRepository customerRepository, StaffRepository staffRepository,
                        PasswordEncoder passwordEncoder, LoginSessionManager loginSessionManager,
-                       AuditLogService auditLogService) {
+                       AuditLogService auditLogService, LoginLimitService loginLimitService) {
+        this.loginLimitService = loginLimitService;
         this.customerRepository = customerRepository;
         this.staffRepository = staffRepository;
         this.passwordEncoder = passwordEncoder;
@@ -42,26 +43,28 @@ public class AuthService {
     }
 
     public CurrentUser loginCustomer(RequestLogin form) {
+        loginLimitService.countTry(AuditLogService.CUSTOMER, form.login());
         Customer customer = customerRepository.findByLogin(form.login()).orElse(null);
         if (customer == null) {
             throw accountNotFound(form.password());
         }
         checkLogin(form.password(), customer.getPasswordHash(), customer.isActive(),
                 AuditLogService.CUSTOMER, customer.getId());
-
+        loginLimitService.clear(AuditLogService.CUSTOMER, form.login());
         CurrentUser user = new CurrentUser(customer.getId(), customer.getUsername(), UserRole.CUSTOMER);
         auditLogService.write(AuditAction.LOGIN, user, null, null, null);
         return user;
     }
 
     public CurrentUser loginStaff(RequestLogin form) {
+        loginLimitService.countTry(AuditLogService.STAFF, form.login());
         Staff staff = staffRepository.findByLogin(form.login()).orElse(null);
         if (staff == null) {
             throw accountNotFound(form.password());
         }
         checkLogin(form.password(), staff.getPasswordHash(), staff.isActive(),
                 AuditLogService.STAFF, staff.getId());
-
+        loginLimitService.clear(AuditLogService.STAFF, form.login());
         UserRole role = staff.getType() == StaffType.ADMIN ? UserRole.ADMIN : UserRole.STAFF;
         CurrentUser user = new CurrentUser(staff.getId(), staff.getUsername(), role);
         auditLogService.write(AuditAction.LOGIN, user, null, null, null);

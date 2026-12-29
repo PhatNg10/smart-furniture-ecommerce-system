@@ -4,10 +4,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.ResultActions;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -106,7 +110,7 @@ class ShopApiTest extends ApiTest {
     }
 
     @Test
-    @DisplayName("Giỏ hàng cộng dồn số lượng, xếp phòng thêm nhiều món, không sửa được giỏ của người khác")
+    @DisplayName("Giỏ hàng cộng dồn số lượng, không vượt tồn kho, xếp phòng thì lấy đúng số trong phòng, không sửa được giỏ của người khác")
     void cart() throws Exception {
         long sofa = createProduct("Sofa", "SOFA", 1_000_000, 5, false);
         long lamp = createProduct("Đèn", "LAMP", 200_000, 5, false);
@@ -118,17 +122,30 @@ class ShopApiTest extends ApiTest {
                 """.formatted(sofa, lamp)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.items.length()").value(2))
                 .andExpect(jsonPath("$.items[0].id").isNumber())
-                .andExpect(jsonPath("$.items[0].quantity").value(4))
-                .andExpect(jsonPath("$.totalAmount").value(4_400_000));
+                .andExpect(jsonPath("$.items[0].quantity").value(1))
+                .andExpect(jsonPath("$.items[0].stockQty").value(5))
+                .andExpect(jsonPath("$.totalAmount").value(1_400_000));
         read("/api/customer/room-plan/products?type=LAMP", customer)
-                .andExpect(jsonPath("$.content[0].widthCm").value(50.5));
+                .andExpect(jsonPath("$.content[0].widthCm").value(50.5))
+                .andExpect(jsonPath("$.content[0].slug").value("den"))
+                .andExpect(jsonPath("$.content[0].stockQty").value(5));
 
         int itemId = json(read("/api/customer/cart", customer), "$.items[0].id");
         insertCustomer("khach2", null, null);
         var other = login("/api/auth/login", "khach2");
         send(HttpMethod.DELETE, "/api/customer/cart/items/" + itemId, other, null).andExpect(status().isNotFound());
-        send(HttpMethod.PATCH, "/api/customer/cart/items/" + itemId, customer, "{\"quantity\": 9}")
-                .andExpect(jsonPath("$.items[0].available").value(false));
+        send(HttpMethod.PATCH, "/api/customer/cart/items/" + itemId, customer, "{\"quantity\": 6}")
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.fieldErrors.quantity").exists());
+        post("/api/customer/cart/items", customer, "{\"productId\": " + sofa + ", \"quantity\": 5}")
+                .andExpect(status().isConflict());
+        long pack = createPackage("Gói", 5_000_000, sofa, 2);
+        read("/api/packages/goi", null).andExpect(jsonPath("$.stockQty").value(2));
+        post("/api/customer/cart/items", customer, "{\"packageId\": " + pack + ", \"quantity\": 3}")
+                .andExpect(status().isConflict());
+        // Kho giảm sau khi đã bỏ vào giỏ thì món đó không mua được nữa
+        jdbc.update("update product set stock_qty = 0 where id = ?", sofa);
+        read("/api/customer/cart", customer).andExpect(jsonPath("$.items[0].available").value(false))
+                .andExpect(jsonPath("$.items[0].stockQty").value(0));
         send(HttpMethod.PATCH, "/api/customer/cart/items/" + itemId, customer, "{\"quantity\": 0}")
                 .andExpect(status().isBadRequest());
         send(HttpMethod.DELETE, "/api/customer/cart/items/" + itemId, customer, null)
@@ -159,5 +176,40 @@ class ShopApiTest extends ApiTest {
         read("/api/cancel-reasons", null).andExpect(jsonPath("$.length()").value(5));
         read("/api/cancel-reasons", staff).andExpect(jsonPath("$.length()").value(6));
         read("/api/return-reasons", null).andExpect(jsonPath("$.length()").value(6));
+    }
+
+    @Test
+    void openFrontendPages() throws Exception {
+        for (String url : List.of("/shop.html", "/js/api.js", "/css/style.css")) {
+            read(url, null).andExpect(status().isOk());
+        }
+        createProduct("Sofa <b>\\\"A\\\"</b>", "SOFA", 1_000_000, 5, false);
+        createPackage("Gói Mây", 5_000_000, createProduct("Ghế", "CHAIR", 100_000, 5, false), 1);
+        String slug = json(read("/api/products", null), "$.content[1].slug");
+        String html = text(read("/products/" + slug, null).andExpect(status().isOk()));
+        assertTrue(html.contains("<title>Sofa &lt;b&gt;&quot;A&quot;"), html.substring(0, 2000));
+        assertTrue(html.contains("property=\"og:image\" content=\"http"));
+        assertTrue(html.contains("\"@type\":\"Product\"") && html.contains("\"@type\":\"BreadcrumbList\""));
+        assertTrue(html.contains("Sofa \\u003cb>"));
+        assertEquals(1, html.split("<title>", -1).length - 1);
+        assertEquals(1, html.split("<base ", -1).length - 1);
+        assertTrue(text(read("/packages/goi-may", null).andExpect(status().isOk())).contains("<title>Gói Mây"));
+        read("/products/khong-co", null).andExpect(status().isNotFound());
+        read("/packages/khong-co", null).andExpect(status().isNotFound());
+        html = text(read("/invoices/abc", null).andExpect(status().isOk()));
+        assertTrue(html.contains("noindex") && html.contains("<base "));
+        assertTrue(text(read("/robots.txt", null).andExpect(status().isOk())).contains("Sitemap: http"));
+        String sitemap = text(read("/sitemap.xml", null).andExpect(status().isOk()));
+        assertTrue(sitemap.contains("/products/" + slug) && sitemap.contains("/packages/goi-may"));
+        // Chưa có trang nhân viên, quản trị thì báo không tìm thấy, không đòi đăng nhập
+        send(HttpMethod.HEAD, "/products/" + slug, null, null).andExpect(status().isOk());
+        read("/staff/chua-co.html", null).andExpect(status().isNotFound());
+        read("/admin/chua-co.html", null).andExpect(status().isNotFound());
+        // File nằm ngoài các folder được mở thì không xem được
+        read("/READ-ME.txt", null).andExpect(status().isUnauthorized());
+    }
+
+    private static String text(ResultActions result) throws Exception {
+        return result.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
     }
 }

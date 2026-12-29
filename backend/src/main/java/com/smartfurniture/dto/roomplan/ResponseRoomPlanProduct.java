@@ -8,12 +8,14 @@ import java.math.BigDecimal;
 public record ResponseRoomPlanProduct(
         Long id,
         String name,
+        String slug,
         ProductType type,
         BigDecimal salePrice,
         BigDecimal lengthCm,
         BigDecimal widthCm,
         BigDecimal heightCm,
         String modelUrl,
-        String imageUrl
+        String imageUrl,
+        Integer stockQty
 ) {
 }

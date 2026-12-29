@@ -4,6 +4,7 @@ import com.smartfurniture.dto.common.RequestUpdateActive;
 import com.smartfurniture.dto.common.ResponsePage;
 import com.smartfurniture.dto.customer.ResponseCustomer;
 import com.smartfurniture.dto.staff.RequestCreateStaff;
+import com.smartfurniture.dto.staff.RequestSetStaffPassword;
 import com.smartfurniture.dto.staff.RequestUpdateStaff;
 import com.smartfurniture.dto.staff.ResponseStaff;
 import com.smartfurniture.security.CurrentUser;
@@ -56,6 +57,13 @@ public class AdminAccountController {
     ResponseStaff setStaffActive(@AuthenticationPrincipal CurrentUser admin, @PathVariable Long id,
                                  @Valid @RequestBody RequestUpdateActive form) {
         return staffService.setActive(id, form.active(), admin);
+    }
+
+    @PutMapping("/staff/{id}/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void setStaffPassword(@AuthenticationPrincipal CurrentUser admin, @PathVariable Long id,
+                          @Valid @RequestBody RequestSetStaffPassword form) {
+        staffService.setPassword(id, form.password(), admin);
     }
 
     @PatchMapping("/customers/{id}/active")

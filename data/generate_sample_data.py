@@ -336,7 +336,7 @@ def calculate_lines(chosen, sales, voucher, policy, moment):
         price = product["price"] if product else package["package_price"]
         sale = next((percent for start, end, percent in sales[product["id"]] if start <= moment < end), 0) if product else 0
         lines.append({"product": product, "package": package, "quantity": quantity, "price": price, "percent": sale,
-                      "total": round_half_up(price * (100 - sale) / 100) * quantity})
+                      "voucher": 0, "total": round_half_up(price * (100 - sale) / 100) * quantity})
     if voucher is None:
         return lines, False
     _, percent, minimum, maximum, kind = policy
@@ -353,7 +353,7 @@ def calculate_lines(chosen, sales, voucher, policy, moment):
             amount = left if line is in_scope[-1] else amount * maximum // total_reduced
             left -= amount
         line["total"] -= amount
-        line["percent"] = round_half_up((1 - line["total"] / (line["price"] * line["quantity"])) * 100)
+        line["voucher"] = amount
     return lines, True
 
 
@@ -419,7 +419,7 @@ def create_orders(products, packages, staff, customers, sales, vouchers, policie
         for line in lines:
             tables.add("order_item", order_id=number, product_id=line["product"]["id"] if line["product"] else None,
                        package_id=line["package"]["id"] if line["package"] else None, quantity=line["quantity"],
-                       unit_price=line["price"], discount_percent=line["percent"], line_total=line["total"])
+                       unit_price=line["price"], discount_percent=line["percent"], voucher_discount=line["voucher"], line_total=line["total"])
         if status not in ("CANCELLED", "EXPIRED"):
             slots[(install_day, team)] = number
             if voucher:
@@ -497,8 +497,9 @@ def create_payments(order, code, status, lines, items_total, fee, moment, comple
         final_status = {"COMPLETED": "PAID", "RETURNED": "PAID", "CANCELLED": "FAILED", "EXPIRED": "EXPIRED"}.get(status, "PENDING")
         add("FINAL", pick(["CASH", "BANK_TRANSFER"], [55, 45]) if completed_at else "CASH", total - deposit, final_status, completed_at)
         received = deposit
-    if status == "CANCELLED" and received:
-        add("REFUND", "BANK_TRANSFER", received, "PAID", min(paid_at + timedelta(days=1), NOW))
+    # Đơn hủy chưa quá hai ngày thì để chưa hoàn tiền, cho nhân viên có việc xử lý khi demo
+    if status == "CANCELLED" and received and paid_at + timedelta(days=2) < NOW:
+        add("REFUND", "BANK_TRANSFER", received, "PAID", paid_at + timedelta(days=1))
     if status == "RETURNED":
         add("REFUND", "BANK_TRANSFER", items_total, "PAID", completed_at + timedelta(days=5))
     return None if status == "EXPIRED" else paid_at

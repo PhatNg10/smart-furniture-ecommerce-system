@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Trang mở ở /products/ten-san-pham nên các đường dẫn phải tính từ gốc website -->
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Xem chi tiết sản phẩm nội thất Furnora – chất lượng cao, thiết kế tinh tế." />
+    <title>Furnora - Chi tiết sản phẩm</title>
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Bootstrap + Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet" />
+
+    <!-- Template CSS -->
+    <link rel="stylesheet" href="css/style.css" />
+
+    <script type="importmap">
+      { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      } }
+    </script>
+
+    <style>
+      /* ── Mô hình 3D ── */
+      .product-3d { aspect-ratio: 1 / 1.05; cursor: grab; }
+      .product-3d canvas { display: block; }
+      .product-3d[hidden] { display: none; }
+
+      /* ── Stock badge ── */
+      .stock-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: .72rem;
+        font-weight: 800;
+        margin-left: 12px;
+        vertical-align: middle;
+      }
+      .stock-ok  { background: #dcfce7; color: #15803d; }
+      .stock-low { background: #ffedd5; color: #c2410c; }
+      .stock-out { background: #fee2e2; color: #b91c1c; }
+
+      /* ── Reviews section ── */
+      .reviews-section { padding: 80px 0; }
+      .reviews-section .section-heading h2 { margin: 0; }
+
+      .review-overall {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 24px 28px;
+        margin-bottom: 32px;
+      }
+      .review-overall .big-rating {
+        font-family: "DM Serif Display", serif;
+        font-size: 3.5rem;
+        color: var(--primary);
+        line-height: 1;
+      }
+      .review-overall .stars { font-size: 1rem; letter-spacing: 3px; color: var(--accent); }
+      .review-overall .review-count { color: var(--muted); font-size: .82rem; margin: 0; }
+
+      .review-form-card {
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 28px;
+        margin-bottom: 28px;
+      }
+      .review-form-card h5 {
+        font-size: 1rem;
+        font-weight: 800;
+        margin-bottom: 18px;
+        color: var(--text);
+      }
+      .thumb-row { display: flex; gap: 12px; margin-bottom: 20px; }
+      .thumb-btn {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        border: 2px solid var(--line);
+        background: var(--bg);
+        color: var(--muted);
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: var(--transition);
+        display: grid;
+        place-items: center;
+      }
+      .thumb-btn:hover { border-color: var(--primary); color: var(--primary); }
+      .thumb-btn.active.good { background: #dcfce7; border-color: #15803d; color: #15803d; }
+      .thumb-btn.active.bad  { background: #fee2e2; border-color: #b91c1c; color: #b91c1c; }
+      .review-textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 13px 15px;
+        font-family: "Manrope", sans-serif;
+        font-size: .88rem;
+        color: var(--text);
+        background: var(--bg);
+        resize: vertical;
+        min-height: 90px;
+        outline: none;
+        transition: var(--transition);
+        margin-bottom: 14px;
+      }
+      .review-textarea:focus {
+        border-color: var(--primary);
+        background: white;
+        box-shadow: 0 0 0 4px rgba(63,74,60,.07);
+      }
+
+      .review-login-notice {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 22px;
+        background: var(--bg);
+        border: 1px dashed var(--line);
+        border-radius: 14px;
+        color: var(--muted);
+        font-size: .85rem;
+        margin-bottom: 28px;
+      }
+      .review-login-notice a { color: var(--primary); font-weight: 800; border-bottom: 1px solid rgba(63,74,60,.3); }
+
+      .review-card {
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 14px;
+        display: flex;
+        gap: 14px;
+      }
+      .review-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: white;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: .9rem;
+        flex: 0 0 auto;
+      }
+      .review-body { flex: 1; }
+      .review-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+      .review-name { font-weight: 800; font-size: .9rem; color: var(--text); }
+      .review-date { color: var(--muted); font-size: .75rem; }
+      .review-thumb-icon { font-size: .85rem; }
+      .review-thumb-icon.good { color: #15803d; }
+      .review-thumb-icon.bad  { color: #b91c1c; }
+      .review-comment { color: var(--muted); font-size: .88rem; margin: 0; }
+
+      .my-review-display {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 14px;
+        padding: 16px 18px;
+        margin-bottom: 18px;
+        font-size: .88rem;
+        color: var(--text);
+      }
+      .my-review-display p { margin: 4px 0 0; color: var(--muted); font-size: .85rem; }
+
+      /* ── Related products tweak ── */
+      .related-section { padding: 100px 0; }
+    </style>
+  </head>
+  <body>
+    <!-- Preloader -->
+    <div id="preloader" aria-hidden="true">
+      <div class="loader-mark"><span></span><span></span><span></span></div>
+      <p>Furnora</p>
+    </div>
+
+    <!-- Custom cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-ring"></div>
+
+    <!-- Fixed Navigation -->
+    <header class="site-header">
+      <nav class="navbar navbar-expand-lg">
+        <div class="container">
+          <a class="navbar-brand" href="index.html"><span class="brand-mark">F</span> Furnora</a>
+          <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Mở menu">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+              <li class="nav-item"><a class="nav-link" href="index.html">Trang chủ</a></li>
+              <li class="nav-item"><a class="nav-link active" aria-current="page" href="shop.html">Cửa hàng</a></li>
+              <li class="nav-item"><a class="nav-link" href="packages.html">Gói căn hộ</a></li>
+              <li class="nav-item"><a class="nav-link" href="about.html">Giới thiệu</a></li>
+              <li class="nav-item"><a class="nav-link" href="contact.html">Liên hệ</a></li>
+            </ul>
+            <div class="nav-actions d-flex align-items-center gap-3">
+              <button class="icon-btn" aria-label="Tìm kiếm"><i class="fa-solid fa-magnifying-glass"></i></button>
+              <a href="cart.html" class="icon-btn position-relative" aria-label="Giỏ hàng">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span class="cart-count cart-count-js">0</span>
+              </a>
+              <a href="login.html" class="icon-btn" id="navLoginBtn" aria-label="Tài khoản">
+                <i class="fa-regular fa-user"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Page Hero / Breadcrumb -->
+      <section class="page-hero">
+        <div class="container">
+          <span class="eyebrow" id="heroEyebrow">Chi tiết sản phẩm</span>
+          <p id="heroBreadcrumb">
+            <a href="shop.html" class="text-link">Cửa hàng</a>
+            / <a href="shop.html" class="text-link" id="breadcrumbCat">—</a>
+            / <span id="breadcrumbName">—</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- Product Details -->
+      <section class="product-detail-section">
+        <div class="container">
+          <div class="row g-5 align-items-start">
+
+            <!-- Gallery -->
+            <div class="col-lg-6 reveal">
+              <div class="product-gallery">
+                <div class="product-gallery-main">
+                  <img id="mainProductImage" alt="" />
+                  <div class="product-3d" id="product3d" hidden></div>
+                </div>
+                <button type="button" class="btn btn-outline-custom w-100 mt-3" id="view3dBtn" hidden>
+                  <i class="fa-solid fa-cube me-2"></i>Xem 3D
+                </button>
+                <div class="product-thumbs" id="productThumbs">
+                  <!-- Filled by JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Info -->
+            <div class="col-lg-6 reveal">
+              <div class="detail-copy">
+                <span class="detail-category" id="detailCategory">—</span>
+                <h1 class="detail-title" id="detailTitle">—</h1>
+
+                <div class="rating-row">
+                  <span id="detailRatingText">—</span>
+                </div>
+
+                <div style="display:flex; align-items:center; flex-wrap:wrap; margin-bottom:25px;">
+                  <div class="detail-price" id="detailPrice" style="margin-bottom:0;">—</div>
+                  <span class="stock-badge" id="stockBadge"></span>
+                </div>
+
+                <p id="detailDesc">—</p>
+
+                <div class="detail-options">
+                  <div>
+                    <span class="option-label">Số lượng</span>
+                    <div class="qty-control">
+                      <button type="button" class="qty-minus" aria-label="Giảm số lượng">−</button>
+                      <input id="productQty" value="1" inputmode="numeric" aria-label="Số lượng" />
+                      <button type="button" class="qty-plus" aria-label="Tăng số lượng">+</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="detail-actions">
+                  <button
+                    id="addToCartBtn"
+                    class="btn btn-primary-custom add-to-cart"
+                    data-id=""
+                    data-name=""
+                    data-price=""
+                    data-image=""
+                    data-category=""
+                  >
+                    <i class="fa-solid fa-bag-shopping me-2"></i>Thêm vào giỏ
+                  </button>
+                  <button
+                    id="wishlistBtn"
+                    class="btn btn-outline-custom heart-btn"
+                    aria-label="Thêm vào yêu thích"
+                    data-id=""
+                    data-name=""
+                    data-price=""
+                    data-image=""
+                    data-category=""
+                  >
+                    <i class="fa-regular fa-heart"></i>
+                  </button>
+                </div>
+
+                <div class="detail-meta" id="detailMeta">
+                  <div>
+                    <span>Chất liệu</span>
+                    <strong id="metaMaterial">—</strong>
+                  </div>
+                  <div>
+                    <span>Kích thước</span>
+                    <strong id="metaDims">—</strong>
+                  </div>
+                  <div>
+                    <span>Màu sắc</span>
+                    <strong id="metaColor">—</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- Product Tabs -->
+      <section class="product-tabs">
+        <div class="container">
+          <ul class="nav nav-tabs" id="productTabNav" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabMaterials" role="tab">Chất liệu &amp; kích thước</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabShipping" role="tab">Vận chuyển &amp; lắp đặt</button>
+            </li>
+          </ul>
+          <div class="tab-content">
+            <div class="tab-pane fade show active" id="tabMaterials" role="tabpanel">
+              <p id="tabMaterialText">—</p>
+            </div>
+            <div class="tab-pane fade" id="tabShipping" role="tabpanel">
+              <p>
+                Giá đã gồm công lắp đặt. Đội lắp làm việc từ thứ Ba đến Chủ nhật, chọn ngày trong 60 ngày tới khi đặt hàng.
+                Phí vận chuyển là 180.000 ₫ cho 4 km đầu, thêm 14.000 ₫ mỗi km từ km thứ 5 đến km thứ 10 và 11.000 ₫ mỗi km từ km thứ 11.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reviews Section -->
+      <section class="reviews-section">
+        <div class="container">
+
+          <!-- Heading -->
+          <div class="section-heading mb-5">
+            <span class="eyebrow">Đánh giá</span>
+            <h2>Khách hàng nói gì?</h2>
+          </div>
+
+          <!-- Overall rating -->
+          <div class="review-overall">
+            <div class="big-rating" id="overallRating">—</div>
+            <div>
+              <p class="review-count" id="overallCount"></p>
+            </div>
+          </div>
+
+          <!-- Write review form or login notice -->
+          <div id="reviewFormArea"></div>
+
+          <!-- Reviews list -->
+          <div id="reviewsList"></div>
+          <button type="button" class="btn btn-outline-custom mt-3" id="moreReviewsBtn" hidden>Xem thêm đánh giá</button>
+
+        </div>
+      </section>
+
+      <!-- Related Products -->
+      <section class="related-section">
+        <div class="container">
+          <div class="section-heading d-flex justify-content-between align-items-end mb-5">
+            <div>
+              <span class="eyebrow">Có thể bạn thích</span>
+              <h2>Hoàn thiện không gian.</h2>
+            </div>
+            <a href="shop.html" class="text-link">Xem tất cả</a>
+          </div>
+          <div class="row g-4" id="relatedGrid">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="row g-5">
+          <div class="col-lg-4">
+            <a class="navbar-brand footer-brand" href="index.html"><span class="brand-mark">F</span> Furnora</a>
+            <p class="footer-intro">Nội thất thiết kế tối giản – gắn kết không gian sống với cảm xúc và chất liệu tự nhiên.</p>
+            <div class="socials">
+              <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+              <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+              <a href="#" aria-label="Pinterest"><i class="fa-brands fa-pinterest-p"></i></a>
+            </div>
+          </div>
+          <div class="col-6 col-lg-2">
+            <h4>Cửa hàng</h4>
+            <ul>
+              <li><a href="shop.html">Tất cả sản phẩm</a></li>
+              <li><a href="shop.html">Phòng khách</a></li>
+              <li><a href="shop.html">Phòng ăn</a></li>
+              <li><a href="shop.html">Phòng ngủ</a></li>
+            </ul>
+          </div>
+          <div class="col-6 col-lg-2">
+            <h4>Furnora</h4>
+            <ul>
+              <li><a href="about.html">Câu chuyện</a></li>
+              <li><a href="about.html">Thủ công mỹ nghệ</a></li>
+              <li><a href="about.html">Vật liệu</a></li>
+              <li><a href="contact.html">Liên hệ</a></li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h4>Bản tin</h4>
+            <p>Sản phẩm mới và ý tưởng trang trí nhà, thỉnh thoảng thôi.</p>
+            <form class="newsletter-form footer-form" novalidate>
+              <input type="email" class="form-control" placeholder="Địa chỉ email" required />
+              <button class="btn btn-light-custom" type="submit">Đăng ký</button>
+            </form>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2045 Furnora. Bảo lưu mọi quyền.</span>
+          <span>Designed By <a href="https://htmlcodex.com">HTML Codex</a></span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Back to top -->
+    <button id="backToTop" class="back-to-top" aria-label="Về đầu trang"><i class="fa-solid fa-arrow-up"></i></button>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Template JS -->
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+
+    <script src="js/products.js"></script>
+    <script src="js/product-details.js"></script>
+    <script src="js/wishlist.js"></script>
+    <script src="js/chat.js"></script>
+  </body>
+</html>

@@ -35,6 +35,10 @@ public class SecurityConfig {
                         .requestMatchers("/uploads/returns/**").authenticated()
                         .requestMatchers("/uploads/**").permitAll()
                         .requestMatchers("/error").permitAll()
+                        // Các trang của frontend, dữ liệu trong trang vẫn phải lấy qua /api
+                        .requestMatchers("/", "/*.html", "/products/*", "/packages/*", "/invoices/*",
+                                "/staff/**", "/admin/**", "/css/**", "/js/**", "/img/**",
+                                "/favicon.ico", "/robots.txt", "/sitemap.xml").permitAll()
                         .requestMatchers("/api/customer/**").hasRole("CUSTOMER")
                         // Quản trị viên không trực chat
                         .requestMatchers("/api/staff/chat/**").hasRole("STAFF")

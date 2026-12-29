@@ -19,8 +19,10 @@ public record ResponseOrderItem(
 
         BigDecimal unitPrice,
 
+        // Phần trăm của đợt giảm giá, không gồm voucher
         Integer discountPercent,
 
+        // Đã trừ giảm giá, chưa trừ voucher
         BigDecimal lineTotal
 ) {
 }
