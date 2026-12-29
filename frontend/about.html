@@ -1,10 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="" />
-    <title>Furnora - Furniture Website Template Free</title>
+    <meta name="description" content="Furnora – Câu chuyện về nội thất tự nhiên, tối giản và bền vững. Tìm hiểu triết lý thiết kế và vật liệu chúng tôi sử dụng." />
+    <meta property="og:title" content="Giới thiệu – Furnora" />
+    <meta property="og:description" content="Chúng tôi tạo ra những thứ hữu ích, đẹp đẽ cho những ngôi nhà được dùng để sống." />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href="/about.html" />
+    <title>Giới thiệu – Furnora</title>
 
     <!-- Google Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -33,20 +37,25 @@
     <header class="site-header">
       <nav class="navbar navbar-expand-lg">
         <div class="container">
-          <a class="navbar-brand" href="index.html"><span class="brand-mark">F</span> Furnora</a
-          ><button class="navbar-toggler border-0 shadow-none" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation">
+          <a class="navbar-brand" href="index.html" aria-label="Furnora trang chủ"><span class="brand-mark">F</span> Furnora</a>
+          <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
           </button>
           <div class="collapse navbar-collapse" id="mainNav">
             <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
-              <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
-              <li class="nav-item"><a class="nav-link" href="shop.html">Shop</a></li>
-              <li class="nav-item"><a class="nav-link active" href="about.html">About</a></li>
-              <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+              <li class="nav-item"><a class="nav-link" href="index.html">Trang chủ</a></li>
+              <li class="nav-item"><a class="nav-link" href="shop.html">Cửa hàng</a></li>
+              <li class="nav-item"><a class="nav-link" href="packages.html">Gói căn hộ</a></li>
+              <li class="nav-item"><a class="nav-link active" aria-current="page" href="about.html">Giới thiệu</a></li>
+              <li class="nav-item"><a class="nav-link" href="contact.html">Liên hệ</a></li>
             </ul>
             <div class="nav-actions d-flex align-items-center gap-3">
-              <button class="icon-btn"><i class="fa-solid fa-magnifying-glass"></i></button
-              ><a href="shop.html" class="icon-btn position-relative"><i class="fa-solid fa-bag-shopping"></i><span class="cart-count">2</span></a>
+              <button class="icon-btn" aria-label="Tìm kiếm"><i class="fa-solid fa-magnifying-glass"></i></button>
+              <a href="login.html" class="icon-btn" id="navLoginBtn" aria-label="Tài khoản"><i class="fa-regular fa-user"></i></a>
+              <a href="cart.html" class="icon-btn position-relative" aria-label="Giỏ hàng">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span class="cart-count cart-count-js">0</span>
+              </a>
             </div>
           </div>
         </div>
@@ -57,28 +66,26 @@
       <!-- Page Hero -->
       <section class="page-hero">
         <div class="container">
-          <span class="eyebrow">The Furnora story</span>
-          <h1>Furniture with a quieter point of view.</h1>
-          <p>We make useful, beautiful things for homes that are meant to be lived in.</p>
+          <span class="eyebrow">Câu chuyện của chúng tôi</span>
+          <h1>Nội thất với quan điểm yên tĩnh hơn.</h1>
+          <p>Chúng tôi tạo ra những thứ hữu ích, đẹp đẽ cho những ngôi nhà được dùng để sống.</p>
         </div>
       </section>
 
-      <!-- About -->
+      <!-- Story section -->
       <section class="section-pad">
         <div class="container">
           <div class="story-grid">
-            <div class="story-image reveal"><img src="img/story.jpg" alt="Furnora studio furniture" /></div>
+            <div class="story-image reveal"><img src="img/story.jpg" alt="Xưởng sản xuất nội thất Furnora" /></div>
             <div class="story-copy reveal">
-              <span class="eyebrow">Started with a chair</span>
-              <h2>Good rooms begin with good pieces.</h2>
-              <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce non neque a nibh malesuada gravida ut a enim.</p>
+              <span class="eyebrow">Bắt đầu từ một chiếc ghế</span>
+              <h2>Căn phòng tốt bắt đầu từ những sản phẩm tốt.</h2>
+              <p>Furnora bắt đầu từ một câu hỏi đơn giản: tại sao nội thất đẹp lại phải khó chăm sóc? Chúng tôi tin rằng mỗi chiếc ghế, mỗi chiếc bàn đều nên được làm để dùng thật — không phải để trưng bày.</p>
               <p>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce non neque a nibh malesuada gravida ut a enim. In et accumsan ante. Vestibulum
-                molestie imperdiet interdum.
+                Mỗi sản phẩm của Furnora được chọn từ gỗ sồi, gỗ óc chó và vải lanh có nguồn gốc rõ ràng. Quy trình sản xuất tập trung vào tỷ lệ cân đối và bề mặt hoàn thiện kỹ — những thứ bạn chỉ nhận ra khi thực sự dùng.
               </p>
               <p>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce non neque a nibh malesuada gravida ut a enim. In et accumsan ante. Vestibulum
-                molestie imperdiet interdum. In ut dolor eget lectus feugiat vehicula.
+                Chúng tôi không chạy theo xu hướng ngắn hạn. Thay vào đó, chúng tôi làm những sản phẩm bạn sẽ còn muốn giữ lại sau mười năm — và vẫn thấy phù hợp với ngôi nhà của mình.
               </p>
             </div>
           </div>
@@ -89,29 +96,29 @@
       <section class="section-pad section-soft">
         <div class="container">
           <div class="section-heading text-center reveal">
-            <span class="eyebrow">What guides us</span>
-            <h2>Three simple principles.</h2>
+            <span class="eyebrow">Điều dẫn dắt chúng tôi</span>
+            <h2>Ba nguyên tắc đơn giản.</h2>
           </div>
           <div class="row g-4 mt-4">
             <div class="col-md-4 reveal">
               <div class="principle-card">
                 <span>01</span><i class="fa-solid fa-leaf"></i>
-                <h3>Material first</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce non neque a nibh malesuada gravida ut a enim.</p>
+                <h3>Vật liệu trước tiên</h3>
+                <p>Gỗ sồi, gỗ óc chó và vải lanh tự nhiên là nền tảng của mọi sản phẩm. Chúng tôi chỉ chọn vật liệu có nguồn gốc minh bạch và tuổi thọ thực sự dài.</p>
               </div>
             </div>
             <div class="col-md-4 reveal">
               <div class="principle-card">
                 <span>02</span><i class="fa-solid fa-hand-holding-heart"></i>
-                <h3>Made to last</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce non neque a nibh malesuada gravida ut a enim.</p>
+                <h3>Làm để dùng lâu dài</h3>
+                <p>Mỗi mối ghép, mỗi đường keo đều được kiểm tra để chịu được nhịp sống thường ngày — chứ không chỉ để trông đẹp trong ảnh catalogue.</p>
               </div>
             </div>
             <div class="col-md-4 reveal">
               <div class="principle-card">
                 <span>03</span><i class="fa-solid fa-house"></i>
-                <h3>Liveable beauty</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce non neque a nibh malesuada gravida ut a enim.</p>
+                <h3>Vẻ đẹp để sống cùng</h3>
+                <p>Thiết kế tối giản không có nghĩa là lạnh lùng. Furnora tạo ra những đường nét mềm mại, tông màu ấm — phù hợp với ánh sáng và nhịp sống của gia đình Việt.</p>
               </div>
             </div>
           </div>
@@ -123,13 +130,13 @@
         <div class="container">
           <div class="row align-items-center g-5">
             <div class="col-lg-6 reveal">
-              <span class="eyebrow">Craftsmanship</span>
-              <h2>Details you notice slowly.</h2>
-              <p class="lead-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce non neque a nibh malesuada gravida ut a enim.</p>
-              <a href="shop.html" class="btn btn-primary-custom mt-3">Explore the collection</a>
+              <span class="eyebrow">Tay nghề thủ công</span>
+              <h2>Chi tiết bạn nhận ra dần dần.</h2>
+              <p class="lead-text">Từng đường vân gỗ, từng mối nối mộng mão — không phải để gây ấn tượng ngay lần đầu, mà để bạn còn trân trọng sau nhiều năm sử dụng.</p>
+              <a href="shop.html" class="btn btn-primary-custom mt-3">Khám phá bộ sưu tập</a>
             </div>
             <div class="col-lg-6 reveal">
-              <img class="rounded-image" src="img/cta.jpg" alt="Furniture craftsmanship detail" />
+              <img class="rounded-image" src="img/cta.jpg" alt="Chi tiết gia công nội thất Furnora" />
             </div>
           </div>
         </div>
@@ -142,50 +149,51 @@
         <div class="row g-5">
           <div class="col-lg-4">
             <a class="navbar-brand footer-brand" href="index.html"><span class="brand-mark">F</span> Furnora</a>
-            <p class="footer-intro">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce non neque a nibh malesuada.</p>
+            <p class="footer-intro">Nội thất tự nhiên từ gỗ sồi, gỗ óc chó và vải lanh — mang hơi ấm vào từng góc nhà.</p>
             <div class="socials">
-              <a href="#"><i class="fa-brands fa-instagram"></i></a><a href="#"><i class="fa-brands fa-facebook-f"></i></a
-              ><a href="#"><i class="fa-brands fa-pinterest-p"></i></a>
+              <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+              <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+              <a href="#" aria-label="Pinterest"><i class="fa-brands fa-pinterest-p"></i></a>
+              <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
             </div>
           </div>
           <div class="col-6 col-lg-2">
-            <h4>Shop</h4>
+            <h4>Cửa hàng</h4>
             <ul>
-              <li><a href="shop.html">All furniture</a></li>
-              <li><a href="shop.html">Living room</a></li>
-              <li><a href="shop.html">Dining</a></li>
-              <li><a href="shop.html">Bedroom</a></li>
+              <li><a href="shop.html">Tất cả sản phẩm</a></li>
+              <li><a href="shop.html?type=SOFA">Sofa &amp; Ghế</a></li>
+              <li><a href="shop.html?type=DINING_TABLE">Bàn ăn</a></li>
+              <li><a href="shop.html?type=BED">Phòng ngủ</a></li>
             </ul>
           </div>
           <div class="col-6 col-lg-2">
-            <h4>About</h4>
+            <h4>Furnora</h4>
             <ul>
-              <li><a href="about.html">Our story</a></li>
-              <li><a href="about.html">Craftsmanship</a></li>
-              <li><a href="about.html">Materials</a></li>
-              <li><a href="contact.html">Journal</a></li>
+              <li><a href="about.html">Câu chuyện của chúng tôi</a></li>
+              <li><a href="about.html">Tay nghề thủ công</a></li>
+              <li><a href="about.html">Vật liệu</a></li>
+              <li><a href="contact.html">Liên hệ</a></li>
             </ul>
           </div>
-          <div class="col-lg-4">
-            <h4>Newsletter</h4>
-            <p>New pieces and home ideas, occasionally.</p>
-            <form class="newsletter-form footer-form">
-              <input type="email" class="form-control" placeholder="Email address" /><button class="btn btn-light-custom" type="submit">Join</button>
-            </form>
+          <div class="col-6 col-lg-2">
+            <h4>Hỗ trợ</h4>
+            <ul>
+              <li><a href="invoice-check.html">Kiểm tra hóa đơn</a></li>
+              <li><a href="policy.html">Chính sách giao hàng</a></li>
+              <li><a href="staff/index.html">Đặt hàng tại cửa hàng</a></li>
+              <li><a href="#" id="footerChatLink">Chat tư vấn</a></li>
+            </ul>
           </div>
         </div>
         <div class="footer-bottom">
-          <span>© 2045 Furnora. All rights reserved.</span>
-
-          <!--/*** The author’s attribution link below must remain intact on your website. ***/-->
-          <!--/*** If you wish to remove this credit link, please purchase a Credit Removal License from "https://htmlcodex.com/credit-removal". ***/-->
+          <span>© 2025 Furnora. Bảo lưu mọi quyền.</span>
           <span>Designed By <a href="https://htmlcodex.com">HTML Codex</a></span>
         </div>
       </div>
     </footer>
 
     <!-- Back to top -->
-    <button id="backToTop" class="back-to-top" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
+    <button id="backToTop" class="back-to-top" aria-label="Lên đầu trang"><i class="fa-solid fa-arrow-up"></i></button>
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -193,5 +201,15 @@
     <!-- Template JS -->
     <script src="js/api.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/chat.js"></script>
+    <script src="js/tracking.js"></script>
+    <script>
+      // Footer chat link
+      document.getElementById("footerChatLink").addEventListener("click", function (e) {
+        e.preventDefault();
+        const bubble = document.getElementById("furnora-chat-bubble");
+        if (bubble) bubble.click();
+      });
+    </script>
   </body>
 </html>
