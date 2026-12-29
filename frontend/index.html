@@ -3,12 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Furnora – Nội thất tự nhiên từ gỗ sồi, gỗ óc chó và vải lanh. Giao hàng và lắp đặt tận nơi, bảo hành 5 năm." />
-    <meta property="og:title" content="Furnora – Nội thất tự nhiên" />
-    <meta property="og:description" content="Khám phá bộ sưu tập nội thất tối giản, bền vững từ vật liệu tự nhiên." />
+    <meta name="description" content="Nội thất gia đình và gói nội thất trọn căn hộ. Xem mô hình 3D, xếp thử vào phòng, giao hàng và lắp đặt tận nơi." />
+    <meta property="og:title" content="Furnora – Nội thất và gói nội thất trọn căn hộ" />
+    <meta property="og:description" content="Nội thất gia đình và gói nội thất trọn căn hộ. Xem mô hình 3D, xếp thử vào phòng, giao hàng và lắp đặt tận nơi." />
     <meta property="og:type" content="website" />
     <link rel="canonical" href="/" />
-    <title>Furnora – Nội thất tự nhiên cho không gian sống</title>
+    <title>Furnora – Nội thất và gói nội thất trọn căn hộ</title>
+    <link rel="icon" href="/favicon.ico" />
 
     <!-- Google Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -22,46 +23,6 @@
     <!-- Template CSS -->
     <link rel="stylesheet" href="css/style.css" />
 
-    <style>
-      /* Search overlay */
-      #searchOverlay {
-        display: none;
-        position: fixed;
-        inset: 0;
-        background: rgba(63,74,60,.7);
-        z-index: 2000;
-        align-items: flex-start;
-        justify-content: center;
-        padding-top: 120px;
-      }
-      #searchOverlay.active { display: flex; }
-      .search-box {
-        background: #fff;
-        border-radius: 16px;
-        padding: 24px 28px;
-        width: min(560px, 94vw);
-        box-shadow: 0 20px 60px rgba(0,0,0,.18);
-        display: flex;
-        gap: 10px;
-        align-items: center;
-      }
-      .search-box input {
-        flex: 1;
-        border: none;
-        outline: none;
-        font-size: 1.1rem;
-        font-family: "Manrope", sans-serif;
-        color: var(--primary, #3f4a3c);
-      }
-      .search-box button.close-search {
-        background: none;
-        border: none;
-        font-size: 1.1rem;
-        color: var(--muted, #888);
-        cursor: pointer;
-        padding: 4px 8px;
-      }
-    </style>
   </head>
   <body>
     <!-- Preloader -->
@@ -74,45 +35,26 @@
     <div class="cursor-dot"></div>
     <div class="cursor-ring"></div>
 
-    <!-- Search overlay -->
-    <div id="searchOverlay" role="dialog" aria-label="Tìm kiếm sản phẩm" aria-modal="true">
-      <div class="search-box">
-        <i class="fa-solid fa-magnifying-glass" style="color:var(--muted,#888);font-size:1.1rem;flex-shrink:0"></i>
-        <input id="searchInput" type="text" placeholder="Tìm kiếm sản phẩm…" aria-label="Từ khoá tìm kiếm" autocomplete="off" />
-        <button class="close-search" id="closeSearch" aria-label="Đóng tìm kiếm"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-    </div>
-
     <!-- Fixed Navigation -->
     <header class="site-header">
       <nav class="navbar navbar-expand-lg">
         <div class="container">
-          <a class="navbar-brand" href="index.html" aria-label="Furnora trang chủ"> <span class="brand-mark">F</span> Furnora </a>
-
-          <button
-            class="navbar-toggler border-0 shadow-none"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#mainNav"
-            aria-controls="mainNav"
-            aria-expanded="false"
-            aria-label="Toggle navigation"
-          >
+          <a class="navbar-brand" href="index.html" aria-label="Trang chủ Furnora"><span class="brand-mark">F</span> Furnora</a>
+          <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Mở menu">
             <span class="navbar-toggler-icon"></span>
           </button>
-
           <div class="collapse navbar-collapse" id="mainNav">
             <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
-              <li class="nav-item"><a class="nav-link active" href="index.html">Trang chủ</a></li>
+              <li class="nav-item"><a class="nav-link active" href="index.html" aria-current="page">Trang chủ</a></li>
               <li class="nav-item"><a class="nav-link" href="shop.html">Cửa hàng</a></li>
               <li class="nav-item"><a class="nav-link" href="packages.html">Gói căn hộ</a></li>
+              <li class="nav-item"><a class="nav-link" href="room-planner.html">Xếp phòng</a></li>
               <li class="nav-item"><a class="nav-link" href="about.html">Giới thiệu</a></li>
               <li class="nav-item"><a class="nav-link" href="contact.html">Liên hệ</a></li>
             </ul>
-
             <div class="nav-actions d-flex align-items-center gap-3">
-              <button class="icon-btn" id="searchBtn" aria-label="Tìm kiếm"><i class="fa-solid fa-magnifying-glass"></i></button>
-              <a href="login.html" class="icon-btn" id="navLoginBtn" aria-label="Tài khoản"><i class="fa-regular fa-user"></i></a>
+              <button type="button" class="icon-btn search-btn" aria-label="Tìm kiếm"><i class="fa-solid fa-magnifying-glass"></i></button>
+              <a href="login.html" class="icon-btn" aria-label="Tài khoản"><i class="fa-regular fa-user"></i></a>
               <a href="cart.html" class="icon-btn position-relative" aria-label="Giỏ hàng">
                 <i class="fa-solid fa-bag-shopping"></i>
                 <span class="cart-count cart-count-js">0</span>
@@ -131,7 +73,7 @@
             <div class="hero-copy reveal">
               <span class="eyebrow">Nội thất cho không gian sống chậm hơn</span>
               <h1>Mang hơi ấm tự nhiên <em>về nhà.</em></h1>
-              <p>Furnora mang đến những sản phẩm nội thất từ gỗ sồi, gỗ óc chó và vải lanh tự nhiên — thiết kế tối giản, bền vững và phù hợp với lối sống Việt.</p>
+              <p>Sofa, bàn ăn, giường, tủ và đèn cho cả căn hộ. Xem mô hình 3D, xếp thử vào đúng kích thước phòng rồi chọn ngày giao và lắp đặt.</p>
               <div class="hero-actions">
                 <a href="shop.html" class="btn btn-primary-custom">Khám phá bộ sưu tập <i class="fa-solid fa-arrow-right ms-2"></i></a>
                 <a href="#story" class="text-link">Câu chuyện thiết kế</a>
@@ -141,11 +83,6 @@
             <div class="hero-visual reveal">
               <div class="hero-image-wrap">
                 <img src="img/hero.jpg" alt="Phòng khách ấm cúng với nội thất tự nhiên Furnora" />
-                <div class="floating-card">
-                  <span class="small-label">Sản phẩm nổi bật</span>
-                  <strong>Ghế Arlo Lounge</strong>
-                  <span>Liên hệ để báo giá</span>
-                </div>
               </div>
               <div class="hero-shape"></div>
             </div>
@@ -157,9 +94,9 @@
       <section class="trust-strip">
         <div class="container">
           <div class="row g-4 text-center">
-            <div class="col-6 col-lg-3"><i class="fa-solid fa-leaf"></i><span>Vật liệu tự nhiên</span></div>
+            <div class="col-6 col-lg-3"><i class="fa-solid fa-screwdriver-wrench"></i><span>Giá đã gồm công lắp đặt</span></div>
             <div class="col-6 col-lg-3"><i class="fa-solid fa-truck-fast"></i><span>Giao hàng &amp; lắp đặt tận nơi</span></div>
-            <div class="col-6 col-lg-3"><i class="fa-solid fa-shield-heart"></i><span>Bảo hành 5 năm</span></div>
+            <div class="col-6 col-lg-3"><i class="fa-solid fa-cube"></i><span>Xem 3D và xếp thử vào phòng</span></div>
             <div class="col-6 col-lg-3"><i class="fa-solid fa-arrow-rotate-left"></i><span>Đổi trả trong 14 ngày</span></div>
           </div>
         </div>
@@ -171,7 +108,7 @@
           <div class="section-heading d-flex flex-column flex-lg-row justify-content-between align-items-lg-end reveal">
             <div>
               <span class="eyebrow">Danh mục sản phẩm</span>
-              <h2>Tìm đúng sản phẩm bạn cần.</h2>
+              <h2>Tìm đúng món cần mua.</h2>
             </div>
             <a href="shop.html" class="text-link">Xem tất cả <i class="fa-solid fa-arrow-right ms-1"></i></a>
           </div>
@@ -226,35 +163,15 @@
           <div class="story-grid">
             <div class="story-image reveal"><img src="img/story.jpg" alt="Chi tiết nội thất tự nhiên Furnora" /></div>
             <div class="story-copy reveal">
-              <span class="eyebrow">Triết lý của chúng tôi</span>
+              <span class="eyebrow">Về Furnora</span>
               <h2>Ít ồn ào hơn. Nhiều không gian sống hơn.</h2>
               <p>
-                Furnora ra đời từ niềm tin rằng đồ nội thất tốt không cần phô trương. Mỗi sản phẩm được làm từ gỗ tự nhiên có nguồn gốc rõ ràng, thiết kế để dùng được lâu dài — không phải để theo xu hướng.
+                Furnora ra đời từ niềm tin rằng đồ nội thất tốt không cần phô trương. Kích thước, chất liệu và giá của từng món được ghi rõ để so sánh trước khi mua.
               </p>
               <p>
                 Chúng tôi thiết kế cho những ngôi nhà thật sự được ở, không phải để chụp ảnh. Đó là lý do mỗi chi tiết đều hướng tới sự bền bỉ, dễ chăm sóc và vừa vặn với cuộc sống thường ngày.
               </p>
               <a href="about.html" class="btn btn-outline-custom mt-3">Khám phá Furnora</a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Stats -->
-      <section class="stats-section">
-        <div class="container">
-          <div class="row g-4 text-center">
-            <div class="col-6 col-lg-3">
-              <div class="stat"><strong class="counter" data-target="12">0</strong><span>Năm kinh nghiệm</span></div>
-            </div>
-            <div class="col-6 col-lg-3">
-              <div class="stat"><strong class="counter" data-target="48">0</strong><span>Bộ sưu tập</span></div>
-            </div>
-            <div class="col-6 col-lg-3">
-              <div class="stat"><strong class="counter" data-target="2000">0</strong><span>Căn nhà hài lòng</span></div>
-            </div>
-            <div class="col-6 col-lg-3">
-              <div class="stat"><strong class="counter" data-target="98">0</strong><span>% khách giới thiệu</span></div>
             </div>
           </div>
         </div>
@@ -274,7 +191,7 @@
               </h3>
               <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
                 <div class="accordion-body">
-                  Chúng tôi giao và lắp đặt từ Thứ Ba đến Chủ Nhật, 7h–18h. Thời gian giao phụ thuộc quãng đường; đội lắp sẽ liên hệ xác nhận lịch trước khi đến.
+                  Chúng tôi giao và lắp đặt từ Thứ Ba đến Chủ Nhật, 7h–18h. Ngày lắp được chọn khi đặt hàng, trong vòng 60 ngày tới. Trang đặt hàng cho biết giờ giao dự kiến theo quãng đường.
                 </div>
               </div>
             </div>
@@ -284,17 +201,17 @@
               </h3>
               <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
                 <div class="accordion-body">
-                  Đơn hàng đã hoàn tất có thể yêu cầu hoàn trả trong vòng 14 ngày nếu sản phẩm có lỗi. Liên hệ chúng tôi qua chat hoặc số điện thoại cửa hàng.
+                  Đơn hàng đã hoàn tất có thể yêu cầu hoàn trả trong vòng 14 ngày. Mở đơn trong trang Đơn hàng, chọn Yêu cầu hoàn trả và gửi kèm ảnh hoặc video.
                 </div>
               </div>
             </div>
             <div class="accordion-item">
               <h3 class="accordion-header">
-                <button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#faq3">Furnora dùng vật liệu gì?</button>
+                <button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#faq3">Phí lắp đặt và phí giao hàng tính thế nào?</button>
               </h3>
               <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
                 <div class="accordion-body">
-                  Chúng tôi dùng gỗ sồi, gỗ óc chó, vải lanh và da bò nguyên miếng — tất cả có nguồn gốc rõ ràng. Phí lắp đặt đã bao gồm trong giá sản phẩm.
+                  Giá sản phẩm đã gồm công lắp đặt. Phí giao hàng là 180.000 ₫ cho 4 km đầu, sau đó tính thêm theo từng km.
                 </div>
               </div>
             </div>
@@ -309,44 +226,40 @@
         <div class="row g-5">
           <div class="col-lg-4">
             <a class="navbar-brand footer-brand" href="index.html"><span class="brand-mark">F</span> Furnora</a>
-            <p class="footer-intro">Nội thất tự nhiên từ gỗ sồi, gỗ óc chó và vải lanh — mang hơi ấm vào từng góc nhà.</p>
-            <div class="socials">
-              <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-              <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-              <a href="#" aria-label="Pinterest"><i class="fa-brands fa-pinterest-p"></i></a>
-              <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
-            </div>
+            <p class="footer-intro">Nội thất gia đình, giá đã gồm công lắp đặt. Xem trước bằng mô hình 3D và xếp thử vào phòng trước khi mua.</p>
           </div>
-          <div class="col-6 col-lg-2">
+          <div class="col-6 col-lg-3">
             <h4>Cửa hàng</h4>
             <ul>
               <li><a href="shop.html">Tất cả sản phẩm</a></li>
-              <li><a href="shop.html?type=SOFA">Sofa &amp; Ghế</a></li>
+              <li><a href="shop.html?type=SOFA">Sofa</a></li>
               <li><a href="shop.html?type=DINING_TABLE">Bàn ăn</a></li>
-              <li><a href="shop.html?type=BED">Phòng ngủ</a></li>
+              <li><a href="shop.html?type=BED">Giường</a></li>
+              <li><a href="packages.html">Gói căn hộ</a></li>
+              <li><a href="room-planner.html">Xếp phòng 3D</a></li>
             </ul>
           </div>
           <div class="col-6 col-lg-2">
             <h4>Furnora</h4>
             <ul>
-              <li><a href="about.html">Câu chuyện của chúng tôi</a></li>
-              <li><a href="about.html">Tay nghề thủ công</a></li>
-              <li><a href="about.html">Vật liệu</a></li>
+              <li><a href="about.html">Giới thiệu</a></li>
               <li><a href="contact.html">Liên hệ</a></li>
+              <li><a href="staff/index.html">Dành cho nhân viên</a></li>
             </ul>
           </div>
-          <div class="col-6 col-lg-2">
+          <div class="col-lg-3">
             <h4>Hỗ trợ</h4>
             <ul>
+              <li><a href="policy.html">Giao hàng và đổi trả</a></li>
               <li><a href="invoice-check.html">Kiểm tra hóa đơn</a></li>
-              <li><a href="policy.html">Chính sách giao hàng</a></li>
-              <li><a href="staff/index.html">Đặt hàng tại cửa hàng</a></li>
-              <li><a href="#" id="footerChatLink">Chat tư vấn</a></li>
+              <li><button type="button" class="open-chat">Chat tư vấn</button></li>
             </ul>
           </div>
         </div>
         <div class="footer-bottom">
-          <span>© 2025 Furnora. Bảo lưu mọi quyền.</span>
+          <span>© 2026 Furnora. Bảo lưu mọi quyền.</span>
+          <!--/*** The author's attribution link below must remain intact on your website. ***/-->
+          <!--/*** If you wish to remove this credit link, please purchase a Credit Removal License from "https://htmlcodex.com/credit-removal". ***/-->
           <span>Designed By <a href="https://htmlcodex.com">HTML Codex</a></span>
         </div>
       </div>
@@ -358,61 +271,18 @@
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Template JS -->
     <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/tracking.js"></script>
     <script src="js/products.js"></script>
+    <script src="js/wishlist.js"></script>
+    <script src="js/chat.js"></script>
     <script>
       // Bốn sản phẩm mới nhất
       api.get("/api/products").then(result => {
         products.renderCards(document.getElementById("newProducts"), result.content.slice(0, 4), "col-6 col-lg-3");
       }).catch(e => { document.getElementById("newProducts").textContent = e.message; });
-    </script>
-    <script src="js/wishlist.js"></script>
-    <script src="js/chat.js"></script>
-    <script src="js/tracking.js"></script>
-    <script>
-      // Search overlay
-      (function () {
-        const overlay  = document.getElementById("searchOverlay");
-        const input    = document.getElementById("searchInput");
-        const closeBtn = document.getElementById("closeSearch");
-        const searchBtn = document.getElementById("searchBtn");
-
-        function openSearch() {
-          overlay.classList.add("active");
-          input.focus();
-        }
-        function closeSearch() {
-          overlay.classList.remove("active");
-          input.value = "";
-        }
-
-        searchBtn.addEventListener("click", openSearch);
-        closeBtn.addEventListener("click", closeSearch);
-        overlay.addEventListener("click", function (e) {
-          if (e.target === overlay) closeSearch();
-        });
-        document.addEventListener("keydown", function (e) {
-          if (e.key === "Escape") closeSearch();
-        });
-        input.addEventListener("keydown", function (e) {
-          if (e.key === "Enter") {
-            const kw = input.value.trim();
-            if (kw) location.href = "shop.html?keyword=" + encodeURIComponent(kw);
-          }
-        });
-
-        // Footer chat link
-        const footerChat = document.getElementById("footerChatLink");
-        if (footerChat) {
-          footerChat.addEventListener("click", function (e) {
-            e.preventDefault();
-            const bubble = document.getElementById("furnora-chat-bubble");
-            if (bubble) bubble.click();
-          });
-        }
-      })();
     </script>
   </body>
 </html>

@@ -6,7 +6,8 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Xem chi tiết sản phẩm nội thất Furnora – chất lượng cao, thiết kế tinh tế." />
-    <title>Furnora - Chi tiết sản phẩm</title>
+    <title>Chi tiết sản phẩm – Furnora</title>
+    <link rel="icon" href="/favicon.ico" />
 
     <!-- Google Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -204,26 +205,25 @@
     <header class="site-header">
       <nav class="navbar navbar-expand-lg">
         <div class="container">
-          <a class="navbar-brand" href="index.html"><span class="brand-mark">F</span> Furnora</a>
-          <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Mở menu">
+          <a class="navbar-brand" href="index.html" aria-label="Trang chủ Furnora"><span class="brand-mark">F</span> Furnora</a>
+          <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Mở menu">
             <span class="navbar-toggler-icon"></span>
           </button>
           <div class="collapse navbar-collapse" id="mainNav">
             <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
               <li class="nav-item"><a class="nav-link" href="index.html">Trang chủ</a></li>
-              <li class="nav-item"><a class="nav-link active" aria-current="page" href="shop.html">Cửa hàng</a></li>
+              <li class="nav-item"><a class="nav-link active" href="shop.html">Cửa hàng</a></li>
               <li class="nav-item"><a class="nav-link" href="packages.html">Gói căn hộ</a></li>
+              <li class="nav-item"><a class="nav-link" href="room-planner.html">Xếp phòng</a></li>
               <li class="nav-item"><a class="nav-link" href="about.html">Giới thiệu</a></li>
               <li class="nav-item"><a class="nav-link" href="contact.html">Liên hệ</a></li>
             </ul>
             <div class="nav-actions d-flex align-items-center gap-3">
-              <button class="icon-btn" aria-label="Tìm kiếm"><i class="fa-solid fa-magnifying-glass"></i></button>
+              <button type="button" class="icon-btn search-btn" aria-label="Tìm kiếm"><i class="fa-solid fa-magnifying-glass"></i></button>
+              <a href="login.html" class="icon-btn" aria-label="Tài khoản"><i class="fa-regular fa-user"></i></a>
               <a href="cart.html" class="icon-btn position-relative" aria-label="Giỏ hàng">
                 <i class="fa-solid fa-bag-shopping"></i>
                 <span class="cart-count cart-count-js">0</span>
-              </a>
-              <a href="login.html" class="icon-btn" id="navLoginBtn" aria-label="Tài khoản">
-                <i class="fa-regular fa-user"></i>
               </a>
             </div>
           </div>
@@ -294,29 +294,13 @@
                 </div>
 
                 <div class="detail-actions">
-                  <button
-                    id="addToCartBtn"
-                    class="btn btn-primary-custom add-to-cart"
-                    data-id=""
-                    data-name=""
-                    data-price=""
-                    data-image=""
-                    data-category=""
-                  >
+                  <button type="button" id="addToCartBtn" class="btn btn-primary-custom">
                     <i class="fa-solid fa-bag-shopping me-2"></i>Thêm vào giỏ
                   </button>
-                  <button
-                    id="wishlistBtn"
-                    class="btn btn-outline-custom heart-btn"
-                    aria-label="Thêm vào yêu thích"
-                    data-id=""
-                    data-name=""
-                    data-price=""
-                    data-image=""
-                    data-category=""
-                  >
+                  <button type="button" id="wishlistBtn" class="btn btn-outline-custom heart-btn" aria-label="Thêm vào yêu thích" data-id="">
                     <i class="fa-regular fa-heart"></i>
                   </button>
+                  <button type="button" id="chatBtn" class="btn btn-outline-custom"><i class="fa-regular fa-comment-dots me-2"></i>Tư vấn</button>
                 </div>
 
                 <div class="detail-meta" id="detailMeta">
@@ -416,42 +400,40 @@
         <div class="row g-5">
           <div class="col-lg-4">
             <a class="navbar-brand footer-brand" href="index.html"><span class="brand-mark">F</span> Furnora</a>
-            <p class="footer-intro">Nội thất thiết kế tối giản – gắn kết không gian sống với cảm xúc và chất liệu tự nhiên.</p>
-            <div class="socials">
-              <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-              <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-              <a href="#" aria-label="Pinterest"><i class="fa-brands fa-pinterest-p"></i></a>
-            </div>
+            <p class="footer-intro">Nội thất gia đình, giá đã gồm công lắp đặt. Xem trước bằng mô hình 3D và xếp thử vào phòng trước khi mua.</p>
           </div>
-          <div class="col-6 col-lg-2">
+          <div class="col-6 col-lg-3">
             <h4>Cửa hàng</h4>
             <ul>
               <li><a href="shop.html">Tất cả sản phẩm</a></li>
-              <li><a href="shop.html">Phòng khách</a></li>
-              <li><a href="shop.html">Phòng ăn</a></li>
-              <li><a href="shop.html">Phòng ngủ</a></li>
+              <li><a href="shop.html?type=SOFA">Sofa</a></li>
+              <li><a href="shop.html?type=DINING_TABLE">Bàn ăn</a></li>
+              <li><a href="shop.html?type=BED">Giường</a></li>
+              <li><a href="packages.html">Gói căn hộ</a></li>
+              <li><a href="room-planner.html">Xếp phòng 3D</a></li>
             </ul>
           </div>
           <div class="col-6 col-lg-2">
             <h4>Furnora</h4>
             <ul>
-              <li><a href="about.html">Câu chuyện</a></li>
-              <li><a href="about.html">Thủ công mỹ nghệ</a></li>
-              <li><a href="about.html">Vật liệu</a></li>
+              <li><a href="about.html">Giới thiệu</a></li>
               <li><a href="contact.html">Liên hệ</a></li>
+              <li><a href="staff/index.html">Dành cho nhân viên</a></li>
             </ul>
           </div>
-          <div class="col-lg-4">
-            <h4>Bản tin</h4>
-            <p>Sản phẩm mới và ý tưởng trang trí nhà, thỉnh thoảng thôi.</p>
-            <form class="newsletter-form footer-form" novalidate>
-              <input type="email" class="form-control" placeholder="Địa chỉ email" required />
-              <button class="btn btn-light-custom" type="submit">Đăng ký</button>
-            </form>
+          <div class="col-lg-3">
+            <h4>Hỗ trợ</h4>
+            <ul>
+              <li><a href="policy.html">Giao hàng và đổi trả</a></li>
+              <li><a href="invoice-check.html">Kiểm tra hóa đơn</a></li>
+              <li><button type="button" class="open-chat">Chat tư vấn</button></li>
+            </ul>
           </div>
         </div>
         <div class="footer-bottom">
-          <span>© 2045 Furnora. Bảo lưu mọi quyền.</span>
+          <span>© 2026 Furnora. Bảo lưu mọi quyền.</span>
+          <!--/*** The author's attribution link below must remain intact on your website. ***/-->
+          <!--/*** If you wish to remove this credit link, please purchase a Credit Removal License from "https://htmlcodex.com/credit-removal". ***/-->
           <span>Designed By <a href="https://htmlcodex.com">HTML Codex</a></span>
         </div>
       </div>
@@ -463,10 +445,10 @@
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Template JS -->
     <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
     <script src="js/main.js"></script>
-
+    <script src="js/tracking.js"></script>
     <script src="js/products.js"></script>
     <script src="js/product-details.js"></script>
     <script src="js/wishlist.js"></script>

@@ -7,6 +7,7 @@
     <!-- base href ensures all relative URLs resolve from root when served at /packages/{slug} -->
     <base href="/" />
     <title>Gói căn hộ – Furnora</title>
+    <link rel="icon" href="/favicon.ico" />
 
     <!-- Google Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -21,218 +22,24 @@
     <link rel="stylesheet" href="css/style.css" />
 
     <style>
-      /* ── Page hero ── */
-      .pkg-detail-hero {
-        padding: 140px 0 54px;
-        background: var(--secondary, #f5f1eb);
-      }
-      .pkg-breadcrumb {
-        font-size: .78rem;
-        font-weight: 700;
-        color: var(--muted);
-        margin-bottom: 12px;
-        display: flex;
-        align-items: center;
-        gap: 7px;
-      }
-      .pkg-breadcrumb a {
-        color: var(--muted);
-        text-decoration: none;
-      }
-      .pkg-breadcrumb a:hover { color: var(--primary); }
-      .pkg-breadcrumb i { font-size: .6rem; }
-
-      /* ── Detail section ── */
-      .pkg-detail-section { padding: 70px 0 110px; }
-
-      /* Gallery */
-      .pkg-gallery {
-        border-radius: 20px;
-        overflow: hidden;
-        background: var(--secondary);
-        margin-bottom: 28px;
-      }
-      .pkg-gallery img {
-        width: 100%;
-        aspect-ratio: 4 / 3;
-        object-fit: cover;
-        display: block;
-      }
-      .pkg-gallery-empty {
-        aspect-ratio: 4 / 3;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--muted);
-        font-size: 2.5rem;
-      }
-
-      /* Rooms */
-      .pkg-rooms-title {
-        font-family: "Manrope", sans-serif;
-        font-size: .78rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: .08em;
-        color: var(--accent);
-        margin-bottom: 16px;
-      }
-      .room-block {
-        background: var(--white);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        margin-bottom: 12px;
-        overflow: hidden;
-      }
-      .room-block-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 14px 18px;
-        cursor: pointer;
-        gap: 12px;
-      }
-      .room-block-header:hover { background: var(--secondary); }
-      .room-block-name {
-        font-weight: 700;
-        font-size: .9rem;
-        color: var(--text);
-        display: flex;
-        align-items: center;
-        gap: 9px;
-      }
-      .room-block-name i { color: var(--accent); width: 16px; text-align: center; }
-      .room-block-meta {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .room-item-count {
-        background: var(--secondary);
-        color: var(--primary);
-        font-size: .66rem;
-        font-weight: 800;
-        padding: 3px 9px;
-        border-radius: 999px;
-      }
-      .room-toggle-icon {
-        color: var(--muted);
-        font-size: .75rem;
-        transition: transform .25s;
-      }
-      .room-block.open .room-toggle-icon { transform: rotate(180deg); }
-      .room-product-list {
-        display: none;
-        border-top: 1px solid var(--line);
-        padding: 10px 18px 14px;
-        list-style: none;
-        margin: 0;
-      }
-      .room-block.open .room-product-list { display: block; }
-      .room-product-list li {
-        font-size: .82rem;
-        color: var(--muted);
-        padding: 4px 0;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .room-product-list li::before {
-        content: "";
-        width: 5px;
-        height: 5px;
-        border-radius: 50%;
-        background: var(--accent);
-        flex-shrink: 0;
-      }
-
-      /* ── Sticky sidebar ── */
-      .pkg-sidebar {
-        position: sticky;
-        top: 110px;
-      }
-      .pkg-sidebar-card {
-        background: var(--white);
-        border: 1px solid var(--line);
-        border-radius: 20px;
-        padding: clamp(22px, 3vw, 32px);
-      }
-      .pkg-sidebar-name {
-        font-family: "DM Serif Display", serif;
-        font-size: 1.5rem;
-        line-height: 1.25;
-        color: var(--text);
-        margin-bottom: 20px;
-      }
-      .pkg-price-row {
-        display: flex;
-        align-items: baseline;
-        gap: 10px;
-        margin-bottom: 6px;
-        flex-wrap: wrap;
-      }
-      .pkg-price-main {
-        font-size: 1.5rem;
-        font-weight: 800;
-        color: var(--primary);
-      }
-      .pkg-price-original {
-        font-size: .9rem;
-        font-weight: 500;
-        color: var(--muted);
-        text-decoration: line-through;
-      }
-      .pkg-save-badge {
-        background: var(--accent);
-        color: #fff;
-        font-size: .6rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: .07em;
-        padding: 4px 9px;
-        border-radius: 999px;
-      }
-      .pkg-stock-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: .78rem;
-        font-weight: 700;
-        color: var(--muted);
-        margin-bottom: 20px;
-      }
-      .pkg-stock-badge.in-stock { color: #15803d; }
-      .pkg-stock-badge.low-stock { color: #c2410c; }
-      .pkg-stock-badge.out-stock { color: #b91c1c; }
-      .pkg-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
-      .pkg-actions .btn { min-height: 50px; font-size: .9rem; }
-
-      /* ── Loading skeleton ── */
-      .skeleton {
-        background: linear-gradient(90deg, #ece9e1 25%, #f5f1eb 50%, #ece9e1 75%);
-        background-size: 200% 100%;
-        animation: skeleton-move 1.4s infinite;
-        border-radius: 8px;
-      }
-      @keyframes skeleton-move {
-        0%   { background-position: 200% 0; }
-        100% { background-position: -200% 0; }
-      }
-
-      /* ── Error state ── */
-      .pkg-error {
-        text-align: center;
-        padding: 60px 20px;
-        background: var(--white);
-        border: 1px solid var(--line);
-        border-radius: 20px;
-      }
-      .pkg-error i { font-size: 2.5rem; color: var(--muted); margin-bottom: 16px; display: block; }
-      .pkg-error h3 { font-size: 1.1rem; margin-bottom: 10px; }
-
-      @media (max-width: 991.98px) {
-        .pkg-sidebar { position: static; }
-      }
+      .pkg-photo { width: 100%; aspect-ratio: 4 / 3; border-radius: 20px; background: var(--secondary); object-fit: cover; }
+      .pkg-rooms-title { margin: 30px 0 16px; font-size: 1.7rem; }
+      .room-block { margin-bottom: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); }
+      .room-block summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 15px 18px; cursor: pointer; }
+      .room-block summary span { color: var(--muted); font-size: .82rem; }
+      .room-block ul { margin: 0; padding: 4px 18px 14px; list-style: none; }
+      .room-block li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); }
+      .room-block li a { display: flex; align-items: center; gap: 12px; }
+      .room-block li a:hover { color: var(--accent); }
+      .room-block li img { width: 48px; height: 48px; object-fit: contain; }
+      .pkg-side { position: sticky; top: 110px; padding: 28px; border: 1px solid var(--line); border-radius: 20px; background: var(--white); }
+      .stock-badge { display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 999px; font-size: .75rem; font-weight: 800; }
+      .stock-ok { background: #dcfce7; color: #15803d; }
+      .stock-out { background: #fee2e2; color: #b91c1c; }
+      .pkg-notes { margin: 20px 0 0; padding-left: 18px; color: var(--muted); font-size: .84rem; }
+      @media (max-width: 991.98px) { .pkg-side { position: static; } }
+      .pkg-price { color: var(--primary); font-size: 1.3rem; font-weight: 800; }
+      .pkg-price del { margin-left: 8px; color: var(--muted); font-size: .85rem; font-weight: 500; }
     </style>
   </head>
   <body>
@@ -250,8 +57,8 @@
     <header class="site-header">
       <nav class="navbar navbar-expand-lg">
         <div class="container">
-          <a class="navbar-brand" href="index.html" aria-label="Furnora trang chủ"><span class="brand-mark">F</span> Furnora</a>
-          <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+          <a class="navbar-brand" href="index.html" aria-label="Trang chủ Furnora"><span class="brand-mark">F</span> Furnora</a>
+          <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Mở menu">
             <span class="navbar-toggler-icon"></span>
           </button>
           <div class="collapse navbar-collapse" id="mainNav">
@@ -259,12 +66,13 @@
               <li class="nav-item"><a class="nav-link" href="index.html">Trang chủ</a></li>
               <li class="nav-item"><a class="nav-link" href="shop.html">Cửa hàng</a></li>
               <li class="nav-item"><a class="nav-link active" href="packages.html">Gói căn hộ</a></li>
+              <li class="nav-item"><a class="nav-link" href="room-planner.html">Xếp phòng</a></li>
               <li class="nav-item"><a class="nav-link" href="about.html">Giới thiệu</a></li>
               <li class="nav-item"><a class="nav-link" href="contact.html">Liên hệ</a></li>
             </ul>
             <div class="nav-actions d-flex align-items-center gap-3">
-              <button class="icon-btn" aria-label="Tìm kiếm"><i class="fa-solid fa-magnifying-glass"></i></button>
-              <a href="login.html" class="icon-btn" id="navLoginBtn" aria-label="Tài khoản"><i class="fa-regular fa-user"></i></a>
+              <button type="button" class="icon-btn search-btn" aria-label="Tìm kiếm"><i class="fa-solid fa-magnifying-glass"></i></button>
+              <a href="login.html" class="icon-btn" aria-label="Tài khoản"><i class="fa-regular fa-user"></i></a>
               <a href="cart.html" class="icon-btn position-relative" aria-label="Giỏ hàng">
                 <i class="fa-solid fa-bag-shopping"></i>
                 <span class="cart-count cart-count-js">0</span>
@@ -276,36 +84,16 @@
     </header>
 
     <main>
-      <!-- Page hero -->
-      <section class="pkg-detail-hero">
+      <section class="page-hero">
         <div class="container">
-          <div class="pkg-breadcrumb">
-            <a href="packages.html">Gói căn hộ</a>
-            <i class="fa-solid fa-chevron-right"></i>
-            <span id="breadcrumbName">Đang tải…</span>
-          </div>
-          <h1 id="pkgName" style="font-size:clamp(2rem,5vw,3.8rem);max-width:800px;"></h1>
+          <p class="small mb-2"><a href="packages.html" class="text-link">Gói căn hộ</a> / <span id="breadcrumbName">Đang tải…</span></p>
+          <h1 id="pkgName"></h1>
+          <p id="pkgInfo"></p>
         </div>
       </section>
 
-      <!-- Detail section -->
-      <section class="pkg-detail-section">
-        <div class="container">
-          <div id="pkgRoot">
-            <!-- Loading skeleton -->
-            <div class="row g-4 g-lg-5" id="pkgSkeleton">
-              <div class="col-lg-7">
-                <div class="skeleton" style="aspect-ratio:4/3;border-radius:20px;margin-bottom:28px;"></div>
-                <div class="skeleton" style="height:22px;width:40%;margin-bottom:16px;"></div>
-                <div class="skeleton" style="height:72px;border-radius:14px;margin-bottom:12px;"></div>
-                <div class="skeleton" style="height:72px;border-radius:14px;"></div>
-              </div>
-              <div class="col-lg-5">
-                <div class="skeleton" style="height:360px;border-radius:20px;"></div>
-              </div>
-            </div>
-          </div>
-        </div>
+      <section class="section-pad">
+        <div class="container" id="pkgRoot"><p class="text-center">Đang tải…</p></div>
       </section>
     </main>
 
@@ -315,44 +103,40 @@
         <div class="row g-5">
           <div class="col-lg-4">
             <a class="navbar-brand footer-brand" href="index.html"><span class="brand-mark">F</span> Furnora</a>
-            <p class="footer-intro">Nội thất tự nhiên từ gỗ sồi, gỗ óc chó và vải lanh — mang hơi ấm vào từng góc nhà.</p>
-            <div class="socials">
-              <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-              <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-              <a href="#" aria-label="Pinterest"><i class="fa-brands fa-pinterest-p"></i></a>
-              <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
-            </div>
+            <p class="footer-intro">Nội thất gia đình, giá đã gồm công lắp đặt. Xem trước bằng mô hình 3D và xếp thử vào phòng trước khi mua.</p>
           </div>
-          <div class="col-6 col-lg-2">
+          <div class="col-6 col-lg-3">
             <h4>Cửa hàng</h4>
             <ul>
               <li><a href="shop.html">Tất cả sản phẩm</a></li>
-              <li><a href="shop.html?type=SOFA">Sofa &amp; Ghế</a></li>
+              <li><a href="shop.html?type=SOFA">Sofa</a></li>
               <li><a href="shop.html?type=DINING_TABLE">Bàn ăn</a></li>
-              <li><a href="shop.html?type=BED">Phòng ngủ</a></li>
+              <li><a href="shop.html?type=BED">Giường</a></li>
+              <li><a href="packages.html">Gói căn hộ</a></li>
+              <li><a href="room-planner.html">Xếp phòng 3D</a></li>
             </ul>
           </div>
           <div class="col-6 col-lg-2">
             <h4>Furnora</h4>
             <ul>
-              <li><a href="about.html">Câu chuyện của chúng tôi</a></li>
-              <li><a href="about.html">Tay nghề thủ công</a></li>
-              <li><a href="about.html">Vật liệu</a></li>
+              <li><a href="about.html">Giới thiệu</a></li>
               <li><a href="contact.html">Liên hệ</a></li>
+              <li><a href="staff/index.html">Dành cho nhân viên</a></li>
             </ul>
           </div>
-          <div class="col-6 col-lg-2">
+          <div class="col-lg-3">
             <h4>Hỗ trợ</h4>
             <ul>
+              <li><a href="policy.html">Giao hàng và đổi trả</a></li>
               <li><a href="invoice-check.html">Kiểm tra hóa đơn</a></li>
-              <li><a href="policy.html">Chính sách giao hàng</a></li>
-              <li><a href="staff/index.html">Đặt hàng tại cửa hàng</a></li>
-              <li><a href="#" id="footerChatLink">Chat tư vấn</a></li>
+              <li><button type="button" class="open-chat">Chat tư vấn</button></li>
             </ul>
           </div>
         </div>
         <div class="footer-bottom">
-          <span>© 2025 Furnora. Bảo lưu mọi quyền.</span>
+          <span>© 2026 Furnora. Bảo lưu mọi quyền.</span>
+          <!--/*** The author's attribution link below must remain intact on your website. ***/-->
+          <!--/*** If you wish to remove this credit link, please purchase a Credit Removal License from "https://htmlcodex.com/credit-removal". ***/-->
           <span>Designed By <a href="https://htmlcodex.com">HTML Codex</a></span>
         </div>
       </div>
@@ -361,206 +145,13 @@
     <!-- Back to top -->
     <button id="backToTop" class="back-to-top" aria-label="Lên đầu trang"><i class="fa-solid fa-arrow-up"></i></button>
 
-    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Template JS -->
     <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
     <script src="js/main.js"></script>
-    <script src="js/chat.js"></script>
     <script src="js/tracking.js"></script>
-
-    <script>
-    (function () {
-      "use strict";
-
-      /* ── Helpers ── */
-      function formatVND(n) {
-        return Number(n).toLocaleString("vi-VN") + "đ";
-      }
-
-      function roomIcon(roomName) {
-        if (!roomName) return "fa-door-open";
-        const n = roomName.toLowerCase();
-        if (n.includes("ngủ"))  return "fa-bed";
-        if (n.includes("ăn") || n.includes("bếp")) return "fa-utensils";
-        if (n.includes("làm việc") || n.includes("văn phòng")) return "fa-briefcase";
-        if (n.includes("tắm") || n.includes("vệ sinh")) return "fa-bath";
-        return "fa-couch";
-      }
-
-      /* ── Render rooms ── */
-      function renderRooms(rooms) {
-        if (!rooms || !rooms.length) return "<p style='color:var(--muted);font-size:.88rem;'>Không có thông tin phòng.</p>";
-        return rooms.map((room, idx) => {
-          const products = (room.items || room.products || []);
-          const collapseId = "room_" + idx;
-          const productList = products.length
-            ? products.map(p => `<li>${api.escapeHtml(p.productName || p.name || "Sản phẩm")}${p.quantity > 1 ? " (×" + p.quantity + ")" : ""}</li>`).join("")
-            : "<li>Chưa có thông tin sản phẩm</li>";
-          return `
-            <div class="room-block" id="${collapseId}">
-              <div class="room-block-header" role="button" aria-expanded="false" data-block="${collapseId}">
-                <span class="room-block-name">
-                  <i class="fa-solid ${roomIcon(room.roomName || room.name)}"></i>
-                  ${api.escapeHtml(room.roomName || room.name || "Phòng")}
-                  ${room.area ? `<small style="font-weight:400;color:var(--muted);font-size:.78rem;">${room.area}</small>` : ""}
-                </span>
-                <span class="room-block-meta">
-                  <span class="room-item-count">${products.length} sản phẩm</span>
-                  <i class="fa-solid fa-chevron-down room-toggle-icon"></i>
-                </span>
-              </div>
-              <ul class="room-product-list">${productList}</ul>
-            </div>`;
-        }).join("");
-      }
-
-      /* ── Render full page content ── */
-      function renderPage(pkg) {
-        const imgUrl  = (pkg.imageUrls && pkg.imageUrls[0]) || (pkg.images && pkg.images[0]) || "";
-        const imgHtml = imgUrl
-          ? `<img src="${api.escapeHtml(imgUrl)}" alt="${api.escapeHtml(pkg.name)}" />`
-          : `<div class="pkg-gallery-empty"><i class="fa-solid fa-image"></i></div>`;
-
-        const price     = pkg.price         || pkg.totalPrice   || 0;
-        const origPrice = pkg.originalPrice || pkg.retailPrice  || 0;
-        const qty       = pkg.stockQty      != null ? pkg.stockQty : (pkg.quantity != null ? pkg.quantity : null);
-
-        const savePct = (origPrice && origPrice > price)
-          ? Math.round((1 - price / origPrice) * 100)
-          : 0;
-
-        let stockCls = "in-stock", stockIcon = "fa-circle-check", stockText = "Còn hàng";
-        if (qty === 0) {
-          stockCls = "out-stock"; stockIcon = "fa-circle-xmark"; stockText = "Hết hàng";
-        } else if (qty !== null && qty <= 3) {
-          stockCls = "low-stock"; stockIcon = "fa-triangle-exclamation"; stockText = "Sắp hết (" + qty + " còn lại)";
-        }
-
-        const rooms = pkg.rooms || pkg.packageRooms || [];
-
-        document.getElementById("pkgRoot").innerHTML = `
-          <div class="row g-4 g-lg-5">
-            <!-- Left: gallery + rooms -->
-            <div class="col-lg-7">
-              <div class="pkg-gallery">${imgHtml}</div>
-              <p class="pkg-rooms-title"><i class="fa-solid fa-layer-group me-2"></i>Danh sách phòng</p>
-              <div id="pkgRooms">${renderRooms(rooms)}</div>
-            </div>
-            <!-- Right: sticky sidebar -->
-            <div class="col-lg-5">
-              <div class="pkg-sidebar">
-                <div class="pkg-sidebar-card">
-                  <div class="pkg-sidebar-name">${api.escapeHtml(pkg.name)}</div>
-                  <div class="pkg-price-row">
-                    <span class="pkg-price-main" id="pkgPrice">${price ? formatVND(price) : "Liên hệ"}</span>
-                    ${origPrice && origPrice > price ? `<del class="pkg-price-original" id="pkgOriginalPrice">${formatVND(origPrice)}</del>` : ""}
-                    ${savePct > 0 ? `<span class="pkg-save-badge">-${savePct}%</span>` : ""}
-                  </div>
-                  ${qty !== null ? `<div class="pkg-stock-badge ${stockCls}"><i class="fa-solid ${stockIcon}"></i>${stockText}</div>` : ""}
-                  ${pkg.description ? `<p style="font-size:.88rem;color:var(--muted);line-height:1.65;margin-bottom:16px;">${api.escapeHtml(pkg.description)}</p>` : ""}
-                  <div class="pkg-actions">
-                    <button
-                      class="btn btn-primary-custom"
-                      id="addToCartBtn"
-                      ${qty === 0 ? "disabled" : ""}
-                    >
-                      <i class="fa-solid fa-bag-shopping me-2"></i>Thêm vào giỏ
-                    </button>
-                    <button class="btn btn-outline-custom" id="consultBtn">
-                      <i class="fa-solid fa-comments me-2"></i>Nhận tư vấn
-                    </button>
-                  </div>
-                  <ul style="list-style:none;padding:0;margin-top:20px;display:flex;flex-direction:column;gap:9px;">
-                    <li style="font-size:.8rem;color:var(--muted);display:flex;gap:9px;align-items:center;"><i class="fa-solid fa-check" style="color:var(--accent);width:14px;"></i>Phí lắp đặt đã bao gồm trong giá</li>
-                    <li style="font-size:.8rem;color:var(--muted);display:flex;gap:9px;align-items:center;"><i class="fa-solid fa-check" style="color:var(--accent);width:14px;"></i>Bảo hành 5 năm</li>
-                    <li style="font-size:.8rem;color:var(--muted);display:flex;gap:9px;align-items:center;"><i class="fa-solid fa-check" style="color:var(--accent);width:14px;"></i>Giao hàng Thứ Ba – Chủ Nhật, 7h–18h</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>`;
-
-        /* Room toggle */
-        document.getElementById("pkgRooms").addEventListener("click", function (e) {
-          const header = e.target.closest(".room-block-header");
-          if (!header) return;
-          const block = header.closest(".room-block");
-          block.classList.toggle("open");
-          header.setAttribute("aria-expanded", block.classList.contains("open"));
-        });
-
-        /* Add to cart */
-        document.getElementById("addToCartBtn").addEventListener("click", function () {
-          const btn = this;
-          btn.disabled = true;
-          btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Đang thêm…';
-          api.post("/api/customer/cart/items", { packageId: pkg.id, quantity: 1 })
-            .then(() => {
-              btn.innerHTML = '<i class="fa-solid fa-check me-2"></i>Đã thêm vào giỏ';
-              setTimeout(() => {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-bag-shopping me-2"></i>Thêm vào giỏ';
-              }, 2200);
-              // Update cart count badge
-              document.querySelectorAll(".cart-count-js").forEach(el => {
-                const cur = parseInt(el.textContent) || 0;
-                el.textContent = cur + 1;
-              });
-            })
-            .catch(err => {
-              btn.disabled = false;
-              btn.innerHTML = '<i class="fa-solid fa-bag-shopping me-2"></i>Thêm vào giỏ';
-              alert(err.message || "Không thể thêm vào giỏ, vui lòng thử lại.");
-            });
-        });
-
-        /* Consult / open chat */
-        document.getElementById("consultBtn").addEventListener("click", function () {
-          const bubble = document.getElementById("furnora-chat-bubble");
-          if (bubble) bubble.click();
-        });
-      }
-
-      /* ── Load data ── */
-      // The file is served by the backend at /packages/{slug}
-      // Extract slug from the end of the path
-      const slug = location.pathname.split("/").filter(Boolean).pop();
-
-      api.get("/api/packages/" + encodeURIComponent(slug || ""))
-        .then(pkg => {
-          // Update page title and breadcrumb
-          document.title = pkg.name + " – Furnora";
-          document.getElementById("pkgName").textContent        = pkg.name;
-          document.getElementById("breadcrumbName").textContent = pkg.name;
-
-          // Hide skeleton, render content
-          document.getElementById("pkgSkeleton").style.display = "none";
-          renderPage(pkg);
-
-          // Tracking
-          if (window.tracking) window.tracking.packageView(pkg.id);
-        })
-        .catch(() => {
-          document.getElementById("pkgName").textContent        = "Không tìm thấy gói";
-          document.getElementById("breadcrumbName").textContent = "Không tìm thấy";
-          document.getElementById("pkgRoot").innerHTML = `
-            <div class="pkg-error">
-              <i class="fa-solid fa-box-open"></i>
-              <h3>Không tìm thấy gói nội thất này.</h3>
-              <p style="color:var(--muted);margin-bottom:22px;">Gói có thể đã ngừng bán hoặc địa chỉ không đúng.</p>
-              <a href="packages.html" class="btn btn-primary-custom">Xem tất cả gói căn hộ</a>
-            </div>`;
-        });
-
-      /* ── Footer chat ── */
-      document.getElementById("footerChatLink").addEventListener("click", function (e) {
-        e.preventDefault();
-        const bubble = document.getElementById("furnora-chat-bubble");
-        if (bubble) bubble.click();
-      });
-    })();
-    </script>
+    <script src="js/package-details.js"></script>
+    <script src="js/chat.js"></script>
   </body>
 </html>

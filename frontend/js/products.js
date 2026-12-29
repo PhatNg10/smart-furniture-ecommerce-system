@@ -4,20 +4,7 @@
 
   const esc = api.escapeHtml;
 
-  const TYPE_NAMES = {
-    SOFA: "Sofa",
-    BED: "Giường",
-    DINING_TABLE: "Bàn ăn",
-    DESK: "Bàn làm việc",
-    CHAIR: "Ghế",
-    WARDROBE: "Tủ quần áo",
-    SHELF: "Kệ",
-    MIRROR: "Gương",
-    LAMP: "Đèn",
-    DECOR: "Trang trí"
-  };
-
-  const formatVND = value => Number(value).toLocaleString("vi-VN") + "\u00a0₫";
+  const { TYPE_NAMES, money: formatVND } = ui;
 
   // Giá bán, kèm giá gốc gạch ngang nếu đang giảm
   const priceHtml = p => formatVND(p.salePrice) + (p.discountPercent ? ` <del>${formatVND(p.price)}</del>` : "");
@@ -34,8 +21,7 @@
           <div class="product-media product-photo">
             ${badge}
             <button type="button" class="heart-btn" aria-label="Thêm vào yêu thích"
-              data-id="${esc(p.slug)}" data-name="${esc(p.name)}" data-price="${p.salePrice}"
-              data-image="${esc(p.imageUrl)}" data-category="${esc(type)}"><i class="fa-regular fa-heart"></i></button>
+              data-id="${p.id}"><i class="fa-regular fa-heart"></i></button>
             <img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy" />
           </div>
           <div class="product-info">
@@ -52,12 +38,6 @@
     container.innerHTML = products.map(p => cardHtml(p, columnClass)).join("");
 
     // main.js chỉ gắn hiệu ứng cho phần có sẵn khi mở trang, thẻ thêm sau phải tự gắn
-    container.querySelectorAll(".heart-btn").forEach(button => button.addEventListener("click", event => {
-      event.preventDefault();
-      const icon = button.querySelector("i");
-      icon.classList.toggle("fa-regular");
-      icon.classList.toggle("fa-solid");
-    }));
     const observer = new IntersectionObserver(entries => entries.forEach(entry => {
       if (!entry.isIntersecting) return;
       entry.target.classList.add("visible");

@@ -60,47 +60,6 @@ document.addEventListener("DOMContentLoaded", () => {
     counters.forEach(el => counterObserver.observe(el));
   }
 
-  // Newsletter validation
-  document.querySelectorAll(".newsletter-form").forEach(form => {
-    form.addEventListener("submit", e => {
-      e.preventDefault();
-      if (!form.checkValidity()) {
-        form.classList.add("was-validated");
-        return;
-      }
-      const button = form.querySelector("button");
-      if (button) {
-        button.textContent = "Subscribed ✓";
-        button.disabled = true;
-      }
-      const input = form.querySelector("input");
-      if (input) input.value = "";
-    });
-  });
-
-  // Contact form validation
-  const contactForm = document.getElementById("contactForm");
-  contactForm?.addEventListener("submit", e => {
-    e.preventDefault();
-    if (!contactForm.checkValidity()) {
-      contactForm.classList.add("was-validated");
-      return;
-    }
-    document.getElementById("formSuccess")?.classList.add("show");
-    contactForm.reset();
-    contactForm.classList.remove("was-validated");
-  });
-
-  // Wishlist micro-interaction
-  document.querySelectorAll(".heart-btn").forEach(button => {
-    button.addEventListener("click", () => {
-      const icon = button.querySelector("i");
-      icon.classList.toggle("fa-regular");
-      icon.classList.toggle("fa-solid");
-      button.setAttribute("aria-label", icon.classList.contains("fa-solid") ? "Remove from wishlist" : "Add to wishlist");
-    });
-  });
-
   // Custom cursor
   if (window.matchMedia("(pointer:fine)").matches) {
     document.body.classList.add("cursor-ready");
@@ -128,196 +87,76 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-// Furnora cart + product interactions
-// Giá lưu trong localStorage theo đơn vị VND (số nguyên, ví dụ 10725000)
+/* Giỏ hàng: số trên biểu tượng giỏ và thêm món. Trang giỏ hàng nằm ở cart.js */
 (function () {
-  const CART_KEY = "furnoraCart";
-  const getCart  = () => JSON.parse(localStorage.getItem(CART_KEY) || "[]");
-  const saveCart = cart => localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  "use strict";
 
-  /** Format VND: 10725000 → "10.725.000 ₫" */
-  const vnd = value => Number(value).toLocaleString("vi-VN") + " ₫";
-
-  /* Phí vận chuyển mặc định (đồng bộ với checkout.html) */
-  const SHIPPING_FEE = 180000;
-
-  function updateCartCount() {
-    const count = getCart().reduce((sum, item) => sum + item.qty, 0);
-    document.querySelectorAll(".cart-count-js").forEach(el => el.textContent = count);
+  function showCount(cart) {
+    const count = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+    document.querySelectorAll(".cart-count-js").forEach(el => { el.textContent = count; });
   }
 
-  function addItem(item) {
-    const cart = getCart();
-    const existing = cart.find(p => p.id === item.id);
-    if (existing) existing.qty += item.qty;
-    else cart.push(item);
-    saveCart(cart);
-    updateCartCount();
-    const button = document.querySelector(`.add-to-cart[data-id="${item.id}"]`);
-    if (button) {
-      const original = button.innerHTML;
-      button.innerHTML = '<i class="fa-solid fa-check me-2"></i>Đã thêm vào giỏ';
-      button.disabled = true;
-      setTimeout(() => { button.innerHTML = original; button.disabled = false; }, 1300);
-    }
-  }
-
-  document.addEventListener("click", function (event) {
-    const addButton = event.target.closest(".add-to-cart");
-    if (addButton) {
-      const qty = Math.max(1, parseInt(document.getElementById("productQty")?.value || "1", 10));
-      addItem({
-        id:       addButton.dataset.id,
-        name:     addButton.dataset.name,
-        price:    Number(addButton.dataset.price),   // VND nguyên
-        image:    addButton.dataset.image,
-        category: addButton.dataset.category || "",
-        qty
-      });
-    }
-
-    const minus    = event.target.closest(".qty-minus");
-    const plus     = event.target.closest(".qty-plus");
-    const qtyInput = document.getElementById("productQty");
-    if (minus && qtyInput) qtyInput.value = Math.max(1, Number(qtyInput.value || 1) - 1);
-    if (plus  && qtyInput) qtyInput.value = Number(qtyInput.value || 1) + 1;
-
-    const thumb = event.target.closest(".product-thumb");
-    if (thumb) {
-      const image = document.getElementById("mainProductImage");
-      if (image) image.src = thumb.dataset.image;
-      document.querySelectorAll(".product-thumb").forEach(el => el.classList.remove("active"));
-      thumb.classList.add("active");
-    }
-  });
-
-  /* ── Trang giỏ hàng ─────────────────────────────────────────── */
-  function renderCartPage() {
-    const wrap = document.getElementById("cartTableWrap");
-    if (!wrap) return;
-    const cart = getCart();
-
-    if (!cart.length) {
-      wrap.innerHTML = `<div class="empty-cart">
-        <i class="fa-solid fa-bag-shopping"></i>
-        <h3>Giỏ hàng trống</h3>
-        <p>Khám phá bộ sưu tập và thêm sản phẩm vào giỏ nhé!</p>
-        <a href="shop.html" class="btn btn-primary-custom">Khám phá cửa hàng</a>
-      </div>`;
-      ["cartSubtotal","cartTotal"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = vnd(0); });
-      const del = document.getElementById("cartDelivery"); if (del) del.textContent = vnd(0);
-      const lnk = document.getElementById("checkoutLink");  if (lnk) lnk.classList.add("disabled");
-      return;
-    }
-
-    const rows = cart.map(item => `
-      <tr>
-        <td>
-          <div class="cart-product">
-            <img src="${item.image}" alt="${item.name}">
-            <div>
-              <small>Furnora</small>
-              <strong>${item.name}</strong>
-            </div>
-          </div>
-        </td>
-        <td>${vnd(item.price)}</td>
-        <td>
-          <div class="qty-control">
-            <button type="button" data-cart-minus="${item.id}">−</button>
-            <input value="${item.qty}" data-cart-qty="${item.id}" aria-label="Số lượng">
-            <button type="button" data-cart-plus="${item.id}">+</button>
-          </div>
-        </td>
-        <td><strong>${vnd(item.price * item.qty)}</strong></td>
-        <td>
-          <button class="remove-item" type="button" data-remove-cart="${item.id}" aria-label="Xóa ${item.name}">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </td>
-      </tr>`).join("");
-
-    wrap.innerHTML = `<div class="table-responsive">
-      <table class="table cart-table">
-        <thead><tr><th>Sản phẩm</th><th>Đơn giá</th><th>Số lượng</th><th>Thành tiền</th><th></th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-    </div>`;
-
-    const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-    document.getElementById("cartSubtotal").textContent = vnd(subtotal);
-    document.getElementById("cartDelivery").textContent = vnd(SHIPPING_FEE);
-    document.getElementById("cartTotal").textContent    = vnd(subtotal + SHIPPING_FEE);
-    document.getElementById("checkoutLink")?.classList.remove("disabled");
-  }
-
-  document.addEventListener("click", function (event) {
-    const remove = event.target.closest("[data-remove-cart]");
-    const minus  = event.target.closest("[data-cart-minus]");
-    const plus   = event.target.closest("[data-cart-plus]");
-    if (!remove && !minus && !plus) return;
-
-    const id = remove
-      ? remove.dataset.removeCart
-      : (minus || plus).dataset.cartMinus || (minus || plus).dataset.cartPlus;
-
-    const cart = getCart();
-    const item = cart.find(p => p.id === id);
-    if (!item) return;
-    if (remove)      item.qty = 0;
-    else if (minus)  item.qty = Math.max(1, item.qty - 1);
-    else             item.qty += 1;
-
-    saveCart(cart.filter(p => p.qty > 0));
-    renderCartPage();
-    updateCartCount();
-  });
-
-  /* ── Trang thanh toán – chỉ render items; giá/total do checkout.html xử lý ── */
-  function renderCheckout() {
-    const itemsWrap = document.getElementById("checkoutItems");
-    if (!itemsWrap) return;
-    const cart = getCart();
-
-    if (!cart.length) {
-      itemsWrap.innerHTML = '<p class="text-muted mb-0">Giỏ hàng trống. <a href="shop.html" class="text-link">Quay lại cửa hàng.</a></p>';
-      document.getElementById("placeOrder")?.setAttribute("disabled", "disabled");
-      return;
-    }
-
-    itemsWrap.innerHTML = cart.map(item => `
-      <div class="checkout-item">
-        <img src="${item.image}" alt="${item.name}">
-        <div class="checkout-item-info">
-          <strong>${item.name}</strong>
-          <span>Số lượng: ${item.qty}</span>
-        </div>
-        <div class="checkout-item-price">${vnd(item.price * item.qty)}</div>
-      </div>`).join("");
-
-    document.getElementById("placeOrder")?.removeAttribute("disabled");
-
-    // Cập nhật tóm tắt cơ bản (checkout.html sẽ override nếu cần)
-    const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-    const subEl = document.getElementById("checkoutSubtotal");
-    const delEl = document.getElementById("checkoutDelivery");
-    const totEl = document.getElementById("checkoutTotal");
-    if (subEl) subEl.textContent = vnd(subtotal);
-    if (delEl) delEl.textContent = vnd(SHIPPING_FEE);
-    if (totEl) totEl.textContent = vnd(subtotal + SHIPPING_FEE);
-  }
-
-  /* placeOrder được xử lý trong checkout.html để có validation đầy đủ hơn */
-
-  document.querySelectorAll(".newsletter-form").forEach(form => {
-    form.addEventListener("submit", function (event) {
-      event.preventDefault();
-      const button = form.querySelector("button");
-      if (button) { button.textContent = "Đã đăng ký ✓"; button.disabled = true; }
+  // item gồm productId hoặc packageId, và quantity. Trả về đúng nếu đã thêm
+  async function add(item, button) {
+    if (!api.getSession()) { api.goLogin(); return false; }
+    return ui.busy(button, async () => {
+      try {
+        showCount(await api.post("/api/customer/cart/items", item));
+        window.tracking?.addToCart(item);
+        ui.toast("Đã thêm vào giỏ hàng.");
+        return true;
+      } catch (e) {
+        if (e.status === 401) api.goLogin();
+        else ui.showError(e);
+        return false;
+      }
     });
-  });
+  }
 
-  updateCartCount();
-  renderCartPage();
-  renderCheckout();
+  window.cart = { add, showCount };
+
+  if (api.getSession()) api.get("/api/customer/cart").then(showCount).catch(() => { /* trang vẫn dùng được khi không đếm được giỏ */ });
+})();
+
+/* Ô tìm kiếm mở từ biểu tượng kính lúp trên menu */
+document.querySelectorAll(".search-btn").forEach(button => button.addEventListener("click", () => {
+  let overlay = document.getElementById("searchOverlay");
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.id = "searchOverlay";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-label", "Tìm kiếm sản phẩm");
+    overlay.innerHTML = `<form class="search-box" action="shop.html">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input name="keyword" type="search" placeholder="Tìm kiếm sản phẩm" aria-label="Từ khóa tìm kiếm" autocomplete="off" required />
+      <button type="button" class="close-search" aria-label="Đóng tìm kiếm"><i class="fa-solid fa-xmark"></i></button>
+    </form>`;
+    document.body.append(overlay);
+    const close = () => overlay.classList.remove("active");
+    overlay.addEventListener("click", event => {
+      if (event.target === overlay || event.target.closest(".close-search")) close();
+    });
+    document.addEventListener("keydown", event => { if (event.key === "Escape") close(); });
+  }
+  overlay.classList.add("active");
+  overlay.querySelector("input").focus();
+}));
+
+/* Menu tài khoản ở trang hồ sơ, yêu thích và đơn hàng */
+(function () {
+  "use strict";
+  const nav = document.getElementById("accountNav");
+  const session = api.getSession();
+  if (!nav || !session) return;
+  const links = [
+    ["account.html", "fa-regular fa-user", "Hồ sơ"],
+    ["orders.html", "fa-solid fa-box", "Đơn hàng"],
+    ["wishlist.html", "fa-regular fa-heart", "Yêu thích"]
+  ];
+  nav.innerHTML = `<nav class="account-nav" aria-label="Menu tài khoản">
+    <div class="account-nav-header"><span>${api.escapeHtml(session.name.charAt(0).toUpperCase())}</span><strong>${api.escapeHtml(session.name)}</strong></div>
+    <ul>${links.map(([href, icon, name]) => `<li><a href="${href}" ${location.pathname.endsWith(href) ? 'class="active" aria-current="page"' : ""}>
+      <i class="${icon}"></i>${name}</a></li>`).join("")}
+      <li><button type="button" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i>Đăng xuất</button></li></ul></nav>`;
+  document.getElementById("logoutBtn").addEventListener("click", api.logout);
 })();

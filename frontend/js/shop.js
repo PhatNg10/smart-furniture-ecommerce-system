@@ -7,7 +7,9 @@
   let page = 0;
   let requestNo = 0;
 
-  const typeParam = new URLSearchParams(location.search).get("type");
+  const params = new URLSearchParams(location.search);
+  const typeParam = params.get("type");
+  byId("filterSearch").value = params.get("keyword") || "";
   byId("filterTypes").innerHTML = [["", "Tất cả"], ...Object.entries(products.TYPE_NAMES)].map(([value, name]) =>
     `<li><label><input type="radio" name="type" value="${value}" ${value === (typeParam || "") ? "checked" : ""} /> ${name}</label></li>`
   ).join("");
@@ -63,9 +65,11 @@
       return;
     }
     products.renderCards(byId("productGrid"), result.content, "col-6 col-md-4");
-    byId("pagination").innerHTML = result.totalPages < 2 ? "" : Array.from({ length: result.totalPages }, (_, i) =>
-      `<li class="page-item ${i === result.page ? "active" : ""}">
-        <button type="button" class="page-link" data-page="${i}" aria-label="Trang ${i + 1}">${i + 1}</button></li>`).join("");
+    ui.renderPages(byId("pagination"), result, next => {
+      page = next;
+      load();
+      document.querySelector(".shop-section").scrollIntoView({ behavior: "smooth" });
+    });
   }
 
   function reload() {
@@ -107,14 +111,6 @@
     // Bấm lại màu đang chọn thì bỏ lọc theo màu
     if (!wasActive) button.classList.add("active");
     reload();
-  });
-
-  byId("pagination").addEventListener("click", event => {
-    const button = event.target.closest("[data-page]");
-    if (!button) return;
-    page = Number(button.dataset.page);
-    load();
-    document.querySelector(".shop-section").scrollIntoView({ behavior: "smooth" });
   });
 
   byId("filterReset").addEventListener("click", () => {

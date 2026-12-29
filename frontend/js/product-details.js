@@ -6,10 +6,9 @@
   const byId = id => document.getElementById(id);
   const setText = (id, text) => { byId(id).textContent = text; };
 
-  // Đường dẫn chính là /products/ten-san-pham, trang yêu thích và giỏ hàng cũ dùng ?id=ten-san-pham
+  // Đường dẫn chính là /products/ten-san-pham
   const pathParts = location.pathname.split("/");
-  const slug = pathParts[1] === "products" ? decodeURIComponent(pathParts[2])
-    : new URLSearchParams(location.search).get("id") || "";
+  const slug = pathParts[1] === "products" ? decodeURIComponent(pathParts[2]) : "";
 
   let product;
   try {
@@ -26,7 +25,7 @@
   const size = [product.lengthCm, product.widthCm, product.heightCm].map(Number).join(" × ") + " cm";
 
   /* Thông tin chung */
-  document.title = product.name + " - Furnora";
+  document.title = product.name + " – Furnora";
   document.querySelector('meta[name="description"]').content = product.description || product.name;
   setText("breadcrumbCat", typeName);
   byId("breadcrumbCat").href = "shop.html?type=" + product.type;
@@ -43,20 +42,37 @@
   const stockBadge = byId("stockBadge");
   stockBadge.className = "stock-badge " + (product.inStock ? "stock-ok" : "stock-out");
   stockBadge.innerHTML = product.inStock
-    ? '<i class="fa-solid fa-circle-check"></i> Còn hàng'
+    ? `<i class="fa-solid fa-circle-check"></i> Còn ${product.stockQty} sản phẩm`
     : '<i class="fa-solid fa-circle-xmark"></i> Hết hàng';
-  byId("addToCartBtn").disabled = !product.inStock;
+  byId("wishlistBtn").dataset.id = product.id;
+  byId("chatBtn").addEventListener("click", () => chat.open({ productId: product.id, name: product.name }));
+  tracking.productView(product.id);
 
-  // main.js và wishlist.js đọc các thuộc tính này khi khách bấm nút
-  [byId("addToCartBtn"), byId("wishlistBtn")].forEach(button => Object.assign(button.dataset, {
-    id: product.slug,
-    name: product.name,
-    price: product.salePrice,
-    image: product.imageUrls[0] || "",
-    category: typeName
-  }));
+  /* Số lượng không vượt quá hàng còn trong kho */
+  const quantity = byId("productQty");
+  const minus = document.querySelector(".qty-minus");
+  const plus = document.querySelector(".qty-plus");
 
-  /* Ảnh. Việc đổi ảnh lớn khi bấm ảnh nhỏ nằm trong main.js */
+  function setQuantity(value) {
+    const next = Math.min(Math.max(Math.floor(value) || 1, 1), Math.max(product.stockQty, 1));
+    quantity.value = next;
+    minus.disabled = next <= 1;
+    plus.disabled = next >= product.stockQty;
+  }
+  minus.addEventListener("click", () => setQuantity(Number(quantity.value) - 1));
+  plus.addEventListener("click", () => setQuantity(Number(quantity.value) + 1));
+  quantity.addEventListener("change", () => setQuantity(Number(quantity.value)));
+  quantity.disabled = !product.inStock;
+  setQuantity(1);
+
+  const addButton = byId("addToCartBtn");
+  addButton.disabled = !product.inStock;
+  addButton.addEventListener("click", () => {
+    setQuantity(Number(quantity.value));
+    cart.add({ productId: product.id, quantity: Number(quantity.value) }, addButton);
+  });
+
+  /* Ảnh */
   const mainImage = byId("mainProductImage");
   mainImage.src = product.imageUrls[0] || "";
   mainImage.alt = product.name;
@@ -94,7 +110,13 @@
     }
     button3d.disabled = false;
   });
-  byId("productThumbs").addEventListener("click", () => { if (close3d) hide3d(); });
+  byId("productThumbs").addEventListener("click", event => {
+    const thumb = event.target.closest(".product-thumb");
+    if (!thumb) return;
+    if (close3d) hide3d();
+    mainImage.src = thumb.dataset.image;
+    byId("productThumbs").querySelectorAll(".product-thumb").forEach(el => el.classList.toggle("active", el === thumb));
+  });
 
   /* Đánh giá */
   let reviewPage = 0;
@@ -116,7 +138,7 @@
         <div class="review-header">
           <span class="review-name">${esc(review.reviewerName)}</span>
           <div class="d-flex align-items-center gap-2">${thumbHtml(review.positive)}
-            <span class="review-date">${new Date(review.createdAt).toLocaleDateString("vi-VN")}</span></div>
+            <span class="review-date">${ui.date(review.createdAt)}</span></div>
         </div>
         <p class="review-comment">${esc(review.comment)}</p>
       </div>
@@ -178,7 +200,7 @@
   async function prepareReviewForm() {
     if (!api.getSession()) {
       byId("reviewFormArea").innerHTML = `<div class="review-login-notice"><i class="fa-regular fa-user"></i>
-        <span><a href="login.html">Đăng nhập</a> để đánh giá sản phẩm đã mua.</span></div>`;
+        <span><a href="login.html?redirect=${encodeURIComponent(location.pathname)}">Đăng nhập</a> để đánh giá sản phẩm đã mua.</span></div>`;
       return;
     }
     try {

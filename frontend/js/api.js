@@ -88,7 +88,12 @@
       if (e.status !== 401) { alert(e.message); return; }
     }
     saveSession(null);
-    location.href = "index.html";
+    location.href = "/index.html";
+  }
+
+  // Tới trang đăng nhập, đăng nhập xong thì quay lại đúng trang đang xem
+  function goLogin() {
+    location.href = "/login.html?redirect=" + encodeURIComponent(location.pathname + location.search);
   }
 
   function escapeHtml(value) {
@@ -106,15 +111,18 @@
     put: (url, body) => request("PUT", url, body),
     patch: (url, body) => request("PATCH", url, body),
     delete: url => request("DELETE", url),
-    getSession, login, logout, escapeHtml
+    getSession, login, logout, goLogin, escapeHtml
   };
 
   document.addEventListener("DOMContentLoaded", () => {
-    // Đã đăng nhập thì biểu tượng tài khoản dẫn tới trang đơn hàng
+    // Trang nhân viên và quản trị tự kiểm tra quyền trong staff-common.js
+    if (/^\/(staff|admin)\//.test(location.pathname)) return;
+
+    // Đã đăng nhập thì biểu tượng tài khoản dẫn tới trang hồ sơ
     const session = getSession();
     if (session) {
       document.querySelectorAll('.nav-actions a.icon-btn[href="login.html"]').forEach(link => {
-        link.href = "orders.html";
+        link.href = "account.html";
         link.setAttribute("aria-label", "Tài khoản của " + session.name);
         link.title = session.name;
       });
