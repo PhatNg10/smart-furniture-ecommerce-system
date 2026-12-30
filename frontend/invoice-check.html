@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Xác minh hóa đơn Furnora – Kiểm tra tính xác thực của hóa đơn mua hàng bằng mã xác thực." />
-    <title>Furnora – Kiểm tra hóa đơn</title>
+    <title>Kiểm tra hóa đơn – Furnora</title>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -21,7 +21,6 @@
     <style>
       /* ── Invoice Verification Page – scoped styles ── */
 
-      /* Centered content wrapper */
       .invoice-section {
         padding: 80px 0 110px;
       }
@@ -83,6 +82,10 @@
         transform: translateY(-2px);
         box-shadow: 0 10px 25px rgba(63, 74, 60, .18);
         color: #fff;
+      }
+      .invoice-input-group .btn-verify:disabled {
+        opacity: .65;
+        pointer-events: none;
       }
 
       /* Helper text */
@@ -181,6 +184,27 @@
         color: var(--text);
         font-weight: 700;
         text-align: right;
+      }
+
+      /* Items sub-list */
+      .invoice-items-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 4px;
+      }
+      .invoice-items-list li {
+        font-size: .8rem;
+        color: var(--muted);
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .invoice-items-list li span:last-child {
+        font-weight: 700;
+        color: var(--text);
+        white-space: nowrap;
       }
 
       /* Paid badge */
@@ -325,6 +349,7 @@
             <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
               <li class="nav-item"><a class="nav-link" href="index.html">Trang chủ</a></li>
               <li class="nav-item"><a class="nav-link" href="shop.html">Cửa hàng</a></li>
+              <li class="nav-item"><a class="nav-link" href="packages.html">Gói căn hộ</a></li>
               <li class="nav-item"><a class="nav-link" href="about.html">Giới thiệu</a></li>
               <li class="nav-item"><a class="nav-link" href="contact.html">Liên hệ</a></li>
             </ul>
@@ -333,12 +358,12 @@
               <button class="icon-btn" aria-label="Tìm kiếm">
                 <i class="fa-solid fa-magnifying-glass"></i>
               </button>
+              <a href="login.html" class="icon-btn" id="navLoginBtn" aria-label="Tài khoản">
+                <i class="fa-regular fa-user"></i>
+              </a>
               <a href="cart.html" class="icon-btn position-relative" aria-label="Giỏ hàng">
                 <i class="fa-solid fa-bag-shopping"></i>
                 <span class="cart-count cart-count-js">0</span>
-              </a>
-              <a href="login.html" class="icon-btn" aria-label="Tài khoản">
-                <i class="fa-solid fa-user"></i>
               </a>
             </div>
           </div>
@@ -385,35 +410,6 @@
                 Mã xác thực nằm ở góc dưới bên phải của hóa đơn
               </p>
 
-              <!-- QR scan shortcut -->
-              <div style="margin-top:16px; padding-top:16px; border-top:1px dashed var(--line);">
-                <p style="font-size:.78rem; color:var(--muted); margin-bottom:10px;">
-                  <i class="fa-solid fa-qrcode me-1" style="color:var(--accent);"></i>
-                  Hoặc dùng mã QR trên hóa đơn:
-                </p>
-                <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                  <button class="btn btn-outline-custom" id="scanQrBtn" type="button" style="font-size:.8rem; padding:10px 18px;">
-                    <i class="fa-solid fa-camera me-1"></i>Quét mã QR
-                  </button>
-                  <span style="font-size:.72rem; color:var(--muted); align-self:center;">(Mô phỏng – chọn mã thử)</span>
-                </div>
-                <!-- QR demo picker (hiện khi bấm Quét mã QR) -->
-                <div id="qrPickerDemo" style="display:none; margin-top:12px; background:var(--secondary); border-radius:12px; padding:14px; border:1px solid var(--line);">
-                  <p style="font-size:.72rem; font-weight:800; color:var(--muted); margin-bottom:8px; text-transform:uppercase; letter-spacing:.08em;">Chọn mã QR để thử:</p>
-                  <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                    <button class="qr-demo-code" data-code="FN-INV-2025-A1B2C3D4" style="border:1px solid var(--line); background:var(--white); border-radius:10px; padding:8px 14px; font-size:.75rem; font-weight:800; cursor:pointer; color:var(--primary);">
-                      <i class="fa-solid fa-qrcode me-1"></i>Hóa đơn #A1B2C3D4
-                    </button>
-                    <button class="qr-demo-code" data-code="FN-INV-2025-E5F6G7H8" style="border:1px solid var(--line); background:var(--white); border-radius:10px; padding:8px 14px; font-size:.75rem; font-weight:800; cursor:pointer; color:var(--primary);">
-                      <i class="fa-solid fa-qrcode me-1"></i>Hóa đơn #E5F6G7H8
-                    </button>
-                    <button class="qr-demo-code" data-code="FN-INV-FAKE-00000000" style="border:1px solid var(--line); background:var(--white); border-radius:10px; padding:8px 14px; font-size:.75rem; font-weight:800; cursor:pointer; color:#c0392b;">
-                      <i class="fa-solid fa-qrcode me-1"></i>Mã giả (thử lỗi)
-                    </button>
-                  </div>
-                </div>
-              </div>
-
               <!-- SUCCESS result -->
               <div class="result-card result-card--success" id="resultSuccess" role="alert" aria-live="polite">
                 <div class="result-header">
@@ -443,12 +439,12 @@
                     <i class="fa-solid fa-xmark"></i>
                   </div>
                   <div>
-                    <p class="result-title">Không tìm thấy hóa đơn</p>
+                    <p class="result-title" id="failureTitle">Không tìm thấy hóa đơn</p>
                     <p class="result-subtitle">Mã xác thực không khớp với bất kỳ hóa đơn nào</p>
                   </div>
                 </div>
-                <p class="result-message">
-                  Mã xác thực không đúng hoặc hóa đơn không tồn tại trong hệ thống Furnora.
+                <p class="result-message" id="failureMessage">
+                  Mã xác thực không đúng hoặc hóa đơn không do cửa hàng phát hành.
                   Vui lòng kiểm tra lại mã trên hóa đơn giấy hoặc email xác nhận đơn hàng của bạn.
                 </p>
                 <button class="btn-reset" id="resetBtnFailure" type="button">
@@ -494,7 +490,7 @@
         <div class="row g-5">
           <div class="col-lg-4">
             <a class="navbar-brand footer-brand" href="index.html"><span class="brand-mark">F</span> Furnora</a>
-            <p class="footer-intro">Nội thất hiện đại từ vật liệu tự nhiên — mang hơi ấm vào từng góc nhà.</p>
+            <p class="footer-intro">Nội thất tự nhiên từ gỗ sồi, gỗ óc chó và vải lanh — mang hơi ấm vào từng góc nhà.</p>
             <div class="socials">
               <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
               <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
@@ -506,27 +502,28 @@
             <h4>Cửa hàng</h4>
             <ul>
               <li><a href="shop.html">Tất cả sản phẩm</a></li>
-              <li><a href="shop.html">Phòng khách</a></li>
-              <li><a href="shop.html">Phòng ăn</a></li>
-              <li><a href="shop.html">Phòng ngủ</a></li>
+              <li><a href="shop.html?type=SOFA">Sofa &amp; Ghế</a></li>
+              <li><a href="shop.html?type=DINING_TABLE">Bàn ăn</a></li>
+              <li><a href="shop.html?type=BED">Phòng ngủ</a></li>
             </ul>
           </div>
           <div class="col-6 col-lg-2">
             <h4>Furnora</h4>
             <ul>
-              <li><a href="about.html">Câu chuyện</a></li>
-              <li><a href="about.html">Quy trình</a></li>
+              <li><a href="about.html">Câu chuyện của chúng tôi</a></li>
+              <li><a href="about.html">Tay nghề thủ công</a></li>
               <li><a href="about.html">Vật liệu</a></li>
               <li><a href="contact.html">Liên hệ</a></li>
             </ul>
           </div>
-          <div class="col-lg-4">
-            <h4>Bản tin</h4>
-            <p>Nhận thông tin bộ sưu tập mới và ý tưởng trang trí nhà.</p>
-            <form class="newsletter-form footer-form">
-              <input type="email" class="form-control" placeholder="Địa chỉ email" />
-              <button class="btn btn-light-custom" type="submit">Đăng ký</button>
-            </form>
+          <div class="col-6 col-lg-2">
+            <h4>Hỗ trợ</h4>
+            <ul>
+              <li><a href="invoice-check.html">Kiểm tra hóa đơn</a></li>
+              <li><a href="policy.html">Chính sách giao hàng</a></li>
+              <li><a href="packages.html">Gói căn hộ</a></li>
+              <li><a href="#" id="footerChatLink">Chat tư vấn</a></li>
+            </ul>
           </div>
         </div>
         <div class="footer-bottom">
@@ -537,7 +534,7 @@
     </footer>
 
     <!-- Back to top -->
-    <button id="backToTop" class="back-to-top" aria-label="Về đầu trang">
+    <button id="backToTop" class="back-to-top" aria-label="Lên đầu trang">
       <i class="fa-solid fa-arrow-up"></i>
     </button>
 
@@ -547,40 +544,54 @@
     <!-- Template JS -->
     <script src="js/api.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/chat.js"></script>
+    <script src="js/tracking.js"></script>
 
     <!-- Invoice Verification Logic -->
     <script>
       (function () {
         "use strict";
 
-        /* ── Demo invoice database ── */
-        const INVOICES = {
-          "FN-INV-2025-A1B2C3D4": {
-            ma:        "FN-INV-2025-A1B2C3D4",
-            ngay:      "15/03/2025",
-            khachHang: "Nguyễn Thị Lan",
-            tongTien:  "12.500.000 ₫",
-            trangThai: "Đã thanh toán",
-          },
-          "FN-INV-2025-E5F6G7H8": {
-            ma:        "FN-INV-2025-E5F6G7H8",
-            ngay:      "02/06/2025",
-            khachHang: "Trần Minh Khoa",
-            tongTien:  "8.750.000 ₫",
-            trangThai: "Đã thanh toán",
-          },
-        };
+        /* ── Helpers ── */
+        const fmt = new Intl.NumberFormat("vi-VN");
+
+        function formatDate(iso) {
+          if (!iso) return "—";
+          const d = new Date(iso);
+          if (isNaN(d)) return iso;
+          const dd = String(d.getDate()).padStart(2, "0");
+          const mm = String(d.getMonth() + 1).padStart(2, "0");
+          const yyyy = d.getFullYear();
+          return `${dd}/${mm}/${yyyy}`;
+        }
+
+        function formatMoney(amount) {
+          return fmt.format(amount) + " ₫";
+        }
+
+        function statusLabel(status) {
+          const map = {
+            PAID:        "Đã thanh toán",
+            PENDING:     "Chờ thanh toán",
+            CANCELLED:   "Đã hủy",
+            DELIVERED:   "Đã giao hàng",
+            PROCESSING:  "Đang xử lý",
+          };
+          return map[status] || status;
+        }
 
         /* ── Element references ── */
-        const input          = document.getElementById("invoiceCodeInput");
-        const verifyBtn      = document.getElementById("verifyBtn");
-        const resultSuccess  = document.getElementById("resultSuccess");
-        const resultFailure  = document.getElementById("resultFailure");
-        const detailTable    = document.getElementById("invoiceDetailTable");
-        const resetBtnOk     = document.getElementById("resetBtnSuccess");
-        const resetBtnFail   = document.getElementById("resetBtnFailure");
+        const input         = document.getElementById("invoiceCodeInput");
+        const verifyBtn     = document.getElementById("verifyBtn");
+        const resultSuccess = document.getElementById("resultSuccess");
+        const resultFailure = document.getElementById("resultFailure");
+        const detailTable   = document.getElementById("invoiceDetailTable");
+        const failureTitle  = document.getElementById("failureTitle");
+        const failureMsg    = document.getElementById("failureMessage");
+        const resetBtnOk    = document.getElementById("resetBtnSuccess");
+        const resetBtnFail  = document.getElementById("resetBtnFailure");
 
-        /* ── Helpers ── */
+        /* ── UI state ── */
         function hideResults() {
           resultSuccess.classList.remove("show");
           resultFailure.classList.remove("show");
@@ -592,69 +603,153 @@
           input.focus();
         }
 
+        function showFailure(title, message) {
+          failureTitle.textContent = title;
+          failureMsg.textContent   = message;
+          resultFailure.classList.add("show");
+          resultFailure.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        function buildItemsList(items) {
+          if (!items || items.length === 0) return "<em style='color:var(--muted);font-size:.8rem;'>Không có chi tiết</em>";
+          const lis = items.map(it => {
+            const name  = it.productName || it.name || "Sản phẩm";
+            const qty   = it.quantity   != null ? `×${it.quantity}` : "";
+            const price = it.price      != null ? formatMoney(it.price) : "";
+            return `<li><span>${name} ${qty}</span><span>${price}</span></li>`;
+          }).join("");
+          return `<ul class="invoice-items-list">${lis}</ul>`;
+        }
+
         function buildDetailRows(inv) {
-          const rows = [
-            ["Mã hóa đơn",    `<code style="font-size:.82rem;color:var(--accent);font-weight:800;">${inv.ma}</code>`],
-            ["Ngày phát hành", inv.ngay],
-            ["Tên khách hàng", inv.khachHang],
-            ["Tổng tiền",      `<span style="color:var(--primary);font-size:.95rem;">${inv.tongTien}</span>`],
-            ["Trạng thái",     `<span class="badge-paid"><i class="fa-solid fa-circle-check"></i>${inv.trangThai}</span>`],
-          ];
+          const rows = [];
+
+          rows.push([
+            "Mã đơn hàng",
+            `<code style="font-size:.82rem;color:var(--accent);font-weight:800;">${inv.orderCode || "—"}</code>`,
+          ]);
+          rows.push([
+            "Ngày phát hành",
+            formatDate(inv.createdAt),
+          ]);
+          rows.push([
+            "Trạng thái",
+            `<span class="badge-paid"><i class="fa-solid fa-circle-check"></i>${statusLabel(inv.status)}</span>`,
+          ]);
+
+          if (inv.items && inv.items.length > 0) {
+            rows.push(["Sản phẩm", buildItemsList(inv.items)]);
+          }
+
+          rows.push([
+            "Tiền hàng",
+            `<span style="color:var(--text);">${formatMoney(inv.itemsTotal)}</span>`,
+          ]);
+
+          if (inv.voucherDiscount && inv.voucherDiscount > 0) {
+            rows.push([
+              "Giảm giá voucher",
+              `<span style="color:#2e7d32;">−${formatMoney(inv.voucherDiscount)}</span>`,
+            ]);
+          }
+
+          rows.push([
+            "Phí vận chuyển",
+            `<span>${formatMoney(inv.shippingFee)}</span>`,
+          ]);
+
+          rows.push([
+            "Tổng thanh toán",
+            `<span style="color:var(--primary);font-size:.95rem;font-weight:800;">${formatMoney(inv.totalAmount)}</span>`,
+          ]);
+
           return rows.map(([label, value]) =>
             `<tr><td>${label}</td><td>${value}</td></tr>`
           ).join("");
         }
 
-        function verify() {
-          const code = input.value.trim().toUpperCase();
-
+        /* ── API call ── */
+        async function verify(code) {
           if (!code) {
             input.focus();
             return;
           }
 
           hideResults();
+          verifyBtn.disabled = true;
+          verifyBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang kiểm tra…';
 
-          const invoice = INVOICES[code];
-          if (invoice) {
-            detailTable.innerHTML = buildDetailRows(invoice);
-            resultSuccess.classList.add("show");
-            resultSuccess.scrollIntoView({ behavior: "smooth", block: "nearest" });
-          } else {
-            resultFailure.classList.add("show");
-            resultFailure.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          try {
+            /* api.js exposes window.API_BASE or similar; fall back to relative path */
+            const base = (window.API_BASE || "").replace(/\/$/, "");
+            const res  = await fetch(`${base}/api/invoices/${encodeURIComponent(code)}`);
+
+            if (res.ok) {
+              const inv = await res.json();
+              detailTable.innerHTML = buildDetailRows(inv);
+              resultSuccess.classList.add("show");
+              resultSuccess.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            } else if (res.status === 404) {
+              showFailure(
+                "Không tìm thấy hóa đơn",
+                "Mã xác thực không đúng hoặc hóa đơn không do cửa hàng phát hành."
+              );
+            } else {
+              const body = await res.text().catch(() => "");
+              showFailure(
+                "Lỗi hệ thống",
+                `Không thể kiểm tra hóa đơn lúc này (HTTP ${res.status}). Vui lòng thử lại sau.${body ? " – " + body.slice(0, 120) : ""}`
+              );
+            }
+          } catch (err) {
+            showFailure(
+              "Lỗi kết nối",
+              "Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại."
+            );
+          } finally {
+            verifyBtn.disabled = false;
+            verifyBtn.innerHTML = '<i class="fa-solid fa-shield-halved"></i> Xác minh hóa đơn';
           }
         }
 
         /* ── Event listeners ── */
-        verifyBtn.addEventListener("click", verify);
-
-        input.addEventListener("keydown", function (e) {
-          if (e.key === "Enter") verify();
+        verifyBtn.addEventListener("click", function () {
+          verify(input.value.trim());
         });
 
-        /* Auto-uppercase as user types */
-        input.addEventListener("input", function () {
-          const sel = this.selectionStart;
-          this.value = this.value.toUpperCase();
-          this.setSelectionRange(sel, sel);
+        input.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") verify(input.value.trim());
         });
 
         resetBtnOk.addEventListener("click",   resetForm);
         resetBtnFail.addEventListener("click", resetForm);
 
-        /* QR scan demo */
-        document.getElementById("scanQrBtn").addEventListener("click", () => {
-          const picker = document.getElementById("qrPickerDemo");
-          picker.style.display = picker.style.display === "none" ? "block" : "none";
-        });
-        document.querySelectorAll(".qr-demo-code").forEach(btn => {
-          btn.addEventListener("click", () => {
-            input.value = btn.dataset.code;
-            document.getElementById("qrPickerDemo").style.display = "none";
-            verify();
+        /* Footer chat link */
+        const footerChat = document.getElementById("footerChatLink");
+        if (footerChat) {
+          footerChat.addEventListener("click", function (e) {
+            e.preventDefault();
+            const bubble = document.getElementById("furnora-chat-bubble");
+            if (bubble) bubble.click();
           });
-        });
+        }
+
+        /* ── Auto-lookup from URL path /invoices/{code} ── */
+        (function autoLookupFromPath() {
+          const path  = location.pathname;          // e.g. /invoices/FN-INV-2025-ABCD1234
+          const match = path.match(/\/invoices\/([^/?#]+)/);
+          if (!match) return;
+          const code = decodeURIComponent(match[1]).trim();
+          if (!code) return;
+          input.value = code;
+          /* Wait for api.js / main.js to finish setting up API_BASE */
+          if (document.readyState === "complete") {
+            verify(code);
+          } else {
+            window.addEventListener("load", function () { verify(code); }, { once: true });
+          }
+        })();
+
       })();
     </script>
   </body>
