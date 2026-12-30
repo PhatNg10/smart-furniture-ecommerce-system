@@ -106,11 +106,17 @@ public class PaymentService {
                 .queryParam("des", "{des}").queryParam("template", "compact").queryParam("showinfo", "true")
                 .queryParam("holder", "{holder}")
                 .encode()
-                .buildAndExpand(account.accountNumber(), account.bank(), payment.getAmount().toPlainString(),
+                .buildAndExpand(account.accountNumber(), account.bank(), transferAmount(payment).toPlainString(),
                         payment.getTransferContent(), account.accountName())
                 .toUriString();
-        return new ResponsePaymentQr(order.getOrderCode(), payment.getAmount(), payment.getTransferContent(),
-                imageUrl, payment.getExpiresAt());
+        return new ResponsePaymentQr(order.getOrderCode(), payment.getAmount(), transferAmount(payment),
+                payment.getTransferContent(), imageUrl, payment.getExpiresAt());
+    }
+
+    // Khi demo, mọi đơn đều chuyển một số tiền nhỏ như nhau
+    private BigDecimal transferAmount(Payment payment) {
+        BigDecimal demoAmount = properties.sepay().demoAmount();
+        return demoAmount == null || demoAmount.signum() <= 0 ? payment.getAmount() : demoAmount;
     }
 
     private void receive(Long orderId, RequestSepayWebhook form) {
@@ -124,12 +130,13 @@ public class PaymentService {
             writeError("Đơn đã được trả tiền trước đó", orderId, form, payment.getAmount());
             return;
         }
-        if (form.transferAmount().compareTo(payment.getAmount()) < 0) {
-            writeError("Chuyển thiếu tiền", orderId, form, payment.getAmount());
+        BigDecimal expectedAmount = transferAmount(payment);
+        if (form.transferAmount().compareTo(expectedAmount) < 0) {
+            writeError("Chuyển thiếu tiền", orderId, form, expectedAmount);
             return;
         }
-        if (form.transferAmount().compareTo(payment.getAmount()) > 0) {
-            writeError("Chuyển thừa tiền", orderId, form, payment.getAmount());
+        if (form.transferAmount().compareTo(expectedAmount) > 0) {
+            writeError("Chuyển thừa tiền", orderId, form, expectedAmount);
         }
 
         boolean onTime = order.getStatus() == OrderStatus.PENDING_PAYMENT;
@@ -141,7 +148,7 @@ public class PaymentService {
         payment.setBankTxnId(bankTxnId);
         payment.setPaidAt(LocalDateTime.now());
         if (!accepted) {
-            writeError("Tiền đến sau khi đơn đã đóng, cần hoàn lại cho khách", orderId, form, payment.getAmount());
+            writeError("Tiền đến sau khi đơn đã đóng, cần hoàn lại cho khách", orderId, form, expectedAmount);
             return;
         }
         order.setStatus(OrderStatus.DEPOSITED);

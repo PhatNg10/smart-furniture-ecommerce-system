@@ -36,6 +36,8 @@ Mật khẩu chung là `matkhau123`: khách hàng `khach1` đến `khach160`, nh
 python data/simulate_payment.py <mã đơn> <số tiền>
 ```
 
+Nếu có điền `SEPAY_DEMO_AMOUNT` thì mọi mã QR đều dùng số tiền đó, và `<số tiền>` cũng là số đó. Đơn hàng vẫn ghi nhận đủ số tiền thật.
+
 ## Nguồn dữ liệu
 
 Ảnh, mô hình 3D, kích thước và một phần thông tin sản phẩm lấy từ [Amazon Berkeley Objects (ABO)](https://amazon-berkeley-objects.s3.amazonaws.com/index.html), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

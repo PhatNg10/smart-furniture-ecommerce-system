@@ -81,6 +81,8 @@ app:
     account-number: ${SEPAY_ACCOUNT_NUMBER:}
     account-name: ${SEPAY_ACCOUNT_NAME:}
     webhook-secret: ${SEPAY_WEBHOOK_SECRET:}
+    # Số tiền chuyển thử khi demo. Để trống thì mã QR đúng số tiền của đơn
+    demo-amount: ${SEPAY_DEMO_AMOUNT:}
 
   # openrouteservice: tính quãng đường. Để trống thì ước tính theo đường chim bay
   ors-api-key: ${ORS_API_KEY:}
