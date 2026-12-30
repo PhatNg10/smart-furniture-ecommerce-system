@@ -1,6 +1,7 @@
 package com.smartfurniture.dto.order;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -19,7 +20,13 @@ public record ResponseOrderPreview(
         // Tiền cọc nếu chọn COD, 0 nếu không phải đặt cọc
         BigDecimal depositAmount,
 
-        // Để trống nếu chưa chọn ngày lắp
+        // Quãng đường từ cửa hàng tới nơi giao
+        BigDecimal distanceKm,
+
+        // Ngày sớm nhất xe tới được nơi giao
+        LocalDate earliestInstallDate,
+
+        // Để trống nếu chưa chọn ngày lắp hoặc chọn ngày sớm hơn ngày xe tới được
         LocalDateTime estimatedArrivalAt,
 
         // Lý do voucher không dùng được, để trống nếu voucher hợp lệ hoặc không nhập

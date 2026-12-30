@@ -102,9 +102,12 @@ public class OrderService {
         BigDecimal shippingFee = shippingService.calculateFee(route.distanceKm());
         return transaction.execute(status -> {
             OrderQuote quote = orderPriceService.quote(lines.get(), customerId, form.voucherCode());
+            LocalDate earliestDate = shippingService.earliestInstallDate(LocalDate.now(), route);
+            boolean dateValid = form.installDate() != null && !form.installDate().isBefore(earliestDate);
             return new ResponseOrderPreview(quote.lines().stream().map(this::toItem).toList(), quote.itemsTotal(),
                     quote.voucherDiscount(), shippingFee, quote.payable().add(shippingFee), quote.depositAmount(),
-                    form.installDate() == null ? null : shippingService.estimateArrival(form.installDate(), route),
+                    route.distanceKm(), earliestDate,
+                    dateValid ? shippingService.estimateArrival(form.installDate(), route) : null,
                     quote.voucherError());
         });
     }
@@ -123,6 +126,11 @@ public class OrderService {
         saveContact(customerRepository.findById(customerId).orElseThrow(), form);
         Ward ward = wardRepository.findById(form.wardCode())
                 .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "wardCode", "Không tìm thấy phường, xã"));
+        LocalDate earliestDate = shippingService.earliestInstallDate(LocalDate.now(), route);
+        if (form.installDate().isBefore(earliestDate)) {
+            throw new ApiException(HttpStatus.CONFLICT, "installDate", "Nơi này nhận hàng sớm nhất ngày "
+                    + earliestDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) + ", hãy chọn ngày khác");
+        }
         checkAvailable(lines);
         OrderQuote quote = orderPriceService.quote(lines, customerId, form.voucherCode());
         if (quote.voucherError() != null) {

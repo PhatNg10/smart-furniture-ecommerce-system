@@ -359,6 +359,30 @@ class OrderApiTest extends ApiTest {
     }
 
     @Test
+    @DisplayName("Không chọn được ngày giao sớm hơn ngày xe tới nơi")
+    void rejectDateBeforeArrival() throws Exception {
+        long sofa = createProduct("Sofa", "SOFA", 1_000_000, 5, false);
+        addToCart(customer, sofa, 1);
+        // Hà Nội cách cửa hàng hơn 1.000 km, xe phải đi nhiều ngày
+        String place = "{\"lat\": 21.0285, \"lng\": 105.8542, \"installDate\": \"%s\"}";
+        ResultActions preview = post("/api/customer/orders/preview", customer, place.formatted(installDate()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.distanceKm").value(org.hamcrest.Matchers.greaterThan(1000.0)))
+                .andExpect(jsonPath("$.estimatedArrivalAt").value(org.hamcrest.Matchers.nullValue()));
+        String earliest = json(preview, "$.earliestInstallDate");
+        assertTrue(LocalDate.parse(earliest).isAfter(installDate()));
+
+        String form = orderForm("COD", null).replace("10.8506", "21.0285").replace("106.7719", "105.8542");
+        post("/api/customer/orders", customer, form).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.fieldErrors.installDate").exists());
+        assertEquals(5, stock(sofa));
+        post("/api/customer/orders/preview", customer, place.formatted(earliest))
+                .andExpect(jsonPath("$.estimatedArrivalAt").value(org.hamcrest.Matchers.startsWith(earliest)));
+        post("/api/customer/orders", customer, form.replace(installDate().toString(), earliest))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
     @DisplayName("Không đặt được khi giỏ trống, ngày lắp không hợp lệ hoặc hàng ngừng bán")
     void rejectBadOrder() throws Exception {
         post("/api/customer/orders", customer, orderForm("COD", null)).andExpect(status().isBadRequest());

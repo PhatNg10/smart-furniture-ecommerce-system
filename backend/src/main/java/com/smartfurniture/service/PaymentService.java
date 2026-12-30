@@ -1,5 +1,6 @@
 package com.smartfurniture.service;
 
+import com.smartfurniture.client.OpenRouteServiceClient;
 import com.smartfurniture.config.AppProperties;
 import com.smartfurniture.dto.payment.RequestSepayWebhook;
 import com.smartfurniture.dto.payment.ResponsePaymentQr;
@@ -50,6 +51,8 @@ public class PaymentService {
     private final OrderMoneyService orderMoneyService;
     private final OrderStockService orderStockService;
     private final InstallSlotService installSlotService;
+    private final ShippingService shippingService;
+    private final OpenRouteServiceClient routeClient;
     private final EventLogService eventLogService;
     private final AuditLogService auditLogService;
     private final AppProperties properties;
@@ -153,6 +156,13 @@ public class PaymentService {
         boolean voucherReused = voucherId != null
                 && orderRepository.hasUsedVoucher(order.getCustomer().getId(), voucherId);
         Map<Long, Integer> quantities = orderStockService.countProducts(order);
+
+        // Tiền đến trễ quá thì xe không còn kịp tới vào ngày đã chọn
+        LocalDate earliestDate = shippingService.earliestInstallDate(LocalDate.now(),
+                routeClient.findRoute(order.getLat(), order.getLng()));
+        if (installDate.isBefore(earliestDate)) {
+            return false;
+        }
 
         if (voucherReused || !orderStockService.takeProducts(quantities)) {
             return false;
