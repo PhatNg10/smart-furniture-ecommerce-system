@@ -19,6 +19,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -48,6 +49,10 @@ public class OrderPriceService {
 
     /** Tính giá các món nhân viên chọn cho khách, chưa áp voucher. */
     public List<OrderLine> fromRequest(List<RequestItem> items) {
+        // Món trong gói được tìm lại theo mã gói, nên mỗi gói chỉ được có một dòng trong đơn
+        if (items.stream().map(item -> Arrays.asList(item.productId(), item.packageId())).distinct().count() < items.size()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "items", "Mỗi món chỉ chọn một lần, hãy sửa số lượng");
+        }
         return calculate(items.stream().map(item -> new Choice(
                 item.productId() == null ? null : productRepository.findById(item.productId())
                         .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "items", "Không tìm thấy sản phẩm")),
@@ -62,10 +67,10 @@ public class OrderPriceService {
         if (code == null) {
             return newQuote(lines, null, null);
         }
-        Voucher voucher = voucherRepository.findByCode(code.toUpperCase(Locale.ROOT)).orElse(null);
+        Voucher voucher = findVoucher(code.toUpperCase(Locale.ROOT));
         String error = checkVoucher(voucher, customerId, lines);
         return error == null
-                ? newQuote(applyVoucher(lines, voucher.getPolicy()), voucher, null)
+                ? newQuote(applyVoucher(lines, voucher), voucher, null)
                 : newQuote(lines, null, error);
     }
 
@@ -87,6 +92,14 @@ public class OrderPriceService {
             return new OrderLine(choice.product(), choice.apartmentPackage(), choice.quantity(),
                     unitPrice, discount, lineTotal, BigDecimal.ZERO);
         }).toList();
+    }
+
+    // Nhiều voucher cùng mã thì lấy cái đang bật và chưa hết hạn, không có thì lấy cái mới nhất
+    private Voucher findVoucher(String code) {
+        List<Voucher> vouchers = voucherRepository.findByCodeOrderByIdDesc(code);
+        LocalDateTime now = LocalDateTime.now();
+        return vouchers.stream().filter(voucher -> voucher.isActive() && voucher.getEndAt().isAfter(now)).findFirst()
+                .orElse(vouchers.isEmpty() ? null : vouchers.getFirst());
     }
 
     /** Trả về lý do không dùng được voucher, để trống nếu dùng được. */
@@ -123,10 +136,11 @@ public class OrderPriceService {
                 || (line.product() != null && line.product().getType() == policy.getProductType());
     }
 
-    private List<OrderLine> applyVoucher(List<OrderLine> lines, VoucherPolicy policy) {
+    private List<OrderLine> applyVoucher(List<OrderLine> lines, Voucher voucher) {
+        VoucherPolicy policy = voucher.getPolicy();
         List<OrderLine> result = lines.stream()
                 .map(line -> isInScope(line, policy)
-                        ? line.withVoucherDiscount(voucherDiscount(line, policy.getDiscountPercent()))
+                        ? line.withVoucherDiscount(voucherDiscount(line, voucher.getDiscountPercent()))
                         : line)
                 .toList();
         BigDecimal max = policy.getMaxDiscountAmount();

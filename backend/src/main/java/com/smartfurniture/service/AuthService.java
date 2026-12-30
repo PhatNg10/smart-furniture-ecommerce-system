@@ -42,31 +42,31 @@ public class AuthService {
         this.dummyHash = passwordEncoder.encode("khong-co-tai-khoan");
     }
 
-    public CurrentUser loginCustomer(RequestLogin form) {
-        loginLimitService.countTry(AuditLogService.CUSTOMER, form.login());
+    /** Khách, nhân viên và quản trị viên đăng nhập chung một chỗ, vai trò lấy theo tài khoản khớp mật khẩu. */
+    public CurrentUser login(RequestLogin form) {
+        loginLimitService.countTry(form.login());
         Customer customer = customerRepository.findByLogin(form.login()).orElse(null);
-        if (customer == null) {
-            throw accountNotFound(form.password());
-        }
-        checkLogin(form.password(), customer.getPasswordHash(), customer.isActive(),
-                AuditLogService.CUSTOMER, customer.getId());
-        loginLimitService.clear(AuditLogService.CUSTOMER, form.login());
-        CurrentUser user = new CurrentUser(customer.getId(), customer.getUsername(), UserRole.CUSTOMER);
-        auditLogService.write(AuditAction.LOGIN, user, null, null, null);
-        return user;
-    }
-
-    public CurrentUser loginStaff(RequestLogin form) {
-        loginLimitService.countTry(AuditLogService.STAFF, form.login());
         Staff staff = staffRepository.findByLogin(form.login()).orElse(null);
-        if (staff == null) {
-            throw accountNotFound(form.password());
+        // Luôn so đủ hai lần để thời gian trả lời như nhau, tránh bị dò xem tài khoản nào tồn tại
+        boolean customerMatches = passwordEncoder.matches(form.password(),
+                customer == null ? dummyHash : customer.getPasswordHash()) && customer != null;
+        boolean staffMatches = passwordEncoder.matches(form.password(),
+                staff == null ? dummyHash : staff.getPasswordHash()) && staff != null;
+
+        CurrentUser user;
+        // Tên đăng nhập và mật khẩu trùng ở cả hai bảng thì ưu tiên tài khoản nhân viên
+        if (staffMatches) {
+            checkActive(staff.isActive(), AuditLogService.STAFF, staff.getId());
+            UserRole role = staff.getType() == StaffType.ADMIN ? UserRole.ADMIN : UserRole.STAFF;
+            user = new CurrentUser(staff.getId(), staff.getUsername(), role);
+        } else if (customerMatches) {
+            checkActive(customer.isActive(), AuditLogService.CUSTOMER, customer.getId());
+            user = new CurrentUser(customer.getId(), customer.getUsername(), UserRole.CUSTOMER);
+        } else {
+            writeWrongPassword(customer, staff);
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "Sai tên đăng nhập hoặc mật khẩu");
         }
-        checkLogin(form.password(), staff.getPasswordHash(), staff.isActive(),
-                AuditLogService.STAFF, staff.getId());
-        loginLimitService.clear(AuditLogService.STAFF, form.login());
-        UserRole role = staff.getType() == StaffType.ADMIN ? UserRole.ADMIN : UserRole.STAFF;
-        CurrentUser user = new CurrentUser(staff.getId(), staff.getUsername(), role);
+        loginLimitService.clear(form.login());
         auditLogService.write(AuditAction.LOGIN, user, null, null, null);
         return user;
     }
@@ -99,26 +99,21 @@ public class AuthService {
         return passwordEncoder.encode(form.newPassword());
     }
 
-    private void checkLogin(String password, String passwordHash, boolean active, String accountType, Long accountId) {
-        if (!passwordEncoder.matches(password, passwordHash)) {
-            auditLogService.write(AuditAction.LOGIN_FAILED, null, accountType, accountId, null);
-            throw wrongLogin();
-        }
-        // Chỉ báo bị khóa khi đã nhập đúng mật khẩu, để người ngoài không dò được tài khoản
+    // Chỉ báo bị khóa khi đã nhập đúng mật khẩu, để người ngoài không dò được tài khoản
+    private void checkActive(boolean active, String accountType, Long accountId) {
         if (!active) {
             auditLogService.write(AuditAction.LOGIN_FAILED, null, accountType, accountId, null);
             throw new ApiException(HttpStatus.FORBIDDEN, "Tài khoản đã bị khóa, hãy liên hệ cửa hàng");
         }
     }
 
-    private ApiException accountNotFound(String password) {
-        // Vẫn so mật khẩu để thời gian trả lời giống khi có tài khoản, tránh bị dò xem tài khoản nào tồn tại
-        passwordEncoder.matches(password, dummyHash);
-        auditLogService.write(AuditAction.LOGIN_FAILED, null, null, null, null);
-        return wrongLogin();
-    }
-
-    private ApiException wrongLogin() {
-        return new ApiException(HttpStatus.UNAUTHORIZED, "Sai tên đăng nhập hoặc mật khẩu");
+    private void writeWrongPassword(Customer customer, Staff staff) {
+        if (staff != null) {
+            auditLogService.write(AuditAction.LOGIN_FAILED, null, AuditLogService.STAFF, staff.getId(), null);
+        } else if (customer != null) {
+            auditLogService.write(AuditAction.LOGIN_FAILED, null, AuditLogService.CUSTOMER, customer.getId(), null);
+        } else {
+            auditLogService.write(AuditAction.LOGIN_FAILED, null, null, null, null);
+        }
     }
 }

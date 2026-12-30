@@ -123,12 +123,12 @@ class OrderRepositoryTest extends RepositoryTest {
     void voucherOncePerCustomer() {
         VoucherPolicy policy = new VoucherPolicy();
         policy.setName("Giảm 5%");
-        policy.setDiscountPercent(5);
         policy.setMinOrderValue(money(0));
         em.persist(policy);
         Voucher voucher = new Voucher();
         voucher.setCode("TET2027");
         voucher.setPolicy(policy);
+        voucher.setDiscountPercent(5);
         voucher.setStartAt(NOW);
         voucher.setEndAt(TO);
         voucher.setUsageLimit(9);
@@ -190,7 +190,7 @@ class OrderRepositoryTest extends RepositoryTest {
         assertTrue(returnRequestRepository.existsByOrderIdAndStatus(order.getId(), ReturnStatus.PENDING));
         assertFalse(returnRequestRepository.existsByOrderIdAndStatus(order.getId(), ReturnStatus.APPROVED));
         assertEquals(1, returnRequestRepository.findByOrderIdOrderByCreatedAtDesc(order.getId()).size());
-        assertEquals(1, returnRequestRepository.findByStatusOrderByCreatedAt(ReturnStatus.PENDING, FIRST_PAGE).getTotalElements());
+        assertEquals(1, returnRequestRepository.search(ReturnStatus.PENDING, null, FIRST_PAGE).getTotalElements());
     }
 
     @Test

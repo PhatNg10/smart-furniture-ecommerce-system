@@ -15,7 +15,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 
-/** Quy định của mã giảm giá: giảm bao nhiêu phần trăm, đơn tối thiểu, giảm tối đa. */
+/** Quy định của mã giảm giá: đơn tối thiểu, số tiền giảm tối đa, loại sản phẩm được giảm. */
 @Entity
 @Table(name = "voucher_policy")
 @Getter
@@ -29,9 +29,6 @@ public class VoucherPolicy {
 
     @Column(nullable = false, length = 100)
     private String name;
-
-    @Column(nullable = false, columnDefinition = "TINYINT")
-    private Integer discountPercent;
 
     @Column(nullable = false, precision = 12, scale = 0)
     private BigDecimal minOrderValue;

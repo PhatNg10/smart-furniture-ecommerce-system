@@ -38,8 +38,15 @@ public class OrderStockService {
         return quantities;
     }
 
+    /** Số lượng từng sản phẩm của đơn đã đặt, gồm cả món trong gói đã ghi lúc đặt. */
     public Map<Long, Integer> countProducts(Order order) {
-        return countProducts(order.getItems().stream().map(this::toLine).toList());
+        Map<Long, Integer> quantities = new TreeMap<>();
+        for (OrderItem item : order.getItems()) {
+            if (item.getProduct() != null) {
+                quantities.merge(item.getProduct().getId(), item.getQuantity(), Integer::sum);
+            }
+        }
+        return quantities;
     }
 
     /** Trừ kho. Nếu một sản phẩm không đủ thì trả lại những sản phẩm đã trừ và trả về false. */
@@ -65,11 +72,5 @@ public class OrderStockService {
 
     public void giveBackVoucher(Integer voucherId) {
         voucherRepository.giveBackOnce(voucherId);
-    }
-
-    private OrderLine toLine(OrderItem item) {
-        return new OrderLine(item.getProduct(), item.getApartmentPackage(), item.getQuantity(), item.getUnitPrice(),
-                item.getDiscountPercent(), item.getLineTotal().add(item.getVoucherDiscount()),
-                item.getVoucherDiscount());
     }
 }

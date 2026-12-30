@@ -14,6 +14,8 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,6 +47,10 @@ public class PackageRoom {
 
     @Column(nullable = false)
     private Integer heightCm;
+
+    // Để trống thì trang xếp phòng tự sắp
+    @JdbcTypeCode(SqlTypes.JSON)
+    private List<RoomPlacement> layout;
 
     @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RoomItem> items = new ArrayList<>();

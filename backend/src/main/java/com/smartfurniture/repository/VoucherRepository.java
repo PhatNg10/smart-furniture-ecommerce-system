@@ -6,15 +6,22 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
-import java.util.Optional;
+import java.time.LocalDateTime;
+import java.util.List;
 
 /** Đọc ghi mã voucher. */
 public interface VoucherRepository extends JpaRepository<Voucher, Integer> {
 
+    // Một mã có thể đã được tạo lại nhiều lần, voucher mới nhất đứng trước
     @EntityGraph(attributePaths = "policy")
-    Optional<Voucher> findByCode(String code);
+    List<Voucher> findByCodeOrderByIdDesc(String code);
 
-    boolean existsByCode(String code);
+    // Mã này có voucher khác đang bật và chưa hết hạn không
+    @Query("""
+            select count(v) > 0 from Voucher v
+            where v.code = :code and v.active = true and v.endAt > :time and v.id <> :exceptId
+            """)
+    boolean existsActive(String code, LocalDateTime time, Integer exceptId);
 
     // Dùng một lượt. Trả về 0 nếu mã đã hết lượt
     @Modifying(flushAutomatically = true, clearAutomatically = true)

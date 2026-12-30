@@ -32,7 +32,8 @@ public interface CampaignRepository extends JpaRepository<Campaign, Integer> {
                     where o.status = COMPLETED
                       and o.completedAt >= :fromTime and o.completedAt < :toTime
                       and (:productType is null or exists (
-                            select 1 from OrderItem x where x.order = o and x.product.type = :productType))
+                            select 1 from OrderItem x where x.order = o and x.product.type = :productType
+                                  and x.apartmentPackage is null))
                       and exists (select 1 from EventLog e where e.order = o
                                   and e.eventName = PURCHASE and e.utmCampaign = c.utmCampaign)),
                 (select coalesce(sum(i.lineTotal), 0) from OrderItem i join i.order o left join i.product p

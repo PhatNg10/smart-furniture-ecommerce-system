@@ -16,7 +16,7 @@ import org.hibernate.annotations.DynamicUpdate;
 
 import java.time.LocalDateTime;
 
-/** Mã giảm giá khách nhập khi đặt hàng. Mức giảm và điều kiện lấy từ VoucherPolicy. */
+/** Mã giảm giá khách nhập khi đặt hàng. Điều kiện và số tiền giảm tối đa lấy từ VoucherPolicy. */
 // Chỉ ghi các cột có thay đổi, để hai người sửa hai cột khác nhau cùng lúc không ghi đè nhau
 @DynamicUpdate
 @Entity
@@ -30,7 +30,8 @@ public class Voucher {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(nullable = false, unique = true, length = 30)
+    // Mã đã tắt hoặc hết hạn thì được tạo lại, nên có thể có nhiều dòng cùng mã
+    @Column(nullable = false, length = 30)
     private String code;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -40,6 +41,9 @@ public class Voucher {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "campaign_id")
     private Campaign campaign;
+
+    @Column(nullable = false, columnDefinition = "TINYINT")
+    private Integer discountPercent;
 
     @Column(nullable = false)
     private LocalDateTime startAt;

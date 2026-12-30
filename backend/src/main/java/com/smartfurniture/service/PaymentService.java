@@ -1,5 +1,6 @@
 package com.smartfurniture.service;
 
+import com.smartfurniture.client.OpenRouteServiceClient;
 import com.smartfurniture.config.AppProperties;
 import com.smartfurniture.dto.payment.RequestSepayWebhook;
 import com.smartfurniture.dto.payment.ResponsePaymentQr;
@@ -50,6 +51,8 @@ public class PaymentService {
     private final OrderMoneyService orderMoneyService;
     private final OrderStockService orderStockService;
     private final InstallSlotService installSlotService;
+    private final ShippingService shippingService;
+    private final OpenRouteServiceClient routeClient;
     private final EventLogService eventLogService;
     private final AuditLogService auditLogService;
     private final AppProperties properties;
@@ -103,11 +106,17 @@ public class PaymentService {
                 .queryParam("des", "{des}").queryParam("template", "compact").queryParam("showinfo", "true")
                 .queryParam("holder", "{holder}")
                 .encode()
-                .buildAndExpand(account.accountNumber(), account.bank(), payment.getAmount().toPlainString(),
+                .buildAndExpand(account.accountNumber(), account.bank(), transferAmount(payment).toPlainString(),
                         payment.getTransferContent(), account.accountName())
                 .toUriString();
-        return new ResponsePaymentQr(order.getOrderCode(), payment.getAmount(), payment.getTransferContent(),
-                imageUrl, payment.getExpiresAt());
+        return new ResponsePaymentQr(order.getOrderCode(), payment.getAmount(), transferAmount(payment),
+                payment.getTransferContent(), imageUrl, payment.getExpiresAt());
+    }
+
+    // Khi demo, mọi đơn đều chuyển một số tiền nhỏ như nhau
+    private BigDecimal transferAmount(Payment payment) {
+        BigDecimal demoAmount = properties.sepay().demoAmount();
+        return demoAmount == null || demoAmount.signum() <= 0 ? payment.getAmount() : demoAmount;
     }
 
     private void receive(Long orderId, RequestSepayWebhook form) {
@@ -121,12 +130,13 @@ public class PaymentService {
             writeError("Đơn đã được trả tiền trước đó", orderId, form, payment.getAmount());
             return;
         }
-        if (form.transferAmount().compareTo(payment.getAmount()) < 0) {
-            writeError("Chuyển thiếu tiền", orderId, form, payment.getAmount());
+        BigDecimal expectedAmount = transferAmount(payment);
+        if (form.transferAmount().compareTo(expectedAmount) < 0) {
+            writeError("Chuyển thiếu tiền", orderId, form, expectedAmount);
             return;
         }
-        if (form.transferAmount().compareTo(payment.getAmount()) > 0) {
-            writeError("Chuyển thừa tiền", orderId, form, payment.getAmount());
+        if (form.transferAmount().compareTo(expectedAmount) > 0) {
+            writeError("Chuyển thừa tiền", orderId, form, expectedAmount);
         }
 
         boolean onTime = order.getStatus() == OrderStatus.PENDING_PAYMENT;
@@ -138,7 +148,7 @@ public class PaymentService {
         payment.setBankTxnId(bankTxnId);
         payment.setPaidAt(LocalDateTime.now());
         if (!accepted) {
-            writeError("Tiền đến sau khi đơn đã đóng, cần hoàn lại cho khách", orderId, form, payment.getAmount());
+            writeError("Tiền đến sau khi đơn đã đóng, cần hoàn lại cho khách", orderId, form, expectedAmount);
             return;
         }
         order.setStatus(OrderStatus.DEPOSITED);
@@ -153,6 +163,13 @@ public class PaymentService {
         boolean voucherReused = voucherId != null
                 && orderRepository.hasUsedVoucher(order.getCustomer().getId(), voucherId);
         Map<Long, Integer> quantities = orderStockService.countProducts(order);
+
+        // Tiền đến trễ quá thì xe không còn kịp tới vào ngày đã chọn
+        LocalDate earliestDate = shippingService.earliestInstallDate(LocalDate.now(),
+                routeClient.findRoute(order.getLat(), order.getLng()));
+        if (installDate.isBefore(earliestDate)) {
+            return false;
+        }
 
         if (voucherReused || !orderStockService.takeProducts(quantities)) {
             return false;

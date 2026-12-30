@@ -2,11 +2,13 @@ package com.smartfurniture.service;
 
 import com.smartfurniture.dto.chatmessage.ResponseChatMessage;
 import com.smartfurniture.dto.chatsession.ChatEventType;
+import com.smartfurniture.dto.chatsession.RequestSearchChat;
 import com.smartfurniture.dto.chatsession.RequestStartChat;
 import com.smartfurniture.dto.chatsession.ResponseChatEvent;
 import com.smartfurniture.dto.chatsession.ResponseChatRequest;
 import com.smartfurniture.dto.chatsession.ResponseChatSession;
 import com.smartfurniture.dto.chatsession.ResponseStaffChatState;
+import com.smartfurniture.dto.common.ResponsePage;
 import com.smartfurniture.entity.ChatMessage;
 import com.smartfurniture.entity.ChatSession;
 import com.smartfurniture.entity.Staff;
@@ -23,6 +25,8 @@ import com.smartfurniture.security.CurrentUser;
 import com.smartfurniture.security.UserRole;
 import com.smartfurniture.websocket.ChatNotifier;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Limit;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -47,6 +51,9 @@ public class ChatService {
     private static final Duration OFFER_TIME = Duration.ofSeconds(15);
     /** Khách chờ quá thời gian này thì báo không có người nhận. */
     private static final Duration MAX_WAIT = Duration.ofMinutes(2);
+    private static final int PAGE_SIZE = 20;
+    /** Số tin cũ khách xem lại được trong khung chat. */
+    private static final int CUSTOMER_HISTORY_SIZE = 200;
     private static final List<ChatSessionStatus> OPEN_STATUSES =
             List.of(ChatSessionStatus.WAITING, ChatSessionStatus.ACTIVE);
 
@@ -91,6 +98,29 @@ public class ChatService {
     /** Phiên đang mở của khách, để trống nếu không có. */
     public Optional<ResponseChatSession> getCurrent(Long customerId) {
         return transaction.execute(status -> findOpenSession(customerId).map(this::toResponse));
+    }
+
+    /** Tin nhắn trong mọi cuộc chat của khách, để khung chat vẫn giữ nội dung sau khi kết thúc. */
+    public List<ResponseChatMessage> getHistory(Long customerId) {
+        return transaction.execute(status -> chatMessageRepository
+                .findLatestByCustomer(customerId, Limit.of(CUSTOMER_HISTORY_SIZE)).reversed().stream()
+                .map(this::toResponse).toList());
+    }
+
+    // ----- Lịch sử chat của nhân viên -----
+
+    /** Để trống staffId nếu xem của mọi nhân viên. */
+    public ResponsePage<ResponseChatSession> search(Long staffId, RequestSearchChat filter, int page) {
+        return transaction.execute(status -> ResponsePage.from(chatSessionRepository.search(staffId,
+                ProductService.blankToNull(filter.customer()),
+                filter.fromDate() == null ? null : filter.fromDate().atStartOfDay(),
+                filter.toDate() == null ? null : filter.toDate().plusDays(1).atStartOfDay(),
+                PageRequest.of(page, PAGE_SIZE)).map(this::toResponse)));
+    }
+
+    /** Quản trị viên xem được mọi cuộc chat. */
+    public List<ResponseChatMessage> getMessagesForAdmin(Long sessionId) {
+        return transaction.execute(status -> toMessages(findSession(sessionId)));
     }
 
     // ----- Nhân viên -----
@@ -156,10 +186,7 @@ public class ChatService {
     // ----- Cả hai bên -----
 
     public List<ResponseChatMessage> getMessages(Long sessionId, CurrentUser user) {
-        return transaction.execute(status -> {
-            findOwnSession(sessionId, user);
-            return chatMessageRepository.findBySessionIdOrderById(sessionId).stream().map(this::toResponse).toList();
-        });
+        return transaction.execute(status -> toMessages(findOwnSession(sessionId, user)));
     }
 
     public ResponseChatMessage sendMessage(Long sessionId, CurrentUser user, String content) {
@@ -339,6 +366,10 @@ public class ChatService {
                 session.getStaff() == null ? null : session.getStaff().getFullName(),
                 productId(session), packageId(session), itemName(session),
                 session.getCreatedAt(), session.getAcceptedAt(), session.getClosedAt());
+    }
+
+    private List<ResponseChatMessage> toMessages(ChatSession session) {
+        return chatMessageRepository.findBySessionIdOrderById(session.getId()).stream().map(this::toResponse).toList();
     }
 
     private ResponseChatMessage toResponse(ChatMessage message) {

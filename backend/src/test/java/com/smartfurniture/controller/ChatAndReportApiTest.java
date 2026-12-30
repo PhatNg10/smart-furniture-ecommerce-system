@@ -72,7 +72,7 @@ class ChatAndReportApiTest extends ApiTest {
         assertTrue(next(customerEvents).contains("MISSED"));
 
         insertStaff("nhanvien2", "STAFF");
-        Cookie staff2 = login("/api/staff/auth/login", "nhanvien2");
+        Cookie staff2 = login("/api/auth/login", "nhanvien2");
         BlockingQueue<String> events = connect(staff);
         BlockingQueue<String> events2 = connect(staff2);
         post("/api/staff/chat/online", staff, null).andExpect(status().isNoContent());
@@ -103,6 +103,23 @@ class ChatAndReportApiTest extends ApiTest {
         post("/api/customer/chat/" + session + "/close", customer, null).andExpect(status().isNoContent());
         read("/api/customer/chat/current", customer).andExpect(status().isNoContent());
         post(path + "/messages", staff2, "{\"content\": \"a\"}").andExpect(status().isConflict());
+
+        // Kết thúc rồi vẫn xem lại được: khách thấy cả câu hỏi bị lỡ lúc đầu, nhân viên chỉ thấy cuộc mình tiếp
+        read("/api/customer/chat/messages", customer).andExpect(jsonPath("$.length()").value(4))
+                .andExpect(jsonPath("$[3].content").value("Cảm ơn"));
+        read("/api/staff/chat/history", staff2).andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].status").value("CLOSED"));
+        read("/api/staff/chat/history", staff).andExpect(jsonPath("$.totalElements").value(0));
+        String today = LocalDate.now().toString();
+        String chats = "/api/admin/chats";
+        long staffId = jdbc.queryForObject("select id from staff where username = 'nhanvien2'", Long.class);
+        read(chats + "?customer=khach&staffId=" + staffId + "&fromDate=" + today + "&toDate=" + today, admin)
+                .andExpect(jsonPath("$.totalElements").value(1)).andExpect(jsonPath("$.content[0].id").value(session));
+        read(chats + "?customer=nguoila", admin).andExpect(jsonPath("$.totalElements").value(0));
+        read(chats + "?staffId=" + (staffId + 1), admin).andExpect(jsonPath("$.totalElements").value(0));
+        read(chats + "?toDate=" + LocalDate.now().minusDays(1), admin).andExpect(jsonPath("$.totalElements").value(0));
+        read(chats + "/" + session + "/messages", admin).andExpect(jsonPath("$.length()").value(3));
+        read(chats, staff2).andExpect(status().isForbidden());
         read("/api/staff/chat", admin).andExpect(status().isForbidden());
     }
 
@@ -242,6 +259,8 @@ class ChatAndReportApiTest extends ApiTest {
         for (String name : new String[]{"funnel", "consulted-items", "average-order-value", "customer-locations"}) {
             read(reports + name + range, admin).andExpect(status().isOk());
         }
+        read(reports + "revenue?fromDate=2020-01-01&toDate=2024-12-31", admin).andExpect(status().isOk());
+        read(reports + "revenue?fromDate=2020-01-01&toDate=2025-02-01", admin).andExpect(status().isBadRequest());
         read(reports + "campaigns" + range + "&productType=BED", admin).andExpect(jsonPath("$[0].orderCount").value(0));
         int campaignId = jdbc.queryForObject("select id from campaign", Integer.class);
         read(reports + "orders" + range + "&channel=FACEBOOK&productType=SOFA&campaignId=" + campaignId, admin)
@@ -251,6 +270,19 @@ class ChatAndReportApiTest extends ApiTest {
         for (String filter : new String[]{"&channel=EMAIL", "&productType=BED", "&campaignId=0", "&apartmentType=STUDIO"}) {
             read(reports + "orders" + range + filter, admin).andExpect(jsonPath("$.totalElements").value(0));
         }
+        // Một lượt truy cập có mua trong 20 lượt đến từ Facebook, thêm một lượt khách tự vào
+        post("/api/events", null, "{\"sessionId\": \"x\", \"eventName\": \"PAGE_VIEW\", \"pageUrl\": \"http://shop/a\", "
+                + "\"referrer\": \"http://shop/b\"}").andExpect(status().isNoContent());
+        read(reports + "traffic" + range, admin).andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].source").value("DIRECT"))
+                .andExpect(jsonPath("$[1].source").value("FACEBOOK"))
+                .andExpect(jsonPath("$[1].visitCount").value(20)).andExpect(jsonPath("$[1].cartCount").value(1))
+                .andExpect(jsonPath("$[1].purchaseCount").value(1)).andExpect(jsonPath("$[1].orderCount").value(1))
+                .andExpect(jsonPath("$[1].revenue").value(2_000_000));
+        read(reports + "traffic" + range + "&channel=EMAIL", admin).andExpect(jsonPath("$.length()").value(0));
+        read("/api/admin/payment-results?days=7", admin).andExpect(jsonPath("$.length()").value(7))
+                .andExpect(jsonPath("$[6].errorCount").value(0));
+        read(reports + "traffic" + range, staff).andExpect(status().isForbidden());
         read(reports + "orders" + range, staff).andExpect(status().isForbidden());
         read(reports + "revenue", admin).andExpect(status().isBadRequest());
         read(reports + "revenue" + range, staff).andExpect(status().isForbidden());

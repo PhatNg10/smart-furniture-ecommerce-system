@@ -23,6 +23,14 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
             """)
     Page<AuditLog> search(String action, LocalDateTime fromTime, LocalDateTime toTime, Pageable pageable);
 
+    // Số lần xảy ra một loại thao tác trong từng ngày
+    @Query("""
+            select cast(a.createdAt as LocalDate), count(a) from AuditLog a
+            where a.action = :action and a.createdAt >= :fromTime and a.createdAt < :toTime
+            group by cast(a.createdAt as LocalDate)
+            """)
+    List<Object[]> countByDate(String action, LocalDateTime fromTime, LocalDateTime toTime);
+
     // Những địa chỉ IP đăng nhập sai nhiều lần. action là tên thao tác đăng nhập sai trong nhật ký
     @Query("""
             select new com.smartfurniture.dto.report.ResponseSafetyAlert(

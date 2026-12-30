@@ -11,6 +11,7 @@ public record ResponseVoucher(
         ResponseVoucherPolicy policy,
         Integer campaignId,
         String campaignName,
+        Integer discountPercent,
         LocalDateTime startAt,
         LocalDateTime endAt,
         Integer usageLimit,

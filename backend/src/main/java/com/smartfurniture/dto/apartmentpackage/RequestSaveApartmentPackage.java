@@ -1,18 +1,15 @@
 package com.smartfurniture.dto.apartmentpackage;
 
 import com.smartfurniture.entity.enums.ApartmentType;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
-import java.util.List;
 
-/** Thông tin quản trị viên nhập khi thêm hoặc sửa gói căn hộ, gồm cả các phòng trong gói. */
+/** Thông tin quản trị viên nhập khi thêm hoặc sửa gói căn hộ. Các phòng được lưu riêng ở trang sắp phòng mẫu. */
 public record RequestSaveApartmentPackage(
         @NotBlank
         @Size(max = 200)
@@ -37,9 +34,6 @@ public record RequestSaveApartmentPackage(
 
         @NotBlank
         @Size(max = 255)
-        String imageUrl,
-
-        @NotEmpty
-        List<@NotNull @Valid RequestPackageRoom> rooms
+        String imageUrl
 ) {
 }

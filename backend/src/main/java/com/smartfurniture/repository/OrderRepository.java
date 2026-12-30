@@ -79,27 +79,19 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @Query("""
             select count(o) > 0 from Order o join o.items i
             where o.customer.id = :customerId and o.status = COMPLETED
-              and (i.product.id = :productId
-                   or exists (select 1 from RoomItem r
-                              where r.room.apartmentPackage = i.apartmentPackage and r.product.id = :productId))
+              and i.product.id = :productId
             """)
     boolean hasPurchased(Long customerId, Long productId);
 
-    // Gói này có nằm trong đơn nào chưa kết thúc không
-    @Query("""
-            select count(o) > 0 from Order o join o.items i
-            where i.apartmentPackage.id = :packageId
-              and o.status in (PENDING_PAYMENT, DEPOSITED, CONFIRMED, DELIVERING)
-            """)
-    boolean hasOpenOrderWithPackage(Integer packageId);
-
-    // Doanh thu theo ngày của các đơn hoàn tất, không gồm phí vận chuyển
+    // Doanh thu theo ngày của các đơn hoàn tất, không gồm phí vận chuyển.
+    // Lọc theo loại sản phẩm thì chỉ tính hàng mua lẻ, vì món trong gói không có giá riêng
     @Query("""
             select new com.smartfurniture.dto.report.ResponseRevenueByDate(
                 cast(o.completedAt as LocalDate), count(distinct o.id), sum(i.lineTotal))
             from Order o join o.items i left join i.product p
             where o.status = COMPLETED and o.completedAt >= :fromTime and o.completedAt < :toTime
               and (:productType is null or p.type = :productType)
+              and i.lineTotal is not null
               and (:channel is null or exists (
                     select 1 from EventLog e join Campaign c on c.utmCampaign = e.utmCampaign
                     where e.order = o and e.eventName = PURCHASE and c.channel = :channel))
@@ -132,7 +124,8 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             from Order o
             where o.status = COMPLETED and o.completedAt >= :fromTime and o.completedAt < :toTime
               and (:productType is null or exists (
-                    select 1 from OrderItem i where i.order = o and i.product.type = :productType))
+                    select 1 from OrderItem i where i.order = o and i.product.type = :productType
+                          and i.apartmentPackage is null))
               and (:channel is null or exists (
                     select 1 from EventLog e join Campaign c on c.utmCampaign = e.utmCampaign
                     where e.order = o and e.eventName = PURCHASE and c.channel = :channel))
@@ -146,7 +139,8 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             select o from Order o
             where o.status = COMPLETED and o.completedAt >= :fromTime and o.completedAt < :toTime
               and (:productType is null or exists (
-                    select 1 from OrderItem i where i.order = o and i.product.type = :productType))
+                    select 1 from OrderItem i where i.order = o and i.product.type = :productType
+                          and i.apartmentPackage is null))
               and (:apartmentType is null or exists (
                     select 1 from OrderItem i where i.order = o and i.apartmentPackage.apartmentType = :apartmentType))
               and (:channel is null or exists (

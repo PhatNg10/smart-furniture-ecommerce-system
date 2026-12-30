@@ -8,7 +8,6 @@ import java.math.BigDecimal;
 public record ResponseVoucherPolicy(
         Integer id,
         String name,
-        Integer discountPercent,
         BigDecimal minOrderValue,
         BigDecimal maxDiscountAmount,
         ProductType productType

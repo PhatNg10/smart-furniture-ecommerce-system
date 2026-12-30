@@ -4,6 +4,7 @@ setlocal
 title Website noi that
 set "DRIVE="
 set "MADE="
+set "SEPAY="
 cd /d "%~dp0"
 
 if not exist "backend\mvnw.cmd" goto wrong_folder
@@ -46,6 +47,7 @@ for %%d in (S T U V W X Y Z R Q P O) do if not defined DRIVE call :map_drive %%d
 if not defined DRIVE goto no_drive
 
 :run
+call :start_sepay
 echo Dang khoi dong, lan dau co the mat vai phut de tai thu vien.
 echo Trinh duyet se tu mo khi website san sang.
 echo Muon tat website: bam Ctrl+C hoac dong cua so nay.
@@ -54,6 +56,7 @@ start "" /b powershell -NoProfile -Command "for ($i = 0; $i -lt 300; $i++) { try
 cd /d "%DRIVE%\backend"
 call mvnw.cmd spring-boot:run
 cd /d "%~dp0"
+if defined SEPAY call :stop_sepay
 if defined MADE subst %DRIVE% /d >nul 2>&1
 echo.
 echo Website da dung. Neu vua mo da dung thi doc dong co chu ERROR o phia tren.
@@ -63,6 +66,36 @@ goto end
 :check_port
 powershell -NoProfile -Command "try { (New-Object Net.Sockets.TcpClient('%1', %2)).Close(); exit 0 } catch { exit 1 }"
 exit /b %errorlevel%
+
+rem Nhan thong bao co tien tu SePay Test mode. Chua cai SePay CLI thi bo qua, website van chay
+:start_sepay
+set "PATH=%PATH%;%LOCALAPPDATA%\Programs\sepay"
+set "FOUND="
+for %%s in (sepay.exe sepay.cmd) do if not "%%~$PATH:s"=="" set "FOUND=1"
+if not defined FOUND goto no_sepay
+call sepay auth status >nul 2>&1
+if not errorlevel 1 goto listen_sepay
+echo Chua dang nhap SePay, hay xac nhan tren trinh duyet.
+call sepay login
+if errorlevel 1 goto no_login
+:listen_sepay
+set "SEPAY=1"
+call :stop_sepay
+if not exist "backend\logs" mkdir "backend\logs"
+start "" /b cmd /c "sepay webhook listen --forward localhost:8080/api/webhooks/sepay --no-input >backend\logs\sepay.log 2>&1 <nul"
+echo Da bat nhan thong bao SePay, ket qua ghi o backend\logs\sepay.log
+exit /b
+:no_sepay
+echo Chua cai SePay CLI nen don hang khong tu nhan thong bao tu SePay Test mode.
+exit /b
+:no_login
+echo Chua dang nhap duoc SePay, website van chay nhung khong nhan thong bao thanh toan.
+exit /b
+
+rem Chi tat lenh nhan thong bao cua website nay
+:stop_sepay
+powershell -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.Name -in 'sepay.exe','node.exe' -and $_.CommandLine -like '*webhook*listen*localhost:8080/api/webhooks/sepay*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }" >nul 2>&1
+exit /b
 
 :map_drive
 if exist %1\ exit /b

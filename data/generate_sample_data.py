@@ -15,6 +15,8 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
+from chat_samples import chat_messages
+
 FOLDER = Path(__file__).parent
 NOW = datetime.now().replace(microsecond=0)
 TODAY = NOW.date()
@@ -110,10 +112,6 @@ CAMPAIGNS = [
 POSITIVE_COMMENTS = ["Chắc chắn, đúng mô tả.", "Màu đẹp hơn trong ảnh.", "Đội lắp đến đúng giờ, làm gọn gàng.", "Vừa khít góc phòng.",
                      "Dùng một tháng vẫn tốt.", "Giá hợp lý so với chất lượng.", None, None]
 NEGATIVE_COMMENTS = ["Màu hơi khác ảnh.", "Có vết xước nhỏ ở chân.", "Giao trễ hơn giờ hẹn.", "Hơi nhỏ so với tưởng tượng.", None]
-QUESTIONS = ["Sản phẩm này còn hàng không ạ?", "Phòng 15 m2 đặt vừa không?", "Có thể giao cuối tuần này không?",
-             "Bảo quản chất liệu này thế nào?", "Mua cả gói thì có được đổi màu không?", "Phí lắp đặt tính sao vậy?"]
-ANSWERS = ["Dạ còn hàng ạ, bên em giao và lắp trong tuần.", "Dạ đặt vừa ạ, còn lối đi khoảng 80 cm.",
-           "Dạ phí lắp đã nằm trong giá, chỉ tính thêm phí vận chuyển ạ."]
 
 
 def sql_value(value):
@@ -126,6 +124,17 @@ def sql_value(value):
     if isinstance(value, dict):
         value = json.dumps(value, ensure_ascii=False)
     return "'" + str(value).replace("\\", "\\\\").replace("'", "''") + "'"
+
+
+PACKAGE_PRODUCTS_SQL = """
+-- Ghi từng món trong gói cho các đơn mua gói
+INSERT INTO order_item (order_id, product_id, package_id, quantity, unit_price, discount_percent, voucher_discount, line_total)
+SELECT i.order_id, r.product_id, i.package_id, SUM(r.quantity) * i.quantity, NULL, NULL, NULL, NULL
+FROM order_item i
+JOIN package_room p ON p.package_id = i.package_id
+JOIN room_item r ON r.room_id = p.id
+GROUP BY i.id, i.order_id, i.package_id, i.quantity, r.product_id;
+"""
 
 
 class Tables:
@@ -153,6 +162,8 @@ class Tables:
                         # Lịch của những ngày tới có thể đã được hệ thống tạo sẵn
                         file.write("\nON DUPLICATE KEY UPDATE order_id = VALUES(order_id)")
                     file.write(";\n")
+                if table == "order_item":
+                    file.write(PACKAGE_PRODUCTS_SQL)
             file.write("\nCOMMIT;\n")
 
 
@@ -275,17 +286,18 @@ def create_promotions(products):
     package_end = datetime.combine(TODAY + timedelta(days=10), time(0, 0))
     tables.add("sale_package", package_id=3, discount_percent=5, start_at=package_start, end_at=package_end)
 
-    policies = [("Giảm 5% cho mọi đơn", 5, 0, 1_000_000, None), ("Giảm 10% đơn từ 20 triệu", 10, 20_000_000, 3_000_000, None),
-                ("Giảm 15% đèn trang trí", 15, 1_000_000, None, "LAMP")]
-    for number, (name, percent, minimum, maximum, kind) in enumerate(policies, start=1):
-        tables.add("voucher_policy", id=number, name=name, discount_percent=percent, min_order_value=minimum,
+    policies = [("Mọi đơn, giảm tối đa 1 triệu", 0, 1_000_000, None), ("Đơn từ 20 triệu, giảm tối đa 3 triệu", 20_000_000, 3_000_000, None),
+                ("Đèn, đơn từ 1 triệu", 1_000_000, None, "LAMP")]
+    for number, (name, minimum, maximum, kind) in enumerate(policies, start=1):
+        tables.add("voucher_policy", id=number, name=name, min_order_value=minimum,
                    max_discount_amount=maximum, product_type=kind)
     vouchers = []
-    for number, (code, policy, campaign, first_day, last_day) in enumerate(
-            [("CHAOBAN", 1, None, DAYS, -60), ("NAMHOC10", 2, 3, 115, 80), ("DONTET10", 2, 6, 30, -15), ("DEN15", 3, None, 60, -30)],
+    for number, (code, policy, campaign, percent, first_day, last_day) in enumerate(
+            [("CHAOBAN", 1, None, 5, DAYS, -60), ("NAMHOC10", 2, 3, 10, 115, 80), ("DONTET10", 2, 6, 10, 30, -15),
+             ("DEN15", 3, None, 15, 60, -30)],
             start=1):
         vouchers.append(tables.add(
-            "voucher", id=number, code=code, policy_id=policy, campaign_id=campaign,
+            "voucher", id=number, code=code, policy_id=policy, campaign_id=campaign, discount_percent=percent,
             start_at=datetime.combine(TODAY - timedelta(days=first_day), time(0, 0)),
             end_at=datetime.combine(TODAY - timedelta(days=last_day), time(0, 0)),
             usage_limit=200, used_count=0, is_active=True))
@@ -339,7 +351,8 @@ def calculate_lines(chosen, sales, voucher, policy, moment):
                       "voucher": 0, "total": round_half_up(price * (100 - sale) / 100) * quantity})
     if voucher is None:
         return lines, False
-    _, percent, minimum, maximum, kind = policy
+    _, minimum, maximum, kind = policy
+    percent = voucher["discount_percent"]
     in_scope = [line for line in lines if kind is None or (line["product"] and line["product"]["type"] == kind)]
     if sum(line["total"] for line in lines) < minimum or not in_scope:
         return lines, False
@@ -579,16 +592,14 @@ def create_chats(products, packages, staff, customers):
         about = pick(["product", "package", None], [60, 25, 15])
         accepted = None if missed else created + timedelta(seconds=rng.randint(4, 40))
         closed = created + timedelta(minutes=2) if missed else accepted + timedelta(minutes=rng.randint(3, 15))
-        tables.add("chat_session", id=session_id, customer_id=customer, staff_id=None if missed else rng.choice(staff)["id"],
-                   product_id=rng.choice(products)["id"] if about == "product" else None,
-                   package_id=rng.choice(packages)["id"] if about == "package" else None,
-                   status="MISSED" if missed else "CLOSED", created_at=created, accepted_at=accepted, closed_at=closed)
-        tables.add("chat_message", session_id=session_id, sender="CUSTOMER", content=rng.choice(QUESTIONS), created_at=created)
-        if not missed:
-            tables.add("chat_message", session_id=session_id, sender="STAFF", content=rng.choice(ANSWERS),
-                       created_at=accepted + timedelta(seconds=40))
-            tables.add("chat_message", session_id=session_id, sender="CUSTOMER", content="Cảm ơn shop.",
-                       created_at=accepted + timedelta(seconds=90))
+        product = rng.choice(products) if about == "product" else None
+        package = rng.choice(packages) if about == "package" else None
+        session = tables.add("chat_session", id=session_id, customer_id=customer, staff_id=None if missed else rng.choice(staff)["id"],
+                             product_id=product and product["id"], package_id=package and package["id"],
+                             status="MISSED" if missed else "CLOSED", created_at=created, accepted_at=accepted, closed_at=closed)
+        rooms = [room for room in tables.rows["package_room"] if package and room["package_id"] == package["id"]]
+        for message in chat_messages(session, product, package, rooms, shipping_fee):
+            tables.add("chat_message", **message)
 
 
 def create_safety_data(customers, staff, campaigns):

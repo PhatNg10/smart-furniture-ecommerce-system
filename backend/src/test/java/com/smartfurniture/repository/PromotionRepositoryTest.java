@@ -43,8 +43,8 @@ class PromotionRepositoryTest extends RepositoryTest {
 
         assertEquals(1, saleProductRepository.findRunning(List.of(sofa.getId()), NOW).size());
         assertEquals(0, saleProductRepository.findRunning(List.of(sofa.getId()), NOW.plusDays(2)).size());
-        assertTrue(saleProductRepository.existsOverlap(sofa.getId(), NOW, NOW.plusDays(9)));
-        assertFalse(saleProductRepository.existsOverlap(sofa.getId(), NOW.plusDays(2), NOW.plusDays(9)));
+        assertFalse(saleProductRepository.findOverlap(sofa.getId(), NOW, NOW.plusDays(9)).isEmpty());
+        assertTrue(saleProductRepository.findOverlap(sofa.getId(), NOW.plusDays(2), NOW.plusDays(9)).isEmpty());
     }
 
     @Test
@@ -60,8 +60,8 @@ class PromotionRepositoryTest extends RepositoryTest {
         em.persist(sale);
 
         assertEquals(1, salePackageRepository.findRunning(List.of(a.getId()), NOW).size());
-        assertTrue(salePackageRepository.existsOverlap(a.getId(), NOW, NOW.plusDays(9)));
-        assertFalse(salePackageRepository.existsOverlap(a.getId(), NOW.plusDays(2), NOW.plusDays(9)));
+        assertFalse(salePackageRepository.findOverlap(a.getId(), NOW, NOW.plusDays(9)).isEmpty());
+        assertTrue(salePackageRepository.findOverlap(a.getId(), NOW.plusDays(2), NOW.plusDays(9)).isEmpty());
     }
 
     @Test
@@ -69,23 +69,25 @@ class PromotionRepositoryTest extends RepositoryTest {
     void voucherUsage() {
         VoucherPolicy policy = new VoucherPolicy();
         policy.setName("Giảm 5%");
-        policy.setDiscountPercent(5);
         policy.setMinOrderValue(money(0));
         em.persist(policy);
         Voucher voucher = new Voucher();
         voucher.setCode("TET2027");
         voucher.setPolicy(policy);
+        voucher.setDiscountPercent(5);
         voucher.setStartAt(NOW);
         voucher.setEndAt(NOW.plusDays(9));
         voucher.setUsageLimit(1);
         em.persist(voucher);
         Integer id = voucher.getId();
 
-        assertTrue(voucherRepository.existsByCode("TET2027"));
+        assertTrue(voucherRepository.existsActive("TET2027", NOW, 0));
+        assertFalse(voucherRepository.existsActive("TET2027", NOW.plusDays(10), 0));
+        assertFalse(voucherRepository.existsActive("TET2027", NOW, id));
         assertEquals(1, voucherRepository.useOnce(id));
         assertEquals(0, voucherRepository.useOnce(id));
         assertEquals(1, voucherRepository.giveBackOnce(id));
         assertEquals(0, voucherRepository.giveBackOnce(id));
-        assertEquals(5, voucherRepository.findByCode("TET2027").orElseThrow().getPolicy().getDiscountPercent());
+        assertEquals(5, voucherRepository.findByCodeOrderByIdDesc("TET2027").getFirst().getDiscountPercent());
     }
 }

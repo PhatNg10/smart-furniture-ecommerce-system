@@ -22,6 +22,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import java.nio.charset.StandardCharsets;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -29,6 +30,7 @@ import java.util.Set;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.smartfurniture.service.LoginLimitService;
 
 /**
@@ -78,8 +80,8 @@ abstract class ApiTest {
         insertStaff("quantri", "ADMIN");
         csrf = mvc.perform(get("/api/auth/me")).andReturn().getResponse().getCookie("XSRF-TOKEN");
         customer = login("/api/auth/login", "khach");
-        staff = login("/api/staff/auth/login", "nhanvien");
-        admin = login("/api/staff/auth/login", "quantri");
+        staff = login("/api/auth/login", "nhanvien");
+        admin = login("/api/auth/login", "quantri");
     }
 
     @AfterEach
@@ -178,15 +180,28 @@ abstract class ApiTest {
 
     long createPackage(String name, long price, long productId, int quantity) throws Exception {
         String url = json(upload("/api/admin/files/images", admin, image("file")), "$.url");
-        return id(post("/api/admin/packages", admin, packageForm(name, price, url, productId, quantity)));
+        long id = id(post("/api/admin/packages", admin, packageForm(name, price, url)));
+        send(HttpMethod.PUT, "/api/admin/packages/" + id + "/rooms", admin, roomForm(null, productId, quantity))
+                .andExpect(status().isOk());
+        send(HttpMethod.PATCH, "/api/admin/packages/" + id + "/active", admin, "{\"active\": true}")
+                .andExpect(status().isOk());
+        return id;
     }
 
-    static String packageForm(String name, long price, String imageUrl, long productId, int quantity) {
+    static String packageForm(String name, long price, String imageUrl) {
         return """
                 {"name": "%s", "apartmentType": "ONE_BEDROOM", "areaM2": 50, "packagePrice": %d, "description": "Mô tả",
-                 "imageUrl": "%s", "rooms": [{"name": "Phòng khách", "lengthCm": 400, "widthCm": 300, "heightCm": 280,
-                 "items": [{"productId": %d, "quantity": %d}]}]}
-                """.formatted(name, price, imageUrl, productId, quantity);
+                 "imageUrl": "%s"}
+                """.formatted(name, price, imageUrl);
+    }
+
+    // Một phòng khách, trong đó có quantity món giống nhau
+    static String roomForm(Integer roomId, long productId, int quantity) {
+        String placement = "{\"productId\": %d, \"x\": -1.25, \"z\": 0.5, \"turn\": 1}".formatted(productId);
+        return """
+                {"rooms": [{"id": %d, "name": "Phòng khách", "lengthCm": 400, "widthCm": 300, "heightCm": 280,
+                 "layout": [%s]}]}
+                """.formatted(roomId, String.join(",", Collections.nCopies(quantity, placement)));
     }
 
     void addToCart(Cookie session, long productId, int quantity) throws Exception {

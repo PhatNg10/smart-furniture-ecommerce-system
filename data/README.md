@@ -4,7 +4,9 @@
 |---|---|
 | `products.csv` | 80 sản phẩm: mã Amazon, tên, chất liệu, màu, kích thước, giá |
 | `generate_sample_data.py` | Sinh toàn bộ dữ liệu mô phỏng 5 tháng, ghi ra `sample_data.sql` |
+| `chat_samples.py` | Kịch bản các cuộc chat mẫu, `generate_sample_data.py` dùng file này |
 | `sample_data.sql` | Kết quả của script trên, nạp thẳng vào MySQL được |
+| `update_sample_chat.sql` | Chỉ thay nội dung chat mẫu, dành cho cơ sở dữ liệu đã nạp dữ liệu mẫu từ bản `sample_data.sql` ngày 29/12/2026 |
 | `simulate_payment.py` | Giả lập SePay báo có tiền vào, để thử thanh toán trên máy |
 
 Các script chỉ cần Python 3, không phải cài thêm thư viện.
@@ -35,6 +37,8 @@ Mật khẩu chung là `matkhau123`: khách hàng `khach1` đến `khach160`, nh
 ```bash
 python data/simulate_payment.py <mã đơn> <số tiền>
 ```
+
+Nếu có điền `SEPAY_DEMO_AMOUNT` thì mọi mã QR đều dùng số tiền đó, và `<số tiền>` cũng là số đó. Đơn hàng vẫn ghi nhận đủ số tiền thật.
 
 ## Nguồn dữ liệu
 
