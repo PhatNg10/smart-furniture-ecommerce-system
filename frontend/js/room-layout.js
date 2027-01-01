@@ -29,6 +29,12 @@ export function clampOnWall(item, room) {
   item.y = room.height / 2 + clamp(item.y - room.height / 2, Math.max((room.height - size.y) / 2, 0));
 }
 
+// Món đặt sàn nằm gọn trong phòng, món lớn hơn phòng thì ở giữa
+export function clampOnFloor(item, room) {
+  const area = footprint(item);
+  return { x: clamp(item.x, Math.max((room.length - area.x) / 2, 0)), z: clamp(item.z, Math.max((room.width - area.z) / 2, 0)) };
+}
+
 const overlaps = (a, b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 - .001 && Math.abs(a.z - b.z) < (a.d + b.d) / 2 - .001;
 const rectOf = item => { const area = footprint(item); return { x: item.x, z: item.z, w: area.x, d: area.z }; };
 
@@ -57,6 +63,49 @@ export function hang(item, others, room, walls = [0, 1, 3, 2]) {
   }
   Object.assign(item, { wall: 0, along: 0, y: 1.55 });
   clampOnWall(item, room);
+}
+
+// Tìm chỗ trống đầu tiên, không còn chỗ thì đặt giữa phòng
+export function findPlace(item, others, room) {
+  if (isWallItem(item.product)) { hang(item, others, room); return; }
+  const used = others.filter(other => !isWallItem(other.product)).map(rectOf);
+  for (const turn of [0, 1]) {
+    item.turn = turn;
+    const area = footprint(item);
+    for (let z = -room.width / 2 + area.z / 2; z <= room.width / 2 - area.z / 2 + .001; z += .25) {
+      for (let x = -room.length / 2 + area.x / 2; x <= room.length / 2 - area.x / 2 + .001; x += .25) {
+        Object.assign(item, { x, z });
+        if (!used.some(other => overlaps(rectOf(item), other))) return;
+      }
+    }
+  }
+  Object.assign(item, { x: 0, z: 0, turn: 0 });
+}
+
+/* ----- Phòng mẫu do quản trị viên sắp ----- */
+
+const round = value => Math.round(value * 1000) / 1000;
+
+export const toLayout = items => items.map(item => isWallItem(item.product)
+  ? { productId: item.product.id, wall: item.wall, along: round(item.along), y: round(item.y) }
+  : { productId: item.product.id, x: round(item.x), z: round(item.z), turn: item.turn });
+
+// Đặt đồ theo cách đã lưu, chưa lưu lần nào thì tự sắp. Món mới thêm vào gói sau khi lưu thì tìm chỗ trống
+export function applyLayout(items, layout, room) {
+  if (!layout?.length) { arrange(items, room); return; }
+  const saved = [...layout];
+  const done = [];
+  const added = [];
+  items.forEach(item => {
+    const onWall = isWallItem(item.product);
+    const index = saved.findIndex(place => place.productId === item.product.id && (onWall ? place.wall : place.turn) != null);
+    if (index < 0) { added.push(item); return; }
+    const { x, z, turn, wall, along, y } = saved.splice(index, 1)[0];
+    if (onWall) { Object.assign(item, { wall, along, y }); clampOnWall(item, room); }
+    else { Object.assign(item, { x, z, turn }); Object.assign(item, clampOnFloor(item, room)); }
+    done.push(item);
+  });
+  added.forEach(item => { findPlace(item, done, room); done.push(item); });
 }
 
 /* ----- Tự sắp phòng mẫu ----- */

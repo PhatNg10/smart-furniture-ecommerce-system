@@ -51,11 +51,11 @@
               <div class="col-md-6"><label class="form-label" for="wardCode">Phường, xã</label><select id="wardCode" name="wardCode" class="form-select" disabled><option value="">Chọn phường, xã</option></select></div>
               <div class="col-12"><label class="form-label" for="addressText">Số nhà, tên đường</label><input id="addressText" name="addressText" class="form-control" maxlength="255" /></div>
               <div class="col-12">
-                <div class="d-flex justify-content-between align-items-center gap-3 mb-2"><p id="mapHint" class="small mb-0" role="status">Bấm vào bản đồ để ghim đúng nhà nhận hàng.</p>
+                <div class="d-flex justify-content-between align-items-center gap-3 mb-2"><p id="mapHint" class="small mb-0" role="status">Nhập xong địa chỉ thì bản đồ tự ghim, hoặc bấm vào bản đồ để ghim đúng nhà.</p>
                   <button type="button" id="locateBtn" class="btn btn-sm btn-outline-custom text-nowrap">Vị trí hiện tại</button></div>
                 <div id="map"></div>
               </div>
-              <div class="col-md-6"><label class="form-label" for="installDate">Ngày lắp</label><select id="installDate" name="installDate" class="form-select"></select></div>
+              <div class="col-md-6"><label class="form-label" for="installDate">Ngày lắp</label><input id="installDate" name="installDate" class="form-control" /></div>
               <div class="col-md-6"><label class="form-label" for="note">Lời dặn</label><input id="note" name="note" class="form-control" maxlength="255" /></div>
               <div class="col-md-6"><label class="form-label" for="receiverName">Người nhận, nếu khác khách đặt</label><input id="receiverName" name="receiverName" class="form-control" maxlength="100" /></div>
               <div class="col-md-6"><label class="form-label" for="receiverPhone">Số điện thoại người nhận</label><input id="receiverPhone" name="receiverPhone" type="tel" class="form-control" maxlength="10" /></div>
@@ -87,6 +87,7 @@
     <script src="../js/ui.js"></script>
     <script src="../js/staff-common.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="../js/date-picker.js"></script>
     <script src="../js/delivery-form.js"></script>
     <script src="../js/staff/create-order.js"></script>
   </body>

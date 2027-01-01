@@ -24,43 +24,6 @@
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
       } }
     </script>
-
-    <style>
-      .sample-rooms { display: grid; gap: 8px; }
-      .sample-rooms a { padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; font-size: .84rem; font-weight: 700; }
-      .sample-rooms a[aria-current] { border-color: var(--primary); background: var(--primary); color: #fff; }
-      .placed-list .wall-note { color: var(--muted); white-space: nowrap; }
-      .planner-section { padding: 50px 0 100px; }
-      .planner-layout { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 24px; align-items: start; }
-      .planner-panel { padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--white); }
-      .planner-panel h2 { margin: 0 0 12px; font-family: "Manrope", sans-serif; font-size: .95rem; font-weight: 800; letter-spacing: 0; }
-      .planner-size { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 22px; }
-      .planner-size label { color: var(--muted); font-size: .76rem; font-weight: 700; }
-      .planner-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
-      .planner-tools span { flex: 1; min-width: 220px; color: var(--muted); }
-      .planner-tools .btn, #roomToCart { padding: 9px 16px; }
-      #roomView { height: 560px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #f5f1eb; }
-      #roomView canvas { display: block; touch-action: none; cursor: grab; }
-      .room-catalog, .placed-list { margin: 0; padding: 0; list-style: none; }
-      .room-catalog { max-height: 470px; overflow-y: auto; }
-      .room-catalog li { display: flex; align-items: center; gap: 10px; padding: 9px 4px; border-bottom: 1px solid var(--line); cursor: grab; }
-      .room-catalog li.full { cursor: default; opacity: .5; }
-      .room-catalog img { flex: 0 0 auto; width: 46px; height: 46px; object-fit: contain; }
-      .room-catalog div { flex: 1; min-width: 0; font-size: .8rem; line-height: 1.4; }
-      .room-catalog div span { display: block; color: var(--muted); font-size: .72rem; }
-      .room-catalog button { flex: 0 0 auto; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 800; }
-      .placed-list li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--line); font-size: .86rem; }
-      .placed-list li.selected { border-radius: 10px; background: var(--secondary); }
-      .placed-list button { min-width: 34px; min-height: 34px; border: 0; background: none; color: var(--primary); }
-      .placed-list .placed-name { flex: 1; color: inherit; font-weight: 700; text-align: left; }
-      .placed-list small { display: block; color: #b91c1c; font-weight: 600; }
-      @media (max-width: 991.98px) {
-        .planner-layout { grid-template-columns: 1fr; }
-        .planner-main { order: -1; }
-        #roomView { height: 380px; }
-        .room-catalog { max-height: 320px; }
-      }
-    </style>
   </head>
   <body>
     <!-- Preloader -->
@@ -179,7 +142,6 @@
             <ul>
               <li><a href="about.html">Giới thiệu</a></li>
               <li><a href="contact.html">Liên hệ</a></li>
-              <li><a href="staff/index.html">Dành cho nhân viên</a></li>
             </ul>
           </div>
           <div class="col-lg-3">

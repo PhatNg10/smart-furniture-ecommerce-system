@@ -10,6 +10,10 @@ staff.start(async () => {
   let shown = new Set();
   let timer = null;
 
+  const history = staff.chatHistory(document.getElementById("chatHistory"), {
+    url: "/api/staff/chat/history", messagesUrl: id => `/api/staff/chat/${id}/messages`
+  });
+
   function paintOnline(online) {
     label.textContent = online ? "Đang trực, chờ khách" : "Chưa trực";
     toggle.textContent = wantOnline ? "Ngừng trực" : "Bắt đầu trực";
@@ -92,9 +96,15 @@ staff.start(async () => {
 
   function receive(event) {
     if (event.type === "MESSAGE") { if (event.sessionId === session?.id) addMessage(event.message); return; }
-    if (event.type === "REQUEST") { showRequest(event.request); return; }
-    const notices = { CLOSED: "Khách đã kết thúc cuộc chat.", REQUEST_ENDED: "Yêu cầu vừa rồi đã chuyển cho người khác hoặc khách không chờ nữa." };
+    if (event.type === "REQUEST") {
+      // Chỉ có 15 giây để nhận nên đóng hộp xem lại chat đang che màn hình
+      document.querySelector(".chat-view")?.closest("dialog").close();
+      showRequest(event.request);
+      return;
+    }
+    const notices = { CLOSED: "Cuộc chat đã kết thúc, nội dung nằm trong lịch sử bên dưới.", REQUEST_ENDED: "Yêu cầu vừa rồi đã chuyển cho người khác hoặc khách không chờ nữa." };
     refresh(notices[event.type]).catch(staff.fail);
+    if (event.type === "ACCEPTED" || event.type === "CLOSED") history.show(0);
   }
 
   /* ----- Kết nối ----- */
@@ -126,11 +136,11 @@ staff.start(async () => {
   staff.onAction(box, {
     async accept(id) { await showSession(await api.post(`/api/staff/chat/${id}/accept`)); },
     async decline(id) { await api.post(`/api/staff/chat/${id}/decline`); await refresh(); },
-    async close(id) { await api.post(`/api/staff/chat/${id}/close`); await refresh("Đã kết thúc cuộc chat."); }
+    async close(id) { await api.post(`/api/staff/chat/${id}/close`); await refresh("Cuộc chat đã kết thúc, nội dung nằm trong lịch sử bên dưới."); }
   });
 
   const state = await api.get("/api/staff/chat");
   wantOnline = state.online;
-  await refresh();
+  await Promise.all([refresh(), history.show(0)]);
   client.activate();
 });

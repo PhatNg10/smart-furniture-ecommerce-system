@@ -1,9 +1,9 @@
-/* Quản lý gói căn hộ: thông tin gói, các phòng và sản phẩm trong từng phòng */
+/* Quản lý thông tin bán của gói căn hộ. Phòng và đồ trong phòng sửa ở package-rooms.html */
 staff.start(async () => {
   const esc = api.escapeHtml;
   const box = document.getElementById("packageList");
   let shown = [];
-  let productNames = {};
+  const FIELDS = ["name", "apartmentType", "areaM2", "packagePrice", "description", "imageUrl"];
 
   const packages = staff.list(box, {
     load: page => api.get("/api/admin/packages?page=" + page),
@@ -11,68 +11,44 @@ staff.start(async () => {
     row: item => [
       `<img src="${esc(item.imageUrl)}" alt="" loading="lazy" />`, `${esc(item.name)}<small>${Number(item.areaM2)} m²</small>`,
       esc(ui.APARTMENT_NAMES[item.apartmentType]), ui.money(item.packagePrice),
-      item.rooms.map(room => esc(room.name)).join(", "), item.active ? "Có" : "Ngừng bán",
+      item.rooms.map(room => esc(room.name)).join(", ") || "Chưa có phòng", item.active ? "Có" : "Ngừng bán",
       `<div class="row-actions">${staff.actionButton("edit", item.id, "Sửa")}${staff.actionButton("active", item.id, item.active ? "Ngừng bán" : "Bán lại")}</div>`
     ],
     after: result => { shown = result.content; }
   });
 
-  /* ----- Các phòng trong form ----- */
+  /* ----- Ô tổng giá đồ trong phòng ----- */
 
-  const itemRow = item => `<div class="room-item">
-      <select class="form-select" data-item="productId" aria-label="Sản phẩm">${ui.options(productNames, "Chọn sản phẩm", item?.productId)}</select>
-      <input type="number" min="1" step="1" class="form-control" data-item="quantity" value="${item?.quantity || 1}" aria-label="Số lượng" />
-      <button type="button" class="btn btn-sm btn-outline-danger" data-room-act="removeItem">Bỏ</button></div>`;
+  const totalOf = items => items.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
+  const countOf = items => items.reduce((sum, item) => sum + item.quantity, 0);
 
-  const roomBox = room => `<fieldset class="room-edit">
-      <div class="row g-2">
-        <div class="col-md-5"><label class="form-label">Tên phòng<input class="form-control" data-room="name" maxlength="50" value="${esc(room?.name)}" /></label></div>
-        ${[["lengthCm", "Dài (cm)"], ["widthCm", "Rộng (cm)"], ["heightCm", "Cao (cm)"]].map(([name, label]) =>
-          `<div class="col-4 col-md"><label class="form-label">${label}<input type="number" min="1" step="1" class="form-control" data-room="${name}" value="${room?.[name] ?? ""}" /></label></div>`).join("")}
-      </div>
-      <div class="room-items">${(room?.items || [null]).map(itemRow).join("")}</div>
-      <div class="row-actions"><button type="button" class="btn btn-sm btn-outline-custom" data-room-act="addItem">Thêm sản phẩm</button>
-        <button type="button" class="btn btn-sm btn-outline-danger" data-room-act="removeRoom">Bỏ phòng này</button></div></fieldset>`;
-
-  function setupRooms(form) {
-    const rooms = form.querySelector(".rooms");
-    form.querySelector(".add-room").addEventListener("click", () => rooms.insertAdjacentHTML("beforeend", roomBox(null)));
-    rooms.addEventListener("click", event => {
-      const act = event.target.closest("[data-room-act]")?.dataset.roomAct;
-      const room = event.target.closest(".room-edit");
-      if (act === "addItem") room.querySelector(".room-items").insertAdjacentHTML("beforeend", itemRow(null));
-      if (act === "removeItem") event.target.closest(".room-item").remove();
-      if (act === "removeRoom") room.remove();
-    });
+  function roomTotals(item) {
+    const items = item.rooms.flatMap(room => room.items);
+    return `<section class="room-totals" data-total="${totalOf(items)}">
+      <div class="room-totals-head"><h3>Tổng giá đồ trong phòng</h3>
+        <a class="btn btn-sm btn-outline-custom" href="package-rooms.html?id=${item.id}">Sắp phòng, đổi đồ</a></div>
+      <table><tbody>${item.rooms.map(room =>
+        `<tr><td>${esc(room.name)}</td><td>${countOf(room.items)} món</td><td>${ui.money(totalOf(room.items))}</td></tr>`).join("")
+        || '<tr><td colspan="3">Gói chưa có phòng nào.</td></tr>'}</tbody>
+        <tfoot><tr><th>Tổng cộng</th><th>${countOf(items)} món</th><th>${ui.money(totalOf(items))}</th></tr></tfoot></table>
+      <p class="price-gap" aria-live="polite"></p>
+      <small>Tính theo giá bán lẻ hiện tại, chưa trừ khuyến mãi.</small></section>`;
   }
 
-  function readRooms(form) {
-    const number = input => input.value === "" ? null : Number(input.value);
-    return [...form.querySelectorAll(".room-edit")].map(room => ({
-      name: room.querySelector('[data-room="name"]').value.trim(),
-      ...Object.fromEntries(["lengthCm", "widthCm", "heightCm"].map(name => [name, number(room.querySelector(`[data-room="${name}"]`))])),
-      items: [...room.querySelectorAll(".room-item")].map(row => ({
-        productId: number(row.querySelector('[data-item="productId"]')), quantity: number(row.querySelector('[data-item="quantity"]'))
-      }))
-    }));
-  }
-
-  // Lỗi của phòng có tên dạng rooms[0].items[1].productId, đổi thành câu chỉ rõ phòng nào, ô nào
-  const ROOM_FIELDS = { name: "tên phòng", lengthCm: "chiều dài", widthCm: "chiều rộng", heightCm: "chiều cao", items: "sản phẩm", productId: "sản phẩm", quantity: "số lượng" };
-  function roomErrors(error) {
-    if (!error.fieldErrors) return error;
-    const fieldErrors = Object.fromEntries(Object.entries(error.fieldErrors).map(([name, text]) => {
-      const room = name.match(/^rooms\[(\d+)\]/);
-      if (!room) return [name, text];
-      const label = ROOM_FIELDS[name.split(".").pop()] || "thông tin";
-      return [name, `Phòng ${Number(room[1]) + 1}, ${label}: ${text.charAt(0).toLowerCase() + text.slice(1)}`];
-    }));
-    return Object.assign(error, { fieldErrors });
+  // So giá gói đang nhập với tổng giá mua lẻ
+  function showGap(form) {
+    const total = Number(form.querySelector(".room-totals").dataset.total);
+    const price = form.elements.packagePrice.value;
+    const gap = total - Number(price);
+    const percent = Math.abs(gap / total * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 });
+    form.querySelector(".price-gap").textContent = !total || price === "" ? ""
+      : gap === 0 ? "Giá gói bằng tổng giá mua lẻ."
+        : `Giá gói ${gap > 0 ? "thấp hơn" : "cao hơn"} mua lẻ ${ui.money(Math.abs(gap))} (${percent}%).`;
   }
 
   function openPackage(item) {
     staff.openForm({
-      title: item ? "Sửa gói căn hộ" : "Thêm gói căn hộ",
+      title: item ? "Sửa thông tin bán của gói" : "Thêm gói căn hộ",
       wide: true,
       body: `<div class="row g-3">
         ${staff.field("name", "Tên gói", { value: item?.name, attrs: 'maxlength="200"' })}
@@ -83,10 +59,17 @@ staff.start(async () => {
         ${staff.field("imageUrl", "Đường dẫn ảnh", { value: item?.imageUrl, attrs: 'maxlength="255"' })}
         <div class="col-md-6"><label class="form-label" for="f_file">Tải ảnh lên (tối đa 5 MB)</label>
           <input id="f_file" name="imageFile" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" /></div></div>
-        <h3 class="dialog-title">Các phòng</h3><div class="rooms">${(item?.rooms || [null]).map(roomBox).join("")}</div>
-        <button type="button" class="btn btn-sm btn-outline-custom add-room">Thêm phòng</button>`,
+        ${item ? roomTotals(item) : '<p class="mt-3 mb-0">Lưu xong sẽ mở trang sắp phòng để thêm phòng và đồ. Gói chỉ bán được khi đã có phòng.</p>'}`,
       ready(form) {
-        setupRooms(form);
+        if (item) {
+          const before = JSON.stringify(staff.values(form, ...FIELDS));
+          showGap(form);
+          form.elements.packagePrice.addEventListener("input", () => showGap(form));
+          form.querySelector(".room-totals a").addEventListener("click", event => {
+            const same = JSON.stringify(staff.values(form, ...FIELDS)) === before;
+            if (!same && !confirm("Thông tin vừa sửa chưa lưu và sẽ mất. Vẫn chuyển sang trang sắp phòng?")) event.preventDefault();
+          });
+        }
         form.elements.imageFile.addEventListener("change", async event => {
           const file = event.target.files[0];
           if (!file) return;
@@ -100,12 +83,14 @@ staff.start(async () => {
         });
       },
       async send(form) {
-        const data = { ...staff.values(form, "name", "apartmentType", "areaM2", "packagePrice", "description", "imageUrl"), rooms: readRooms(form) };
-        try {
-          if (item) await api.put("/api/admin/packages/" + item.id, data);
-          else await api.post("/api/admin/packages", data);
-        } catch (e) { throw roomErrors(e); }
-        ui.toast(item ? "Đã lưu gói." : "Đã thêm gói.");
+        const data = staff.values(form, ...FIELDS);
+        if (!item) {
+          const created = await api.post("/api/admin/packages", data);
+          location.href = "package-rooms.html?id=" + created.id;
+          return;
+        }
+        await api.put("/api/admin/packages/" + item.id, data);
+        ui.toast("Đã lưu thông tin bán.");
         await packages.reload();
       }
     });
@@ -122,7 +107,5 @@ staff.start(async () => {
   });
 
   await packages.show(0);
-  const all = await staff.loadAll("/api/admin/products");
-  productNames = Object.fromEntries(all.map(item => [item.id, item.name + (item.active ? "" : " (ngừng bán)")]));
   document.getElementById("addPackage").disabled = false;
 });

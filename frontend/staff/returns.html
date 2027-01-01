@@ -17,7 +17,10 @@
   </head>
   <body class="staff">
     <main class="staff-main" hidden>
-      <h1>Yêu cầu hoàn trả</h1>
+      <div class="staff-head"><h1>Yêu cầu hoàn trả</h1><span id="returnCount"></span></div>
+      <form id="returnFilter" class="staff-card filters">
+        <div><label class="form-label" for="keyword">Mã đơn, tên, số điện thoại</label><input id="keyword" name="keyword" type="search" class="form-control" /></div>
+      </form>
       <div class="tabs" id="returnTabs" role="group" aria-label="Trạng thái"></div>
       <div id="returnList"></div>
       <div id="returnPages"></div>

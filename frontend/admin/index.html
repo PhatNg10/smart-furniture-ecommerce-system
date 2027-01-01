@@ -28,6 +28,8 @@
           <button type="button" class="btn btn-sm btn-outline-custom" data-days="30">30 ngày</button>
           <button type="button" class="btn btn-sm btn-outline-custom" data-days="90">90 ngày</button>
           <button type="button" class="btn btn-sm btn-outline-custom" data-days="180">180 ngày</button>
+          <button type="button" class="btn btn-sm btn-outline-custom" data-days="365">1 năm</button>
+          <button type="button" class="btn btn-sm btn-outline-custom" data-days="1826">5 năm</button>
         </div>
       </form>
       <div id="reportBody">
@@ -69,6 +71,32 @@
           </section></div>
         </div>
         <p class="small mt-3">Doanh thu là tiền hàng của các đơn hoàn tất, tính theo ngày hoàn tất, không gồm phí giao hàng. Bấm vào biểu đồ doanh thu để xem đơn của ngày đó.</p>
+
+        <div class="staff-head mt-4"><h2 class="mb-0 fs-3">Traffic website</h2><div id="trafficPicked" class="row-actions"></div></div>
+        <div class="row g-3" id="trafficTiles"></div>
+        <div class="row g-3">
+          <div class="col-12"><section class="staff-card h-100">
+            <h2>Lượt truy cập và lượt xem trang <small id="visitsUnit">theo ngày</small></h2>
+            <div id="visits" class="chart"></div><p class="chart-empty" hidden>Không có số liệu cho bộ lọc này.</p>
+            <details class="chart-table"><summary>Xem dạng bảng</summary><div id="visitsTable"></div></details>
+          </section></div>
+          <div class="col-xl-6"><section class="staff-card h-100">
+            <h2>Nguồn nào ra nhiều đơn nhất <small>số đơn và tỷ lệ chuyển đổi, bấm cột để lọc</small></h2>
+            <div id="sources" class="chart"></div><p class="chart-empty" hidden>Không có số liệu cho bộ lọc này.</p>
+            <details class="chart-table"><summary>Xem dạng bảng</summary><div id="sourcesTable"></div></details>
+          </section></div>
+          <div class="col-xl-6"><section class="staff-card h-100">
+            <h2>Từ lúc vào website đến khi mua <small>số lượt truy cập</small></h2>
+            <div id="behavior" class="chart"></div><p class="chart-empty" hidden>Không có số liệu cho bộ lọc này.</p>
+            <details class="chart-table"><summary>Xem dạng bảng</summary><div id="behaviorTable"></div></details>
+          </section></div>
+          <div class="col-12"><section class="staff-card h-100">
+            <h2>Thiết bị khách dùng <small>bấm để lọc</small></h2>
+            <div id="devices" class="chart"></div><p class="chart-empty" hidden>Không có số liệu cho bộ lọc này.</p>
+            <details class="chart-table"><summary>Xem dạng bảng</summary><div id="devicesTable"></div></details>
+          </section></div>
+        </div>
+        <p class="small mt-3">Phần này chỉ đổi theo ngày và kênh quảng cáo, không đổi theo loại sản phẩm. Số đơn tính theo ngày khách vào đặt; doanh thu chỉ tính đơn đã hoàn tất nên có thể khác biểu đồ doanh thu ở trên. Tỷ lệ chuyển đổi là số lượt có mua chia cho tổng số lượt truy cập.</p>
       </div>
     </main>
 
@@ -81,6 +109,7 @@
     <script src="../js/ui.js"></script>
     <script src="../js/staff-common.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="../js/admin/charts.js"></script>
     <script src="../js/admin/dashboard.js"></script>
   </body>
 </html>

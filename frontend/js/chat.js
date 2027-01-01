@@ -10,7 +10,7 @@
   let item = {};          // sản phẩm hoặc gói khách muốn hỏi
   let client = null;
   let isOpen = false;
-  let shown = new Set();  // mã các tin đã hiện, vì một tin có thể đến từ cả API và WebSocket
+  const messages = new Map();  // mọi tin của khách theo mã, vì một tin có thể đến từ cả API và WebSocket
 
   const bubble = document.createElement("button");
   bubble.type = "button";
@@ -24,72 +24,102 @@
   panel.hidden = true;
   panel.innerHTML = `<header><strong>Tư vấn trực tuyến</strong>
       <button type="button" class="chat-close" aria-label="Thu nhỏ chat"><i class="fa-solid fa-xmark"></i></button></header>
+    <div class="chat-top"></div>
+    <div class="chat-messages" aria-live="polite" hidden></div>
     <div class="chat-body"></div>`;
   document.body.append(bubble, panel);
+  const top = panel.querySelector(".chat-top");
+  const list = panel.querySelector(".chat-messages");
   const body = panel.querySelector(".chat-body");
   const badge = bubble.querySelector("#chatBadge");
+
+  /* ----- Nội dung chat, giữ nguyên cả khi cuộc chat đã kết thúc ----- */
+
+  function addMessages(items) {
+    const before = messages.size;
+    items.forEach(message => messages.set(message.id, message));
+    if (messages.size === before) return;
+    let lastSession = null;
+    list.replaceChildren(...[...messages.values()]
+      .sort((a, b) => ui.toDate(a.createdAt) - ui.toDate(b.createdAt) || a.id - b.id)
+      .flatMap(message => {
+        const line = document.createElement("div");
+        line.className = "chat-message " + (message.sender === "CUSTOMER" ? "mine" : "theirs");
+        line.textContent = message.content;
+        line.title = ui.dateTime(message.createdAt);
+        if (message.sessionId === lastSession) return [line];
+        lastSession = message.sessionId;
+        const day = document.createElement("div");
+        day.className = "chat-divider";
+        day.textContent = ui.dateTime(message.createdAt);
+        return [day, line];
+      }));
+    list.hidden = false;
+    panel.classList.add("has-messages");
+    scrollToEnd();
+  }
+
+  function scrollToEnd() {
+    list.scrollTop = list.scrollHeight;
+  }
+
+  const loadMessages = async () => addMessages(await api.get("/api/customer/chat/messages"));
 
   /* ----- Các màn hình ----- */
 
   function showStart(notice) {
     session = null;
+    top.innerHTML = "";
     body.innerHTML = `<form class="chat-start">
         ${notice ? `<p class="chat-notice">${esc(notice)}</p>` : ""}
         ${item.name ? `<p class="chat-item">Hỏi về: <strong>${esc(item.name)}</strong>
           <button type="button" class="chat-drop-item" aria-label="Hỏi chung, không kèm sản phẩm"><i class="fa-solid fa-xmark"></i></button></p>` : ""}
-        <label for="chatQuestion">Nội dung cần tư vấn</label>
-        <textarea id="chatQuestion" class="form-control" rows="4" maxlength="2000" required
+        <label for="chatQuestion">${messages.size ? "Chat mới" : "Nội dung cần tư vấn"}</label>
+        <textarea id="chatQuestion" class="form-control" rows="${messages.size ? 2 : 4}" maxlength="2000" required
           placeholder="Ví dụ: phòng khách 4 × 5 m nên chọn sofa dài bao nhiêu?"></textarea>
         <button type="submit" class="btn btn-primary-custom w-100">Gặp nhân viên tư vấn</button>
       </form>`;
     body.querySelector(".chat-drop-item")?.addEventListener("click", () => { item = {}; showStart(); });
     body.querySelector("form").addEventListener("submit", start);
+    scrollToEnd();
+  }
+
+  // Phần nhập câu hỏi thu gọn lại để thấy rõ nội dung vừa chat
+  function showEnded() {
+    session = null;
+    top.innerHTML = "";
+    body.innerHTML = `<div class="chat-center"><p class="chat-notice">Cuộc chat đã kết thúc.</p>
+        <button type="button" class="btn btn-outline-custom">Chat mới</button></div>`;
+    body.querySelector("button").addEventListener("click", () => showStart());
+    scrollToEnd();
   }
 
   function showWaiting() {
+    top.innerHTML = "";
     body.innerHTML = `<div class="chat-center"><div class="spinner-border" role="status"></div>
         <p>Đang tìm nhân viên tư vấn. Thời gian chờ tối đa là 2 phút.</p>
         <button type="button" class="btn btn-outline-custom chat-end">Thôi chờ</button></div>`;
     body.querySelector(".chat-end").addEventListener("click", end);
+    scrollToEnd();
   }
 
-  async function showConversation() {
-    body.innerHTML = `<p class="chat-agent">Nhân viên: <strong>${esc(session.staffName)}</strong>
-        ${session.itemName ? `<span>Đang hỏi: ${esc(session.itemName)}</span>` : ""}</p>
-      <div class="chat-messages" aria-live="polite"></div>
-      <form class="chat-send"><input class="form-control" maxlength="2000" autocomplete="off" placeholder="Nhập tin nhắn" aria-label="Tin nhắn" />
+  function showConversation() {
+    top.innerHTML = `<p class="chat-agent">Nhân viên: <strong>${esc(session.staffName)}</strong>
+        ${session.itemName ? `<span>Đang hỏi: ${esc(session.itemName)}</span>` : ""}</p>`;
+    body.innerHTML = `<form class="chat-send"><input class="form-control" maxlength="2000" autocomplete="off" placeholder="Nhập tin nhắn" aria-label="Tin nhắn" />
         <button type="submit" class="btn btn-primary-custom" aria-label="Gửi"><i class="fa-solid fa-paper-plane"></i></button></form>
       <button type="button" class="chat-end chat-end-link">Kết thúc chat</button>`;
-    shown = new Set();
     body.querySelector(".chat-send").addEventListener("submit", sendMessage);
     body.querySelector(".chat-end").addEventListener("click", end);
-    await loadMessages();
-  }
-
-  function addMessage(message) {
-    const list = body.querySelector(".chat-messages");
-    if (!list || shown.has(message.id)) return;
-    shown.add(message.id);
-    const line = document.createElement("div");
-    line.className = "chat-message " + (message.sender === "CUSTOMER" ? "mine" : "theirs");
-    line.textContent = message.content;
-    line.title = ui.dateTime(message.createdAt);
-    list.append(line);
-    list.scrollTop = list.scrollHeight;
-  }
-
-  async function loadMessages() {
-    const id = session.id;
-    const messages = await api.get(`/api/customer/chat/${id}/messages`);
-    if (session?.id === id) messages.forEach(addMessage);
   }
 
   function showSession(next) {
     const changed = session?.id !== next.id || session.status !== next.status;
     session = next;
     if (!changed) return;
-    if (next.status === "ACTIVE") showConversation().catch(ui.showError);
+    if (next.status === "ACTIVE") showConversation();
     else showWaiting();
+    loadMessages().catch(ui.showError);
   }
 
   /* ----- Thao tác ----- */
@@ -104,8 +134,13 @@
         await connect();
         const created = await api.post("/api/customer/chat", { question, productId: item.productId, packageId: item.packageId });
         // Không có ai trực thì backend trả lời ngay là không có người nhận
-        if (created.status === "MISSED") showStart(MISSED_TEXT);
-        else { showSession(created); await refresh(); }
+        if (created.status === "MISSED") {
+          await loadMessages();
+          showStart(MISSED_TEXT);
+        } else {
+          showSession(created);
+          await refresh();
+        }
       } catch (e) {
         if (e.status === 401) api.goLogin();
         else if (e.status === 409) refresh().catch(ui.showError);
@@ -121,7 +156,7 @@
     if (!content) return;
     await ui.busy(event.target.querySelector("button"), async () => {
       try {
-        addMessage(await api.post(`/api/customer/chat/${session.id}/messages`, { content }));
+        addMessages([await api.post(`/api/customer/chat/${session.id}/messages`, { content })]);
         input.value = "";
       } catch (e) { ui.showError(e); }
     });
@@ -133,7 +168,8 @@
     await ui.busy(event.target, async () => {
       try {
         await api.post(`/api/customer/chat/${session.id}/close`);
-        showStart(waiting ? "" : "Cuộc chat đã kết thúc.");
+        if (waiting) showStart();
+        else showEnded();
       } catch (e) { ui.showError(e); }
     });
   }
@@ -147,14 +183,15 @@
       showSession(current);
       if (same && current.status === "ACTIVE") await loadMessages();
     } else if (before) {
-      showStart(before.status === "WAITING"
-        ? MISSED_TEXT : "Cuộc chat đã kết thúc.");
+      await loadMessages();
+      if (before.status === "WAITING") showStart(MISSED_TEXT);
+      else showEnded();
     }
   }
 
   function receive(event) {
     if (event.type === "MESSAGE") {
-      if (event.sessionId === session?.id) addMessage(event.message);
+      addMessages([event.message]);
       if (!isOpen && event.message.sender === "STAFF") badge.hidden = false;
       return;
     }
@@ -163,7 +200,7 @@
       if (!isOpen) badge.hidden = false;
     } else if (session && event.sessionId === session.id) {
       if (event.type === "MISSED") showStart(MISSED_TEXT);
-      if (event.type === "CLOSED") showStart("Cuộc chat đã kết thúc.");
+      if (event.type === "CLOSED") showEnded();
     }
   }
 
@@ -197,8 +234,7 @@
     bubble.setAttribute("aria-expanded", open);
     if (open) {
       badge.hidden = true;
-      const list = body.querySelector(".chat-messages");
-      if (list) list.scrollTop = list.scrollHeight;
+      scrollToEnd();
       panel.querySelector("textarea, .chat-send input")?.focus();
     }
   }
@@ -207,7 +243,11 @@
   function open(target) {
     if (!api.getSession()) { api.goLogin(); return; }
     if (target) item = target;
-    if (!session) showStart();
+    if (!session) {
+      showStart();
+      // Lần mở đầu tiên trên trang thì lấy lại nội dung các cuộc chat trước
+      if (!messages.size) loadMessages().then(() => { if (!session && messages.size && !body.querySelector("textarea").value) showStart(); }).catch(() => {});
+    }
     toggle(true);
   }
 

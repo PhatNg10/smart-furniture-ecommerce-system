@@ -139,9 +139,9 @@ staff.start(async () => {
     try {
       const result = await api.post("/api/staff/orders/preview", {
         customerId: customer.id, items: itemList(),
-        order: { ...position, installDate: form.elements.installDate.value || null, voucherCode: voucherCode() }
+        order: { ...position, installDate: delivery.getInstallDate(), voucherCode: voucherCode() }
       });
-      if (number === previewNo) showTotals(result);
+      if (number === previewNo) { showTotals(result); delivery.showRoute(result); }
       return result;
     } catch (e) {
       if (number === previewNo) staff.fail(e);
@@ -150,7 +150,6 @@ staff.start(async () => {
   }
 
   const delivery = deliveryForm(form, { onChange: preview, onClear: () => { previewNo++; showTotals(null); } });
-  form.elements.installDate.addEventListener("change", preview);
   form.elements.voucherCode.addEventListener("change", preview);
   form.querySelectorAll('[name="checkoutMethod"]').forEach(input => input.addEventListener("change", preview));
 
@@ -170,13 +169,13 @@ staff.start(async () => {
       const checked = await preview();
       if (!checked) return;
       if (checked.voucherError) { ui.toast(checked.voucherError, "error"); return; }
-      const data = staff.values(form, "receiverName", "receiverPhone", "addressText", "wardCode", "installDate", "note", "customerName", "customerPhone");
+      const data = staff.values(form, "receiverName", "receiverPhone", "addressText", "wardCode", "note", "customerName", "customerPhone");
       if (customer.fullName) data.customerName = null;
       if (customer.phone) data.customerPhone = null;
       try {
         const created = await api.post("/api/staff/orders", {
           customerId: customer.id, items: itemList(),
-          order: { ...data, ...delivery.getPosition(), voucherCode: voucherCode(), checkoutMethod: form.elements.checkoutMethod.value }
+          order: { ...data, ...delivery.getPosition(), installDate: delivery.getInstallDate(), voucherCode: voucherCode(), checkoutMethod: form.elements.checkoutMethod.value }
         });
         location.href = "order-detail.html?id=" + created.order.id;
       } catch (e) {

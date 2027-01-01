@@ -22,7 +22,7 @@ staff.start(async () => {
     const next = NEXT[order.status];
     const canCancel = ["PENDING_PAYMENT", "DEPOSITED", "CONFIRMED", "DELIVERING"].includes(order.status);
     const refundDue = Number(detail.refundDue);
-    const account = order.refundAccount;
+    const phone = esc(customer.phone || order.receiverPhone);
     const cancel = order.cancellation;
 
     root.innerHTML = `<div class="staff-head"><h1>${esc(order.orderCode)}</h1>${ui.statusBadge(order.status, order)}
@@ -33,8 +33,7 @@ staff.start(async () => {
           ${canCancel ? staff.actionButton("cancel", id, "Hủy đơn", "outline-danger") : ""}</div></div>
       ${order.status === "PENDING_PAYMENT" ? '<div id="qrBox" class="mb-4"></div>' : ""}
       ${refundDue > 0 ? `<div class="staff-card border-danger"><h2>Phải hoàn cho khách ${ui.money(refundDue)}</h2>
-        ${account ? facts([["Ngân hàng", esc(account.bank)], ["Số tài khoản", esc(account.accountNumber)], ["Chủ tài khoản", esc(account.accountName)]])
-          : `<p class="mb-0">Khách chưa nhập tài khoản nhận tiền. Gọi ${esc(customer.phone)} để hỏi hoặc trả tiền mặt.</p>`}</div>` : ""}
+        <p class="mb-0">Gọi <a href="tel:${phone}">${phone}</a> để hỏi khách số tài khoản nhận tiền, chuyển xong thì bấm Ghi nhận đã hoàn tiền.</p></div>` : ""}
       ${cancel ? `<div class="staff-card"><h2>Đơn đã hủy</h2>${facts([
         ["Người hủy", cancel.cancelledBy === "CUSTOMER" ? "Khách" : "Cửa hàng"], ["Lúc", ui.dateTime(cancel.createdAt)],
         ["Lý do", esc(cancel.reasonLabel || "Không chọn")], cancel.note && ["Ghi chú", esc(cancel.note)]])}</div>` : ""}
@@ -52,7 +51,7 @@ staff.start(async () => {
       </div>
       <div class="staff-card mt-3"><h2>Sản phẩm</h2>
         ${staff.table(["", "Tên", "Đơn giá", "Số lượng", "Thành tiền"], order.items.map(item => [
-          `<img src="${esc(item.imageUrl)}" alt="" />`, esc(item.name) + (item.packageId ? "<small>Gói căn hộ</small>" : ""),
+          `<img src="${esc(item.imageUrl)}" alt="" />`, esc(item.name) + (item.packageItems.length ? `<small>Mỗi gói gồm: ${item.packageItems.map(part => esc(part.name) + (part.quantity > 1 ? " × " + part.quantity : "")).join(", ")}</small>` : ""),
           ui.money(item.unitPrice) + (item.discountPercent ? `<small>Giảm ${item.discountPercent}%</small>` : ""), item.quantity, ui.money(item.lineTotal)]))}
         <div class="mt-3">${facts([["Tiền hàng", ui.money(order.itemsTotal)],
           Number(order.voucherDiscount) > 0 && [`Voucher ${esc(order.voucherCode)}`, "−" + ui.money(order.voucherDiscount)],

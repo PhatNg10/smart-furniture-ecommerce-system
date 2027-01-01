@@ -19,6 +19,12 @@
     <main class="staff-main" hidden>
       <h1>Giám sát an toàn</h1>
       <div class="row g-3 mb-4" id="alertList"></div>
+      <section class="staff-card">
+        <div class="staff-head"><h2 class="mb-0">Tỷ lệ lỗi khi nhận chuyển khoản <small id="paymentRate" class="text-muted"></small></h2>
+          <select id="paymentDays" class="form-select" style="width: 130px" aria-label="Khoảng thời gian"><option value="30">30 ngày</option><option value="90">90 ngày</option><option value="365">1 năm</option></select></div>
+        <div id="payments" class="chart"></div><p class="chart-empty" hidden>Chưa có giao dịch nào trong khoảng này.</p>
+        <details class="chart-table"><summary>Xem dạng bảng</summary><div id="paymentsTable"></div></details>
+      </section>
       <form id="logFilter" class="staff-card filters">
         <div><label class="form-label" for="action">Thao tác</label><select id="action" name="action" class="form-select"></select></div>
         <div><label class="form-label" for="fromDate">Từ ngày</label><input id="fromDate" name="fromDate" type="date" class="form-control" /></div>
@@ -35,6 +41,7 @@
     <script src="../js/api.js"></script>
     <script src="../js/ui.js"></script>
     <script src="../js/staff-common.js"></script>
+    <script src="../js/admin/charts.js"></script>
     <script src="../js/admin/safety.js"></script>
   </body>
 </html>

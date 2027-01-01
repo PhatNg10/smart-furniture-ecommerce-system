@@ -16,7 +16,7 @@
       ${line("Mã đơn", esc(invoice.orderCode))}
       ${line("Ngày lập", ui.date(invoice.createdAt))}
       ${line("Trạng thái", ui.statusBadge(invoice.status))}
-      <ul>${invoice.items.map(item => `<li><span>${esc(item.name)} × ${item.quantity}</span><strong>${ui.money(item.lineTotal)}</strong></li>`).join("")}</ul>
+      <ul>${invoice.items.map(item => `<li><span>${esc(item.name)} × ${item.quantity}${item.packageItems.length ? `<small class="d-block">Mỗi gói gồm: ${item.packageItems.map(part => esc(part.name) + (part.quantity > 1 ? " × " + part.quantity : "")).join(", ")}</small>` : ""}</span><strong>${ui.money(item.lineTotal)}</strong></li>`).join("")}</ul>
       ${line("Tiền hàng", ui.money(invoice.itemsTotal))}
       ${Number(invoice.voucherDiscount) > 0 ? line("Voucher", "−" + ui.money(invoice.voucherDiscount)) : ""}
       ${line("Phí giao hàng", ui.money(invoice.shippingFee))}

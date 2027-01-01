@@ -68,10 +68,11 @@
     const code = voucher;
     try {
       const result = await api.post("/api/customer/orders/preview", {
-        ...position, installDate: form.elements.installDate.value || null, voucherCode: code
+        ...position, installDate: delivery.getInstallDate(), voucherCode: code
       });
       if (current !== previewNo) return;
       showPreview(result);
+      delivery.showRoute(result);
       if (result.voucherError) {
         voucher = null;
         showVoucher(result.voucherError, true);
@@ -85,7 +86,6 @@
     }
   }
 
-  form.elements.installDate.addEventListener("change", preview);
   form.querySelectorAll('[name="checkoutMethod"]').forEach(input => input.addEventListener("change", preview));
   byId("otherReceiver").addEventListener("change", event => show("receiverFields", event.target.checked));
 
@@ -140,7 +140,7 @@
         addressText: value("addressText"),
         wardCode: value("wardCode"),
         ...delivery.getPosition(),
-        installDate: value("installDate"),
+        installDate: delivery.getInstallDate(),
         checkoutMethod: paymentMethod(),
         voucherCode: voucher,
         note: value("note") || null

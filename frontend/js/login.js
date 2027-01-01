@@ -1,4 +1,4 @@
-/* Trang đăng nhập, đăng ký và đặt lại mật khẩu của khách hàng */
+/* Trang đăng nhập chung của khách, nhân viên và quản trị viên; đăng ký và đặt lại mật khẩu của khách */
 (function () {
   "use strict";
 
@@ -16,10 +16,19 @@
     return "/index.html";
   }
 
+  // Mỗi vai trò vào trang làm việc của mình, khách thì quay lại trang đang xem
+  function enter(user) {
+    if (user.role === "ADMIN") location.replace("/admin/index.html");
+    else if (user.role === "STAFF") location.replace("/staff/orders.html");
+    else location.replace(nextPage());
+  }
+
   if (api.getSession()) {
     location.replace(nextPage());
     return;
   }
+  // Nhân viên còn phiên đăng nhập thì vào thẳng trang làm việc
+  api.get("/api/auth/me").then(user => { if (user.role !== "CUSTOMER") enter(user); }).catch(() => {});
 
   function showTab(name) {
     ["login", "register", "forgot"].forEach(tab => { byId("tab-" + tab).style.display = tab === name ? "" : "none"; });
@@ -78,8 +87,7 @@
   byId("loginForm").addEventListener("submit", event => {
     event.preventDefault();
     submit(event.target, "loginError", { login: "loginEmail", password: "loginPassword" }, async () => {
-      await api.login(byId("loginEmail").value.trim(), byId("loginPassword").value);
-      location.replace(nextPage());
+      enter(await api.login(byId("loginEmail").value.trim(), byId("loginPassword").value));
     });
   });
 

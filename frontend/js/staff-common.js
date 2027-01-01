@@ -3,7 +3,7 @@
   "use strict";
 
   const esc = api.escapeHtml;
-  const LOGIN_PAGE = "/staff/index.html";
+  const LOGIN_PAGE = "/login.html";
   const STAFF_MENU = [
     ["/staff/orders.html", "fa-box", "Đơn hàng"],
     ["/staff/create-order.html", "fa-circle-plus", "Lập đơn tại cửa hàng"],
@@ -18,12 +18,14 @@
     ["/admin/promotions.html", "fa-tags", "Giảm giá và voucher"],
     ["/admin/campaigns.html", "fa-bullhorn", "Chiến dịch"],
     ["/admin/accounts.html", "fa-users", "Tài khoản"],
+    ["/admin/chats.html", "fa-comments", "Lịch sử chat"],
     ["/admin/safety.html", "fa-shield-halved", "Giám sát an toàn"]
   ];
 
   /* ----- Hộp thoại ----- */
 
-  // Mở một form trong hộp thoại. send nhận form, chạy xong thì đóng, lỗi thì hiện dưới ô nhập
+  // Mở một form trong hộp thoại. send nhận form, chạy xong thì đóng, lỗi thì hiện dưới ô nhập.
+  // Bỏ trống send thì hộp thoại chỉ để xem
   function openForm({ title, body, submitLabel = "Lưu", danger = false, wide = false, send, ready }) {
     const dialog = document.createElement("dialog");
     dialog.className = "staff-dialog" + (wide ? " wide" : "");
@@ -32,7 +34,7 @@
         <header><h2>${esc(title)}</h2><button type="button" class="dialog-close" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button></header>
         <div class="dialog-body">${body}</div>
         <footer><button type="button" class="btn btn-outline-custom dialog-close">Đóng</button>
-          <button type="submit" class="btn ${danger ? "btn-danger" : "btn-primary-custom"}">${esc(submitLabel)}</button></footer></form>`;
+          ${send ? `<button type="submit" class="btn ${danger ? "btn-danger" : "btn-primary-custom"}">${esc(submitLabel)}</button>` : ""}</footer></form>`;
     document.body.append(dialog);
     const form = dialog.querySelector("form");
     dialog.querySelectorAll(".dialog-close").forEach(button => button.addEventListener("click", () => dialog.close()));
@@ -44,6 +46,7 @@
     });
     form.addEventListener("submit", event => {
       event.preventDefault();
+      if (!send) return;
       ui.clearFormErrors(form);
       ui.busy(form.querySelector('footer [type="submit"]'), async () => {
         try {

@@ -7,13 +7,18 @@
   // orderUrl là đường dẫn API của đơn. getStatus đọc trạng thái từ kết quả. onChange được gọi khi đơn không còn chờ tiền
   async function showPaymentQr(container, orderUrl, getStatus, onChange) {
     const qr = await api.get(orderUrl + "/payment-qr");
+    // Khi demo, mã QR chỉ chuyển một số tiền nhỏ thay cho khoản phải trả
+    const transfer = qr.transferAmount ?? qr.amount;
+    const isDemo = Number(transfer) !== Number(qr.amount);
     container.innerHTML = `<div class="payment-qr">
         <img src="${api.escapeHtml(qr.qrImageUrl)}" alt="Mã VietQR để chuyển khoản" />
         <div>
-          <dl><dt>Số tiền</dt><dd>${ui.money(qr.amount)}</dd>
+          <dl>${isDemo ? `<dt>Phải trả</dt><dd>${ui.money(qr.amount)}</dd>` : ""}
+            <dt>${isDemo ? "Chuyển thử" : "Số tiền"}</dt><dd>${ui.money(transfer)}</dd>
             <dt>Nội dung</dt><dd>${api.escapeHtml(qr.transferContent)}</dd>
             <dt>Còn lại</dt><dd class="qr-time"></dd></dl>
           <p>Quét mã bằng ứng dụng ngân hàng và giữ nguyên số tiền, nội dung chuyển khoản. Trang tự cập nhật khi nhận được tiền.</p>
+          ${isDemo ? `<p>Đây là bản demo: chỉ cần chuyển ${ui.money(transfer)}, đơn vẫn được ghi nhận đã trả đủ ${ui.money(qr.amount)}.</p>` : ""}
         </div></div>`;
 
     const end = ui.toDate(qr.expiresAt).getTime();

@@ -7,7 +7,9 @@ staff.start(() => {
   const pages = document.getElementById("returnPages");
   let status = new URLSearchParams(location.search).get("status");
   if (!NAMES[status]) status = "PENDING";
+  const filter = document.getElementById("returnFilter");
   let page = 0;
+  let requestNo = 0;
   let items = [];
 
   function paintTabs() {
@@ -18,7 +20,8 @@ staff.start(() => {
   const cardHtml = item => `<article class="staff-card">
       <div class="staff-head"><h2 class="mb-0">Đơn <a class="text-link" href="order-detail.html?id=${item.orderId}">${esc(item.orderCode)}</a></h2>
         <span class="small">Gửi lúc ${ui.dateTime(item.createdAt)}</span></div>
-      <dl class="facts"><dt>Lý do</dt><dd>${esc(item.reasonLabel)}</dd>
+      <dl class="facts"><dt>Người nhận</dt><dd>${esc(item.receiverName)}, ${esc(item.receiverPhone)}</dd>
+        <dt>Lý do</dt><dd>${esc(item.reasonLabel)}</dd>
         ${item.note ? `<dt>Ghi chú</dt><dd>${esc(item.note)}</dd>` : ""}
         <dt>Tiền hoàn</dt><dd>${ui.money(item.refundAmount)}</dd>
         ${item.rejectReason ? `<dt>Lý do từ chối</dt><dd>${esc(item.rejectReason)}</dd>` : ""}
@@ -30,12 +33,16 @@ staff.start(() => {
         ${staff.actionButton("reject", item.id, "Từ chối", "outline-danger")}</div>` : ""}</article>`;
 
   async function show(next) {
-    const chosen = status;
-    const result = await api.get("/api/staff/returns?" + ui.query({ status, page: next }));
-    if (chosen !== status) return;
+    // Gõ nhanh hoặc đổi trạng thái liên tục thì chỉ lấy kết quả của lần gọi cuối
+    const number = ++requestNo;
+    const keyword = filter.elements.keyword.value.trim();
+    const result = await api.get("/api/staff/returns?" + ui.query({ status, keyword, page: next }));
+    if (number !== requestNo) return;
     page = next;
     items = result.content;
-    box.innerHTML = items.map(cardHtml).join("") || '<p class="staff-card table-empty">Không có yêu cầu nào.</p>';
+    box.innerHTML = items.map(cardHtml).join("") || `<p class="staff-card table-empty">${keyword
+      ? `Không có yêu cầu nào khớp ở mục "${NAMES[status]}". Thử xem ở mục khác.` : "Không có yêu cầu nào."}</p>`;
+    document.getElementById("returnCount").textContent = `${result.totalElements} yêu cầu`;
     ui.renderPages(pages, result, value => show(value).catch(staff.fail));
   }
 
@@ -46,6 +53,10 @@ staff.start(() => {
     paintTabs();
     show(0).catch(staff.fail);
   });
+
+  let timer;
+  filter.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => show(0).catch(staff.fail), 300); });
+  filter.addEventListener("submit", event => event.preventDefault());
 
   staff.onAction(box, {
     approve(id) {

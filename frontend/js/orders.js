@@ -1,4 +1,4 @@
-/* Trang đơn hàng của khách: danh sách, chi tiết, thanh toán, hủy, tài khoản nhận hoàn và yêu cầu hoàn trả */
+/* Trang đơn hàng của khách: danh sách, chi tiết, thanh toán, hủy và yêu cầu hoàn trả */
 (function () {
   "use strict";
 
@@ -51,11 +51,15 @@
 
   const line = (label, value, className = "") => `<div class="summary-line ${className}"><span>${label}</span><strong>${value}</strong></div>`;
 
+  // Gói thì ghi rõ gồm những món nào, đúng như lúc đặt
+  const packageItems = item => item.packageItems.length ? `<span class="d-block">Mỗi gói gồm: ${item.packageItems.map(part =>
+    `<a href="products/${encodeURIComponent(part.slug)}">${esc(part.name)}</a>${part.quantity > 1 ? " × " + part.quantity : ""}`).join(", ")}</span>` : "";
+
   function itemsHtml(order) {
     return order.items.map(item => {
       const url = (item.packageId ? "packages/" : "products/") + encodeURIComponent(item.slug);
       return `<div class="checkout-item"><img src="${esc(item.imageUrl)}" alt="" />
-        <div class="checkout-item-info"><a href="${url}"><strong>${esc(item.name)}</strong></a><span>Số lượng: ${item.quantity}</span>
+        <div class="checkout-item-info"><a href="${url}"><strong>${esc(item.name)}</strong></a><span>Số lượng: ${item.quantity}</span>${packageItems(item)}
           ${order.status === "COMPLETED" && item.productId ? `<a class="text-link small" href="${url}">Đánh giá sản phẩm</a>` : ""}</div>
         <div class="checkout-item-price">${ui.money(item.lineTotal)}</div></div>`;
     }).join("");
@@ -80,25 +84,9 @@
   }
 
   function refundHtml(order) {
-    const account = order.refundAccount;
-    const waiting = Number(order.refundDue) > 0 || order.returnRequests.some(item => item.status === "PENDING");
-    if (!waiting && !account) return "";
-    if (!order.refundAccountEditable) {
-      return account && Number(order.refundDue) > 0 ? `<div class="order-box"><h3>Tài khoản nhận tiền hoàn</h3>
-        <p>${esc(account.bank)}, ${esc(account.accountNumber)}, ${esc(account.accountName)}</p></div>` : "";
-    }
-    return `<div class="order-box" id="refundBox"><h3>Tài khoản nhận tiền hoàn</h3>
-      ${Number(order.refundDue) > 0 ? `<p>Cửa hàng sẽ hoàn <strong>${ui.money(order.refundDue)}</strong> vào tài khoản này.</p>`
-        : "<p>Nếu yêu cầu hoàn trả được chấp nhận, tiền sẽ chuyển vào tài khoản này.</p>"}
-      <form id="refundForm" class="row g-3" novalidate>
-        <div class="col-md-4"><label class="form-label" for="bank">Ngân hàng</label>
-          <input id="bank" name="bank" class="form-control" maxlength="100" value="${esc(account?.bank)}" /></div>
-        <div class="col-md-4"><label class="form-label" for="accountNumber">Số tài khoản</label>
-          <input id="accountNumber" name="accountNumber" class="form-control" maxlength="30" value="${esc(account?.accountNumber)}" /></div>
-        <div class="col-md-4"><label class="form-label" for="accountName">Chủ tài khoản</label>
-          <input id="accountName" name="accountName" class="form-control" maxlength="100" value="${esc(account?.accountName)}" /></div>
-        <div class="col-12"><button type="submit" class="btn btn-primary-custom">${account ? "Cập nhật tài khoản" : "Lưu tài khoản"}</button></div>
-      </form></div>`;
+    if (Number(order.refundDue) <= 0) return "";
+    return `<div class="order-box" id="refundBox"><h3>Hoàn tiền</h3>
+      <p>Cửa hàng sẽ hoàn <strong>${ui.money(order.refundDue)}</strong>. Nhân viên sẽ liên hệ để hỏi số tài khoản nhận tiền.</p></div>`;
   }
 
   function render(order) {
@@ -151,21 +139,6 @@
     }
     document.getElementById("cancelBtn")?.addEventListener("click", () => openCancel(order, url, reload).catch(handleError));
     document.getElementById("returnBtn")?.addEventListener("click", () => openReturn(url, reload).catch(handleError));
-
-    const refundForm = document.getElementById("refundForm");
-    refundForm?.addEventListener("submit", event => {
-      event.preventDefault();
-      ui.busy(refundForm.querySelector('[type="submit"]'), async () => {
-        try {
-          const value = name => refundForm.elements[name].value.trim();
-          await api.put(url + "/refund-account", {
-            bank: value("bank"), accountNumber: value("accountNumber").replace(/\s/g, ""), accountName: value("accountName")
-          });
-          ui.toast("Đã lưu tài khoản nhận tiền hoàn.");
-          await showDetail(order.id);
-        } catch (e) { ui.showFormErrors(refundForm, e); }
-      });
-    });
   }
 
   async function showDetail(id) {
