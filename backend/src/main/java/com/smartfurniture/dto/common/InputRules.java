@@ -13,9 +13,6 @@ public final class InputRules {
     public static final String PHONE = "0[0-9]{9}";
     public static final String PHONE_MESSAGE = "Số điện thoại gồm 10 chữ số, bắt đầu bằng 0";
 
-    public static final String BANK_ACCOUNT = "[A-Za-z0-9]{4,30}";
-    public static final String BANK_ACCOUNT_MESSAGE = "Số tài khoản từ 4 đến 30 ký tự, chỉ gồm chữ không dấu và số";
-
     public static final String NOT_BLANK = ".*\\S.*";
     public static final String NOT_BLANK_MESSAGE = "Không được để trống";
 

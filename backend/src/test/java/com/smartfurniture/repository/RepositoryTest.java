@@ -134,6 +134,7 @@ abstract class RepositoryTest {
         item.setRoom(room);
         item.setProduct(productInRoom);
         item.setQuantity(1);
+        room.getItems().add(item);
         em.persist(item);
         return a;
     }
@@ -184,6 +185,22 @@ abstract class RepositoryTest {
         item.setUnitPrice(money(lineTotal));
         item.setDiscountPercent(0);
         item.setLineTotal(money(lineTotal));
+        order.getItems().add(item);
+        em.persist(item);
+        if (apartmentPackage != null) {
+            for (PackageRoom room : apartmentPackage.getRooms()) {
+                room.getItems().forEach(roomItem -> addPackageProduct(order, apartmentPackage, roomItem));
+            }
+        }
+    }
+
+    private void addPackageProduct(Order order, ApartmentPackage apartmentPackage, RoomItem roomItem) {
+        OrderItem item = new OrderItem();
+        item.setOrder(order);
+        item.setProduct(roomItem.getProduct());
+        item.setApartmentPackage(apartmentPackage);
+        item.setQuantity(roomItem.getQuantity());
+        item.setVoucherDiscount(null);
         order.getItems().add(item);
         em.persist(item);
     }

@@ -9,7 +9,7 @@ import com.smartfurniture.dto.order.ResponseOrderCancellation;
 import com.smartfurniture.dto.order.ResponseOrderDetail;
 import com.smartfurniture.dto.order.ResponseOrderItem;
 import com.smartfurniture.dto.order.ResponseOrderSummary;
-import com.smartfurniture.dto.order.ResponseRefundAccount;
+import com.smartfurniture.dto.order.ResponsePackageItem;
 import com.smartfurniture.dto.order.ResponseStaffOrderDetail;
 import com.smartfurniture.dto.payment.ResponsePayment;
 import com.smartfurniture.entity.ApartmentPackage;
@@ -138,27 +138,38 @@ public class OrderDetailService {
                                 cancellation.getReason() == null ? null : cancellation.getReason().getLabel(),
                                 cancellation.getNote(), cancellation.getCancelledBy(), cancellation.getCreatedAt()))
                         .orElse(null),
-                returnService.getByOrder(order), orderMoneyService.refundDue(order, payments),
-                orderMoneyService.isRefundAccountOpen(payments),
-                order.getRefundAccountNumber() == null ? null : new ResponseRefundAccount(order.getRefundBank(),
-                        order.getRefundAccountNumber(), order.getRefundAccountName()));
+                returnService.getByOrder(order), orderMoneyService.refundDue(order, payments));
     }
 
+    /** Các món khách mua. Món trong gói không đứng riêng mà nằm trong gói của nó. */
     static List<ResponseOrderItem> toItems(Order order) {
-        return order.getItems().stream().map(OrderDetailService::toItem).toList();
+        return order.getItems().stream().filter(item -> !item.isInPackage())
+                .map(item -> toItem(item, packageItems(order, item))).toList();
     }
 
-    private static ResponseOrderItem toItem(OrderItem item) {
+    private static ResponseOrderItem toItem(OrderItem item, List<ResponsePackageItem> packageItems) {
         Product product = item.getProduct();
         ApartmentPackage apartmentPackage = item.getApartmentPackage();
         BigDecimal lineTotal = item.getLineTotal().add(item.getVoucherDiscount());
         return product != null
                 ? new ResponseOrderItem(product.getId(), null, product.getName(), product.getSlug(),
                 ProductService.firstImage(product), item.getQuantity(), item.getUnitPrice(),
-                item.getDiscountPercent(), lineTotal)
+                item.getDiscountPercent(), lineTotal, packageItems)
                 : new ResponseOrderItem(null, apartmentPackage.getId(), apartmentPackage.getName(),
                 apartmentPackage.getSlug(), apartmentPackage.getImageUrl(), item.getQuantity(), item.getUnitPrice(),
-                item.getDiscountPercent(), lineTotal);
+                item.getDiscountPercent(), lineTotal, packageItems);
+    }
+
+    private static List<ResponsePackageItem> packageItems(Order order, OrderItem packageLine) {
+        if (packageLine.getApartmentPackage() == null) {
+            return List.of();
+        }
+        return order.getItems().stream()
+                .filter(item -> item.isInPackage()
+                        && item.getApartmentPackage().getId().equals(packageLine.getApartmentPackage().getId()))
+                .map(item -> new ResponsePackageItem(item.getProduct().getName(), item.getProduct().getSlug(),
+                        item.getQuantity() / packageLine.getQuantity()))
+                .toList();
     }
 
     /** Đổi các đơn sang dạng dùng cho trang danh sách. */

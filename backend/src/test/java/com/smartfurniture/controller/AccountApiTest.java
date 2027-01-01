@@ -145,20 +145,31 @@ class AccountApiTest {
     }
 
     @Test
-    @DisplayName("Khách và nhân viên không đăng nhập được ở trang của nhau")
-    void separateLoginPages() throws Exception {
-        send(HttpMethod.POST, "/api/staff/auth/login", null, loginForm("khach", PASSWORD))
-                .andExpect(status().isUnauthorized());
+    @DisplayName("Đăng nhập chung một chỗ, vai trò lấy theo tài khoản")
+    void sharedLogin() throws Exception {
+        String[][] accounts = {{"khach", "CUSTOMER"}, {"nhanvien", "STAFF"}, {"quantri", "ADMIN"}};
+        for (String[] account : accounts) {
+            send(HttpMethod.POST, "/api/auth/login", null, loginForm(account[0], PASSWORD))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.role").value(account[1]));
+        }
+        // Khách đặt tên đăng nhập trùng với nhân viên thì mật khẩu quyết định vào tài khoản nào
+        Customer customer = customerRepository.findById(customerId).orElseThrow();
+        customer.setUsername("nhanvien");
+        customer.setPasswordHash(passwordEncoder.encode("matkhaukhach"));
+        customerRepository.saveAndFlush(customer);
+        send(HttpMethod.POST, "/api/auth/login", null, loginForm("nhanvien", "matkhaukhach"))
+                .andExpect(jsonPath("$.role").value("CUSTOMER"));
         send(HttpMethod.POST, "/api/auth/login", null, loginForm("nhanvien", PASSWORD))
-                .andExpect(status().isUnauthorized());
+                .andExpect(jsonPath("$.role").value("STAFF"));
     }
 
     @Test
     @DisplayName("Mỗi vai trò chỉ vào được chức năng của mình")
     void permissions() throws Exception {
         Cookie customer = login("/api/auth/login", "khach", PASSWORD);
-        Cookie staff = login("/api/staff/auth/login", "nhanvien", PASSWORD);
-        Cookie admin = login("/api/staff/auth/login", "quantri", PASSWORD);
+        Cookie staff = login("/api/auth/login", "nhanvien", PASSWORD);
+        Cookie admin = login("/api/auth/login", "quantri", PASSWORD);
 
         checkAccess("/api/customer/profile", 401, null);
         checkAccess("/api/customer/profile", 200, customer);
@@ -236,7 +247,7 @@ class AccountApiTest {
     @Test
     @DisplayName("Nhân viên tạo tài khoản cho khách, khách đăng nhập được bằng mật khẩu tạm")
     void staffCreatesCustomer() throws Exception {
-        Cookie staff = login("/api/staff/auth/login", "nhanvien", PASSWORD);
+        Cookie staff = login("/api/auth/login", "nhanvien", PASSWORD);
         send(HttpMethod.POST, "/api/staff/customers", staff, """
                 {"email": "quay@gmail.com", "username": "khachquay", "password": "tamthoi123",
                  "fullName": "Trần Bình", "phone": "0912345678"}
@@ -251,9 +262,9 @@ class AccountApiTest {
     @Test
     @DisplayName("Khóa tài khoản: bị đăng xuất ngay và không đăng nhập lại được")
     void lockAccount() throws Exception {
-        Cookie admin = login("/api/staff/auth/login", "quantri", PASSWORD);
+        Cookie admin = login("/api/auth/login", "quantri", PASSWORD);
         Cookie customer = login("/api/auth/login", "khach", PASSWORD);
-        Cookie staff = login("/api/staff/auth/login", "nhanvien", PASSWORD);
+        Cookie staff = login("/api/auth/login", "nhanvien", PASSWORD);
 
         send(HttpMethod.PATCH, "/api/admin/customers/" + customerId + "/active", admin, "{\"active\": false}")
                 .andExpect(status().isOk());
@@ -271,8 +282,8 @@ class AccountApiTest {
     @Test
     @DisplayName("Quản trị viên đổi quyền nhân viên thì nhân viên phải đăng nhập lại, không tự khóa được mình")
     void manageStaff() throws Exception {
-        Cookie admin = login("/api/staff/auth/login", "quantri", PASSWORD);
-        Cookie staff = login("/api/staff/auth/login", "nhanvien", PASSWORD);
+        Cookie admin = login("/api/auth/login", "quantri", PASSWORD);
+        Cookie staff = login("/api/auth/login", "nhanvien", PASSWORD);
 
         send(HttpMethod.PUT, "/api/admin/staff/" + staffId, admin, """
                 {"fullName": "Lê Chi", "phone": "0901234567", "address": "1 Lê Lợi", "type": "ADMIN"}

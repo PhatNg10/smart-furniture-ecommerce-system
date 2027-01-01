@@ -25,7 +25,7 @@ public class SecurityConfig {
                 // Xét từ trên xuống, dòng nào khớp trước thì áp dụng dòng đó
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST,
-                                "/api/auth/register", "/api/auth/login", "/api/staff/auth/login",
+                                "/api/auth/register", "/api/auth/login",
                                 "/api/auth/forgot-password", "/api/auth/reset-password",
                                 "/api/events", "/api/webhooks/sepay").permitAll()
                         .requestMatchers(HttpMethod.GET,

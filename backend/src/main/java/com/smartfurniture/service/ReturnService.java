@@ -73,9 +73,9 @@ public class ReturnService {
     }
 
     @Transactional(readOnly = true)
-    public ResponsePage<ResponseReturn> getByStatus(ReturnStatus status, int page) {
+    public ResponsePage<ResponseReturn> search(ReturnStatus status, String keyword, int page) {
         return ResponsePage.from(returnRequestRepository
-                .findByStatusOrderByCreatedAt(status, PageRequest.of(page, PAGE_SIZE)).map(this::toResponse));
+                .search(status, ProductService.blankToNull(keyword), PageRequest.of(page, PAGE_SIZE)).map(this::toResponse));
     }
 
     @Transactional(readOnly = true)
@@ -150,7 +150,8 @@ public class ReturnService {
 
     private ResponseReturn toResponse(ReturnRequest request) {
         Order order = request.getOrder();
-        return new ResponseReturn(request.getId(), order.getId(), order.getOrderCode(), request.getStatus(),
+        return new ResponseReturn(request.getId(), order.getId(), order.getOrderCode(),
+                OrderDetailService.receiverName(order), OrderDetailService.receiverPhone(order), request.getStatus(),
                 request.getReason(), request.getReason().getLabel(), request.getNote(),
                 request.getMedia().stream().map(media -> new ResponseReturnMedia(media.getType(), media.getUrl())).toList(),
                 orderMoneyService.payable(order), request.getRejectReason(), request.getCreatedAt(),

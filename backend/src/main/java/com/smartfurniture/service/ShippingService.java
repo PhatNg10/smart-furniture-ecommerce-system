@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -20,7 +21,8 @@ public class ShippingService {
     private static final long FAR_FEE_PER_KM = 11_000;
 
     private static final LocalTime START_WORK = LocalTime.of(7, 0);
-    private static final LocalTime END_WORK = LocalTime.of(18, 0);
+    // Mỗi ngày làm từ 7 giờ đến 18 giờ
+    private static final long WORK_MINUTES = 11 * 60;
     // Thời gian dự phòng cho việc chất hàng và kẹt xe
     private static final long EXTRA_MINUTES = 120;
 
@@ -32,10 +34,33 @@ public class ShippingService {
         return BigDecimal.valueOf(FIRST_KM_FEE + nearKm * NEAR_FEE_PER_KM + farKm * FAR_FEE_PER_KM);
     }
 
-    /** Đội lắp xuất phát lúc 7 giờ. Nơi quá xa thì lấy mốc cuối giờ làm của ngày lắp. */
+    /**
+     * Ngày sớm nhất có thể giao tới nơi. Xe xuất phát từ 7 giờ ngày mai, chỉ chạy trong giờ làm và nghỉ thứ hai,
+     * nên nơi xa phải đi nhiều ngày.
+     */
+    public LocalDate earliestInstallDate(LocalDate today, Route route) {
+        long daysLeft = travelDays(route);
+        LocalDate date = today;
+        while (daysLeft > 0) {
+            date = date.plusDays(1);
+            if (date.getDayOfWeek() != DayOfWeek.MONDAY) {
+                daysLeft--;
+            }
+        }
+        return date;
+    }
+
+    /** Giờ dự kiến tới trong ngày lắp, là 7 giờ cộng với phần đường còn lại của ngày cuối. */
     public LocalDateTime estimateArrival(LocalDate installDate, Route route) {
-        LocalDateTime arrival = installDate.atTime(START_WORK).plusMinutes(route.travelMinutes() + EXTRA_MINUTES);
-        LocalDateTime endOfWork = installDate.atTime(END_WORK);
-        return arrival.isAfter(endOfWork) ? endOfWork : arrival;
+        long lastDayMinutes = totalMinutes(route) - (travelDays(route) - 1) * WORK_MINUTES;
+        return installDate.atTime(START_WORK).plusMinutes(lastDayMinutes);
+    }
+
+    private long totalMinutes(Route route) {
+        return route.travelMinutes() + EXTRA_MINUTES;
+    }
+
+    private long travelDays(Route route) {
+        return Math.ceilDiv(totalMinutes(route), WORK_MINUTES);
     }
 }

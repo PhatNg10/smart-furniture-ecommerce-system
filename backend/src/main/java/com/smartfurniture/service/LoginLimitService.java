@@ -27,10 +27,10 @@ public class LoginLimitService {
     private final Map<String, Tries> tries = new ConcurrentHashMap<>();
 
     /** Đếm một lần thử trước khi so mật khẩu, để nhiều yêu cầu gửi cùng lúc không vượt được giới hạn. */
-    public void countTry(String accountType, String login) {
+    public void countTry(String login) {
         Instant now = Instant.now();
         tries.values().removeIf(item -> item.expiresAt().isBefore(now));
-        Tries current = tries.compute(key(accountType, login), (key, old) -> {
+        Tries current = tries.compute(key(login), (key, old) -> {
             if (old == null) {
                 return new Tries(1, now.plus(WAIT));
             }
@@ -43,12 +43,12 @@ public class LoginLimitService {
     }
 
     /** Đăng nhập đúng thì xóa số lần sai trước đó. */
-    public void clear(String accountType, String login) {
-        tries.remove(key(accountType, login));
+    public void clear(String login) {
+        tries.remove(key(login));
     }
 
-    private String key(String accountType, String login) {
-        return accountType + "|" + login.strip().toLowerCase(Locale.ROOT) + "|" + request.getRemoteAddr();
+    private String key(String login) {
+        return login.strip().toLowerCase(Locale.ROOT) + "|" + request.getRemoteAddr();
     }
 
     private record Tries(int count, Instant expiresAt) {

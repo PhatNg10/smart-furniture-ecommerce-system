@@ -63,12 +63,6 @@ public record ResponseOrderDetail(
         List<ResponseReturn> returnRequests,
 
         // Số tiền cửa hàng còn phải hoàn, 0 nếu không phải hoàn
-        BigDecimal refundDue,
-
-        // Đúng khi khách được nhập hoặc sửa tài khoản nhận tiền hoàn
-        boolean refundAccountEditable,
-
-        // Để trống nếu khách chưa nhập
-        ResponseRefundAccount refundAccount
+        BigDecimal refundDue
 ) {
 }

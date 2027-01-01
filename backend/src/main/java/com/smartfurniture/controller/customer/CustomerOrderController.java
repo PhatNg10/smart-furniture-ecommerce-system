@@ -4,7 +4,6 @@ import com.smartfurniture.dto.common.ResponsePage;
 import com.smartfurniture.dto.order.RequestCancelOrder;
 import com.smartfurniture.dto.order.RequestCreateOrder;
 import com.smartfurniture.dto.order.RequestPreviewOrder;
-import com.smartfurniture.dto.order.RequestRefundAccount;
 import com.smartfurniture.dto.order.ResponseOrderDetail;
 import com.smartfurniture.dto.order.ResponseOrderPreview;
 import com.smartfurniture.dto.order.ResponseOrderSummary;
@@ -29,7 +28,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -91,13 +89,6 @@ public class CustomerOrderController {
     ResponseOrderDetail cancel(@AuthenticationPrincipal CurrentUser user, @PathVariable Long id,
                                @Valid @RequestBody RequestCancelOrder form) {
         orderProcessService.cancelByCustomer(id, form, user);
-        return orderDetailService.getForCustomer(id, user.id());
-    }
-
-    @PutMapping("/{id}/refund-account")
-    ResponseOrderDetail saveRefundAccount(@AuthenticationPrincipal CurrentUser user, @PathVariable Long id,
-                                          @Valid @RequestBody RequestRefundAccount form) {
-        orderProcessService.saveRefundAccount(id, form, user);
         return orderDetailService.getForCustomer(id, user.id());
     }
 

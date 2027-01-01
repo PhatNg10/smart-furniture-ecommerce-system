@@ -2,6 +2,7 @@ package com.smartfurniture.client;
 
 import com.smartfurniture.config.AppProperties;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -11,6 +12,8 @@ import tools.jackson.databind.JsonNode;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
+import java.util.List;
+import java.util.Map;
 
 /** Hỏi openrouteservice quãng đường lái xe từ cửa hàng đến nơi giao. */
 @Slf4j
@@ -31,7 +34,7 @@ public class OpenRouteServiceClient {
         requestFactory.setConnectTimeout(Duration.ofSeconds(3));
         requestFactory.setReadTimeout(Duration.ofSeconds(5));
         this.restClient = RestClient.builder()
-                .baseUrl("https://api.openrouteservice.org")
+                .baseUrl("https://api.heigit.org/openrouteservice")
                 .requestFactory(requestFactory)
                 .build();
     }
@@ -51,15 +54,16 @@ public class OpenRouteServiceClient {
 
     private Route callService(BigDecimal lat, BigDecimal lng) {
         // Dịch vụ này nhận kinh độ trước, vĩ độ sau
-        String start = properties.store().lng() + "," + properties.store().lat();
-        String end = lng.toPlainString() + "," + lat.toPlainString();
-        JsonNode body = restClient.get()
-                .uri(uri -> uri.path("/v2/directions/driving-car")
-                        .queryParam("start", start).queryParam("end", end).build())
+        List<List<Number>> coordinates = List.of(
+                List.of(properties.store().lng(), properties.store().lat()), List.of(lng, lat));
+        JsonNode body = restClient.post()
+                .uri("/v2/directions/driving-car")
                 .header("Authorization", properties.orsApiKey())
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("coordinates", coordinates))
                 .retrieve()
                 .body(JsonNode.class);
-        JsonNode summary = body == null ? null : body.at("/features/0/properties/summary");
+        JsonNode summary = body == null ? null : body.at("/routes/0/summary");
         if (summary == null || !summary.path("distance").isNumber()) {
             throw new RestClientException("Kết quả trả về không có quãng đường");
         }

@@ -20,6 +20,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -44,7 +45,6 @@ public class VoucherService {
     public ResponseVoucherPolicy createPolicy(RequestCreateVoucherPolicy form) {
         VoucherPolicy policy = new VoucherPolicy();
         policy.setName(form.name());
-        policy.setDiscountPercent(form.discountPercent());
         policy.setMinOrderValue(form.minOrderValue());
         policy.setMaxDiscountAmount(form.maxDiscountAmount());
         policy.setProductType(form.productType());
@@ -58,8 +58,8 @@ public class VoucherService {
 
     @Transactional
     public ResponseVoucher createVoucher(RequestCreateVoucher form, CurrentUser admin) {
-        if (voucherRepository.existsByCode(form.code())) {
-            throw new ApiException(HttpStatus.CONFLICT, "code", "Mã voucher đã có, hãy nhập mã khác");
+        if (voucherRepository.existsActive(form.code(), LocalDateTime.now(), 0)) {
+            throw new ApiException(HttpStatus.CONFLICT, "code", "Mã này đang có voucher còn hạn, hãy tắt voucher đó hoặc nhập mã khác");
         }
         Voucher voucher = new Voucher();
         voucher.setCode(form.code());
@@ -69,6 +69,7 @@ public class VoucherService {
             voucher.setCampaign(campaignRepository.findById(form.campaignId())
                     .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "campaignId", "Không tìm thấy chiến dịch")));
         }
+        voucher.setDiscountPercent(form.discountPercent());
         voucher.setStartAt(form.startAt());
         voucher.setEndAt(form.endAt());
         voucher.setUsageLimit(form.usageLimit());
@@ -83,6 +84,13 @@ public class VoucherService {
     public ResponseVoucher setActive(Integer id, boolean active, CurrentUser admin) {
         Voucher voucher = voucherRepository.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Không tìm thấy voucher"));
+        LocalDateTime now = LocalDateTime.now();
+        if (active && !voucher.getEndAt().isAfter(now)) {
+            throw new ApiException(HttpStatus.CONFLICT, "Voucher đã hết hạn, hãy tạo voucher mới");
+        }
+        if (active && voucherRepository.existsActive(voucher.getCode(), now, id)) {
+            throw new ApiException(HttpStatus.CONFLICT, "Mã này đang có voucher khác còn hạn, hãy tắt voucher đó trước");
+        }
         voucher.setActive(active);
         auditLogService.write(AuditAction.UPDATE_VOUCHER, admin, AuditLogService.VOUCHER, id.longValue(),
                 Map.of("active", active));
@@ -90,15 +98,15 @@ public class VoucherService {
     }
 
     private ResponseVoucherPolicy toResponse(VoucherPolicy policy) {
-        return new ResponseVoucherPolicy(policy.getId(), policy.getName(), policy.getDiscountPercent(),
-                policy.getMinOrderValue(), policy.getMaxDiscountAmount(), policy.getProductType());
+        return new ResponseVoucherPolicy(policy.getId(), policy.getName(), policy.getMinOrderValue(),
+                policy.getMaxDiscountAmount(), policy.getProductType());
     }
 
     private ResponseVoucher toResponse(Voucher voucher) {
         Campaign campaign = voucher.getCampaign();
         return new ResponseVoucher(voucher.getId(), voucher.getCode(), toResponse(voucher.getPolicy()),
                 campaign == null ? null : campaign.getId(), campaign == null ? null : campaign.getName(),
-                voucher.getStartAt(), voucher.getEndAt(), voucher.getUsageLimit(), voucher.getUsedCount(),
-                voucher.isActive());
+                voucher.getDiscountPercent(), voucher.getStartAt(), voucher.getEndAt(), voucher.getUsageLimit(),
+                voucher.getUsedCount(), voucher.isActive());
     }
 }

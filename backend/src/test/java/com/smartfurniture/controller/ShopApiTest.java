@@ -8,6 +8,7 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -83,10 +84,50 @@ class ShopApiTest extends ApiTest {
         read("/api/packages?type=STUDIO", null).andExpect(jsonPath("$.totalElements").value(0));
 
         String url = json(read("/api/admin/packages", admin), "$.content[0].imageUrl");
-        send(HttpMethod.PUT, "/api/admin/packages/" + id, admin, packageForm("Gói mới", 8_000_000, url, product, 3))
+        send(HttpMethod.PUT, "/api/admin/packages/" + id, admin, packageForm("Gói mới", 8_000_000, url))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.slug").value("goi-1pn"));
+        int room = json(read("/api/admin/packages/" + id, admin), "$.rooms[0].id");
+        send(HttpMethod.PUT, "/api/admin/packages/" + id + "/rooms", admin, roomForm(room, product, 3))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.rooms[0].id").value(room))
+                .andExpect(jsonPath("$.rooms[0].items[0].price").value(1_000_000));
         read("/api/packages/goi-1pn", null).andExpect(jsonPath("$.inStock").value(false))
                 .andExpect(jsonPath("$.rooms.length()").value(1));
+    }
+
+    @Test
+    @DisplayName("Sắp phòng mẫu: gói mới chưa bán, khách thấy đúng cách sắp, đổi được món và phòng, thiếu vị trí thì báo lỗi")
+    void savePackageRooms() throws Exception {
+        long sofa = createProduct("Sofa", "SOFA", 1_000_000, 9, false);
+        long lamp = createProduct("Đèn", "LAMP", 200_000, 9, false);
+        long id = createPackage("Gói 1PN", 9_000_000, sofa, 2);
+        String path = "/api/admin/packages/" + id + "/rooms";
+        String url = json(read("/api/admin/packages", admin), "$.content[0].imageUrl");
+        long empty = id(post("/api/admin/packages", admin, packageForm("Gói trống", 1_000_000, url)));
+        read("/api/packages/goi-trong", null).andExpect(status().isNotFound());
+        send(HttpMethod.PATCH, "/api/admin/packages/" + empty + "/active", admin, "{\"active\": true}")
+                .andExpect(status().isConflict());
+        read("/api/packages/goi-1pn", null).andExpect(jsonPath("$.rooms[0].layout.length()").value(2))
+                .andExpect(jsonPath("$.rooms[0].layout[0].x").value(-1.25));
+
+        // Đổi hai sofa thành một sofa và một đèn, thêm một phòng mới
+        int room = json(read("/api/admin/packages/" + id, admin), "$.rooms[0].id");
+        String size = "\"lengthCm\": 400, \"widthCm\": 300, \"heightCm\": 280, \"layout\": ";
+        String sofaAt = "{\"productId\": " + sofa + ", \"x\": 1, \"z\": 0, \"turn\": 0}";
+        String lampAt = "{\"productId\": " + lamp + ", \"wall\": 1, \"along\": 0.2, \"y\": 1.5}";
+        String form = "{\"rooms\": [{\"id\": " + room + ", \"name\": \"Khách\", " + size + "[" + sofaAt + "," + lampAt
+                + "]}, {\"name\": \"Ngủ\", " + size + "[" + lampAt + "]}]}";
+        send(HttpMethod.PUT, path, null, form).andExpect(status().isUnauthorized());
+        send(HttpMethod.PUT, path, admin, form).andExpect(status().isOk());
+        read("/api/packages/goi-1pn", null).andExpect(jsonPath("$.rooms.length()").value(2))
+                .andExpect(jsonPath("$.rooms[0].id").value(room)).andExpect(jsonPath("$.rooms[0].items.length()").value(2))
+                .andExpect(jsonPath("$.rooms[0].items[0].quantity").value(1))
+                .andExpect(jsonPath("$.rooms[1].layout[0].wall").value(1));
+
+        send(HttpMethod.PUT, path, admin, form.replace("\"turn\": 0", "\"turn\": null")).andExpect(status().isBadRequest());
+        send(HttpMethod.PUT, path, admin, "{\"rooms\": [{\"name\": \"Ngủ\", " + size + "[]}]}")
+                .andExpect(status().isBadRequest());
+        send(HttpMethod.PUT, path, admin, roomForm(room, sofa, 1)).andExpect(jsonPath("$.rooms.length()").value(1));
+        send(HttpMethod.PUT, path, admin, roomForm(999_999, sofa, 1)).andExpect(status().isConflict());
     }
 
     @Test
@@ -107,6 +148,47 @@ class ShopApiTest extends ApiTest {
         int running = json(read("/api/admin/product-sales", admin), "$.content[1].id");
         post("/api/admin/product-sales/" + running + "/stop", admin, null).andExpect(status().isNoContent());
         read("/api/products/sofa", null).andExpect(jsonPath("$.discountPercent").value(0));
+        // Vừa dừng xong thì tạo lại được ngay, kể cả khi giờ bắt đầu nằm trong đợt đã dừng
+        String again = form.formatted(product, now.minusMinutes(30), now.plusDays(1));
+        post("/api/admin/product-sales", admin, again).andExpect(status().isCreated());
+        read("/api/products/sofa", null).andExpect(jsonPath("$.discountPercent").value(20));
+        post("/api/admin/product-sales", admin, again).andExpect(status().isConflict());
+    }
+
+    @Test
+    @DisplayName("Giảm giá gói: đợt còn chạy thì không tạo thêm được, dừng rồi thì tạo được ngay")
+    void managePackageSale() throws Exception {
+        long pack = createPackage("Gói 1PN", 9_000_000, createProduct("Sofa", "SOFA", 1_000_000, 9, false), 1);
+        LocalDateTime minute = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES);
+        String form = "{\"packageId\": %d, \"discountPercent\": 10, \"startAt\": \"%s\", \"endAt\": \"%s\"}"
+                .formatted(pack, minute, minute.plusDays(7));
+        long sale = id(post("/api/admin/package-sales", admin, form));
+        post("/api/admin/package-sales", admin, form).andExpect(status().isConflict());
+        post("/api/admin/package-sales/" + sale + "/stop", admin, null).andExpect(status().isNoContent());
+        read("/api/packages/goi-1pn", null).andExpect(jsonPath("$.discountPercent").value(0));
+        post("/api/admin/package-sales", admin, form).andExpect(status().isCreated());
+        read("/api/packages/goi-1pn", null).andExpect(jsonPath("$.discountPercent").value(10));
+    }
+
+    @Test
+    @DisplayName("Mã voucher đang bật và còn hạn thì không tạo trùng được, tắt rồi thì tạo lại được")
+    void reuseVoucherCode() throws Exception {
+        long policy = id(post("/api/admin/voucher-policies", admin,
+                "{\"name\": \"Giảm 5%\", \"minOrderValue\": 0}"));
+        LocalDateTime now = LocalDateTime.now().withNano(0);
+        String form = "{\"code\": \"TET2027\", \"policyId\": %d, \"discountPercent\": 5, \"startAt\": \"%s\", \"endAt\": \"%s\", \"usageLimit\": 10}"
+                .formatted(policy, now, now.plusDays(7));
+        long first = id(post("/api/admin/vouchers", admin, form));
+        post("/api/admin/vouchers", admin, form).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.fieldErrors.code").exists());
+        send(HttpMethod.PATCH, "/api/admin/vouchers/" + first + "/active", admin, "{\"active\": false}").andExpect(status().isOk());
+        long second = id(post("/api/admin/vouchers", admin, form));
+        send(HttpMethod.PATCH, "/api/admin/vouchers/" + first + "/active", admin, "{\"active\": true}").andExpect(status().isConflict());
+
+        // Voucher hết hạn thì không bật lại được, nhưng không chặn mã
+        jdbc.update("update voucher set end_at = ? where id = ?", now.minusDays(1), second);
+        send(HttpMethod.PATCH, "/api/admin/vouchers/" + second + "/active", admin, "{\"active\": true}").andExpect(status().isConflict());
+        send(HttpMethod.PATCH, "/api/admin/vouchers/" + first + "/active", admin, "{\"active\": true}").andExpect(status().isOk());
     }
 
     @Test

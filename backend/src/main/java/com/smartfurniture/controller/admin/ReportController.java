@@ -9,6 +9,7 @@ import com.smartfurniture.dto.report.ResponseConsultedItem;
 import com.smartfurniture.dto.report.ResponseConversionFunnel;
 import com.smartfurniture.dto.report.ResponseCustomerLocation;
 import com.smartfurniture.dto.report.ResponseRevenueByDate;
+import com.smartfurniture.dto.report.ResponseTrafficResult;
 import com.smartfurniture.entity.enums.ApartmentType;
 import com.smartfurniture.service.ReportService;
 import jakarta.validation.Valid;
@@ -58,6 +59,11 @@ public class ReportController {
     @GetMapping("/customer-locations")
     List<ResponseCustomerLocation> getCustomerLocations(@Valid @ModelAttribute RequestReportFilter filter) {
         return reportService.getCustomerLocations(filter);
+    }
+
+    @GetMapping("/traffic")
+    List<ResponseTrafficResult> getTraffic(@Valid @ModelAttribute RequestReportFilter filter) {
+        return reportService.getTraffic(filter);
     }
 
     @GetMapping("/orders")

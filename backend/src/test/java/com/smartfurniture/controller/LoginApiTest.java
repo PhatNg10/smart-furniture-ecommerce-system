@@ -25,7 +25,7 @@ class LoginApiTest extends ApiTest {
         }
         post("/api/auth/login", null, right).andExpect(status().isTooManyRequests());
         // Tài khoản khác không bị ảnh hưởng
-        login("/api/staff/auth/login", "nhanvien");
+        login("/api/auth/login", "nhanvien");
     }
 
     @Test
@@ -40,7 +40,7 @@ class LoginApiTest extends ApiTest {
                 .andExpect(status().isBadRequest());
         send(HttpMethod.PUT, "/api/admin/staff/" + staffId + "/password", admin, form).andExpect(status().isNoContent());
         read("/api/auth/me", staff).andExpect(status().isUnauthorized());
-        post("/api/staff/auth/login", null, "{\"login\": \"nhanvien\", \"password\": \"matkhaumoi1\"}")
+        post("/api/auth/login", null, "{\"login\": \"nhanvien\", \"password\": \"matkhaumoi1\"}")
                 .andExpect(status().isOk());
     }
 }

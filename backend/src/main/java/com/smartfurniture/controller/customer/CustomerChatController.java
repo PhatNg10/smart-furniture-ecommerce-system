@@ -42,6 +42,12 @@ public class CustomerChatController {
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
+    // Nội dung các cuộc chat trước đây, kể cả cuộc đang mở
+    @GetMapping("/messages")
+    List<ResponseChatMessage> getHistory(@AuthenticationPrincipal CurrentUser user) {
+        return chatService.getHistory(user.id());
+    }
+
     @GetMapping("/{sessionId}/messages")
     List<ResponseChatMessage> getMessages(@AuthenticationPrincipal CurrentUser user, @PathVariable Long sessionId) {
         return chatService.getMessages(sessionId, user);

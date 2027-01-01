@@ -2,8 +2,6 @@ package com.smartfurniture.dto.voucherpolicy;
 
 import com.smartfurniture.entity.enums.ProductType;
 import jakarta.validation.constraints.Digits;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -17,11 +15,6 @@ public record RequestCreateVoucherPolicy(
         @NotBlank
         @Size(max = 100)
         String name,
-
-        @NotNull
-        @Min(1)
-        @Max(95)
-        Integer discountPercent,
 
         @NotNull
         @PositiveOrZero

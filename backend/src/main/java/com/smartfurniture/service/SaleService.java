@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
 
@@ -33,6 +34,7 @@ import java.util.Map;
 public class SaleService {
 
     private static final int PAGE_SIZE = 20;
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
     private static final Sort NEWEST = Sort.by("startAt", "id").descending();
 
     private final SaleProductRepository saleProductRepository;
@@ -55,13 +57,14 @@ public class SaleService {
     public ResponseSaleProduct createProductSale(RequestCreateSaleProduct form, CurrentUser admin) {
         Product product = productRepository.findById(form.productId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Không tìm thấy sản phẩm"));
-        if (saleProductRepository.existsOverlap(form.productId(), form.startAt(), form.endAt())) {
-            throw overlap();
-        }
+        LocalDateTime startAt = startOf(form.startAt());
+        saleProductRepository.findOverlap(form.productId(), startAt, form.endAt()).stream().findFirst().ifPresent(other -> {
+            throw overlap(other.getDiscountPercent(), other.getStartAt(), other.getEndAt());
+        });
         SaleProduct sale = new SaleProduct();
         sale.setProduct(product);
         sale.setDiscountPercent(form.discountPercent());
-        sale.setStartAt(form.startAt());
+        sale.setStartAt(startAt);
         sale.setEndAt(form.endAt());
         saleProductRepository.save(sale);
         auditLogService.write(AuditAction.CREATE_SALE, admin, AuditLogService.PRODUCT, product.getId(),
@@ -73,13 +76,14 @@ public class SaleService {
     public ResponseSalePackage createPackageSale(RequestCreateSalePackage form, CurrentUser admin) {
         ApartmentPackage item = packageRepository.findById(form.packageId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Không tìm thấy gói căn hộ"));
-        if (salePackageRepository.existsOverlap(form.packageId(), form.startAt(), form.endAt())) {
-            throw overlap();
-        }
+        LocalDateTime startAt = startOf(form.startAt());
+        salePackageRepository.findOverlap(form.packageId(), startAt, form.endAt()).stream().findFirst().ifPresent(other -> {
+            throw overlap(other.getDiscountPercent(), other.getStartAt(), other.getEndAt());
+        });
         SalePackage sale = new SalePackage();
         sale.setApartmentPackage(item);
         sale.setDiscountPercent(form.discountPercent());
-        sale.setStartAt(form.startAt());
+        sale.setStartAt(startAt);
         sale.setEndAt(form.endAt());
         salePackageRepository.save(sale);
         auditLogService.write(AuditAction.CREATE_SALE, admin, AuditLogService.PACKAGE, item.getId().longValue(),
@@ -115,8 +119,15 @@ public class SaleService {
                 sale.getApartmentPackage().getId().longValue(), null);
     }
 
-    private ApiException overlap() {
-        return new ApiException(HttpStatus.CONFLICT, "Đã có đợt giảm giá khác trong khoảng thời gian này");
+    // Giờ bắt đầu đã qua thì tính từ lúc này, để đợt mới không trùng với đợt vừa dừng hoặc đã kết thúc
+    private LocalDateTime startOf(LocalDateTime wanted) {
+        LocalDateTime now = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS);
+        return wanted.isBefore(now) ? now : wanted;
+    }
+
+    private ApiException overlap(int percent, LocalDateTime startAt, LocalDateTime endAt) {
+        return new ApiException(HttpStatus.CONFLICT, "Đã có đợt giảm " + percent + "% từ " + TIME.format(startAt)
+                + " đến " + TIME.format(endAt) + ". Hãy dừng đợt đó hoặc chọn thời gian khác");
     }
 
     private ApiException notFound() {

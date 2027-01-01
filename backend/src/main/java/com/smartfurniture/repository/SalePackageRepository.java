@@ -18,10 +18,11 @@ public interface SalePackageRepository extends JpaRepository<SalePackage, Intege
             """)
     List<SalePackage> findRunning(Collection<Integer> packageIds, LocalDateTime time);
 
-    // Kiểm tra trùng thời gian, để một gói căn hộ không có hai đợt giảm giá cùng lúc
+    // Các đợt chưa kết thúc bị trùng thời gian, để một gói căn hộ không có hai đợt giảm giá cùng lúc
     @Query("""
-            select count(s) > 0 from SalePackage s
+            select s from SalePackage s
             where s.apartmentPackage.id = :packageId and s.startAt < :endAt and s.endAt > :startAt
+            order by s.startAt
             """)
-    boolean existsOverlap(Integer packageId, LocalDateTime startAt, LocalDateTime endAt);
+    List<SalePackage> findOverlap(Integer packageId, LocalDateTime startAt, LocalDateTime endAt);
 }

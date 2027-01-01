@@ -7,7 +7,11 @@ import java.time.LocalDateTime;
 public record ResponsePaymentQr(
         String orderCode,
 
+        // Khoản phải trả của đơn
         BigDecimal amount,
+
+        // Số tiền trong mã QR, khác khoản phải trả khi chạy demo
+        BigDecimal transferAmount,
 
         String transferContent,
 
