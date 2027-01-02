@@ -4,6 +4,7 @@ import com.smartfurniture.dto.common.ResponsePage;
 import com.smartfurniture.dto.returnrequest.RequestCreateReturn;
 import com.smartfurniture.dto.returnrequest.ResponseReturn;
 import com.smartfurniture.dto.returnrequest.ResponseReturnMedia;
+import com.smartfurniture.entity.Customer;
 import com.smartfurniture.entity.Order;
 import com.smartfurniture.entity.ReturnMedia;
 import com.smartfurniture.entity.ReturnRequest;
@@ -17,6 +18,7 @@ import com.smartfurniture.repository.StaffRepository;
 import com.smartfurniture.security.CurrentUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -46,6 +48,7 @@ public class ReturnService {
     private final FileStorageService fileStorageService;
     private final AuditLogService auditLogService;
     private final TransactionTemplate transaction;
+    private final ApplicationEventPublisher events;
 
     /** Gửi yêu cầu hoàn trả kèm ảnh, video chụp tình trạng hàng. */
     public ResponseReturn create(Long orderId, Long customerId, RequestCreateReturn form, List<MultipartFile> files) {
@@ -145,6 +148,9 @@ public class ReturnService {
         request.setStaff(staffRepository.getReferenceById(staff.id()));
         request.setResolvedAt(LocalDateTime.now());
         auditLogService.write(action, staff, AuditLogService.RETURN, request.getId(), null);
+        Customer customer = request.getOrder().getCustomer();
+        events.publishEvent(new ReturnResolved(request.getOrder().getId(), customer.getId(), customer.getEmail(),
+                rejectReason));
         return toResponse(request);
     }
 

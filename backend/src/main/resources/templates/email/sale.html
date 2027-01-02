@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="vi">
-<body style="font-family: Arial, sans-serif; color: #222222;">
-<p>Sản phẩm trong danh sách yêu thích của bạn đang giảm giá:</p>
-<p style="font-size: 18px; font-weight: bold;" th:text="${productName}">Tên sản phẩm</p>
-<p>
-    <span style="text-decoration: line-through; color: #777777;" th:text="${oldPrice}">0 đ</span>
-    <span style="font-size: 18px; color: #b00020;" th:text="${newPrice}">0 đ</span>
-    (giảm <span th:text="${discountPercent}">0</span>%)
-</p>
-<p>Giảm giá đến <span th:text="${#temporals.format(endAt, 'HH:mm dd/MM/yyyy')}">01/01/2026</span>.</p>
-<p><a th:href="${productUrl}">Xem sản phẩm</a></p>
-<p style="font-size: 12px; color: #777777;">Muốn ngừng nhận email này, hãy tắt mục nhận email trong trang hồ sơ.</p>
-<p th:text="${storeName}">Tên cửa hàng</p>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi" th:replace="~{email/layout :: page('Sản phẩm yêu thích đang giảm giá', ~{:: #content})}">
+<body>
+<div id="content">
+    <p style="font-size: 18px; font-weight: bold;" th:text="${productName}">Tên sản phẩm</p>
+    <p>
+        <span style="text-decoration: line-through; color: #666666;" th:text="${oldPrice}">0 đ</span>
+        <span style="font-size: 18px; color: #b00020;" th:text="${newPrice}">0 đ</span>
+        (giảm <span th:text="${discountPercent}">0</span>%)
+    </p>
+    <p>Giảm giá đến <span th:text="${#temporals.format(endAt, 'HH:mm dd/MM/yyyy')}">01/01/2026</span>.</p>
+    <p><a th:href="${productUrl}" style="display: inline-block; padding: 11px 20px; background: #3b4a3f; color: #ffffff; text-decoration: none;">Xem sản phẩm</a></p>
+    <p style="font-size: 13px; color: #666666;">Muốn ngừng nhận email này, hãy tắt mục nhận email trong trang hồ sơ.</p>
+</div>
 </body>
 </html>

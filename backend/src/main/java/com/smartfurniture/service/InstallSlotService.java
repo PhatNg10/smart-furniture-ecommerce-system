@@ -81,7 +81,10 @@ public class InstallSlotService {
 
     @Transactional
     public void release(Long orderId) {
-        installSlotRepository.findByOrderId(orderId).ifPresent(slot -> slot.setOrder(null));
+        installSlotRepository.findByOrderId(orderId).ifPresent(slot -> {
+            slot.setOrder(null);
+            slot.setRemindedAt(null);
+        });
     }
 
     private ResponseInstallSchedule toResponse(InstallSlot slot) {

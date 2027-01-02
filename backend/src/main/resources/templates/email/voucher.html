@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi" th:replace="~{email/layout :: page('Voucher sắp có hiệu lực', ~{:: #content})}">
+<body>
+<div id="content">
+    <p>Nhập mã này khi đặt hàng để được giảm <strong th:text="${discountPercent} + '%'">10%</strong>:</p>
+    <p style="padding: 14px; border: 2px dashed #3b4a3f; text-align: center; font-size: 24px; font-weight: bold; letter-spacing: 3px;" th:text="${code}">MA</p>
+    <p>
+        Bắt đầu: <strong th:text="${#temporals.format(startAt, 'HH:mm dd/MM/yyyy')}">01/01/2026</strong><br>
+        Kết thúc: <strong th:text="${#temporals.format(endAt, 'HH:mm dd/MM/yyyy')}">02/01/2026</strong>
+    </p>
+    <ul style="padding-left: 20px;">
+        <li th:if="${minOrderValue != null}">Đơn hàng từ <span th:text="${#numbers.formatInteger(minOrderValue, 1, 'POINT') + ' đ'}">0 đ</span></li>
+        <li th:if="${maxDiscountAmount != null}">Giảm tối đa <span th:text="${#numbers.formatInteger(maxDiscountAmount, 1, 'POINT') + ' đ'}">0 đ</span></li>
+        <li th:if="${productType != null}">Chỉ áp dụng cho loại sản phẩm: <span th:text="${productType}">Sofa</span></li>
+        <li>Mỗi khách dùng một lần, có <span th:text="${usageLimit}">100</span> lượt cho khách dùng sớm nhất</li>
+    </ul>
+    <p><a th:href="${shopUrl}" style="display: inline-block; padding: 11px 20px; background: #3b4a3f; color: #ffffff; text-decoration: none;">Xem sản phẩm</a></p>
+    <p style="font-size: 13px; color: #666666;">Muốn ngừng nhận email này, hãy tắt mục nhận email trong trang hồ sơ.</p>
+</div>
+</body>
+</html>

@@ -2,6 +2,12 @@
 spring:
   datasource:
     url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/smart_furniture_test?createDatabaseIfNotExist=true
+  # Không dùng tài khoản email trong file .env, để test không gửi email thật
+  mail:
+    host: localhost
+    port: 1
+    username: ""
+    password: ""
 
 # Test tự tạo tài khoản, không dùng quản trị viên trong file .env
 app:

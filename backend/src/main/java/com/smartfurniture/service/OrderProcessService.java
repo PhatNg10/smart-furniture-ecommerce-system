@@ -18,6 +18,7 @@ import com.smartfurniture.repository.OrderRepository;
 import com.smartfurniture.repository.PaymentRepository;
 import com.smartfurniture.security.CurrentUser;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,6 +51,7 @@ public class OrderProcessService {
     private final OrderMoneyService orderMoneyService;
     private final InstallSlotService installSlotService;
     private final AuditLogService auditLogService;
+    private final ApplicationEventPublisher events;
 
     /** Nhân viên chuyển đơn sang bước tiếp theo. */
     public void updateStatus(Long orderId, RequestUpdateOrderStatus form, CurrentUser staff) {
@@ -64,6 +66,7 @@ public class OrderProcessService {
         order.setStatus(form.status());
         auditLogService.write(AuditAction.UPDATE_ORDER_STATUS, staff, AuditLogService.ORDER, orderId,
                 Map.of("status", form.status().name()));
+        events.publishEvent(OrderChanged.of(order));
     }
 
     public void cancelByCustomer(Long orderId, RequestCancelOrder form, CurrentUser customer) {
@@ -134,6 +137,7 @@ public class OrderProcessService {
         cancellation.setNote(ProductService.blankToNull(form.note()));
         cancellation.setCancelledBy(cancelledBy);
         orderCancellationRepository.save(cancellation);
+        events.publishEvent(OrderChanged.of(order));
     }
 
     private void giveBackAll(Order order) {

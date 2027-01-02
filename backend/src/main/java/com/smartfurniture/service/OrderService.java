@@ -32,6 +32,7 @@ import com.smartfurniture.repository.VoucherRepository;
 import com.smartfurniture.repository.WardRepository;
 import com.smartfurniture.security.CurrentUser;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -76,6 +77,7 @@ public class OrderService {
     private final AuditLogService auditLogService;
     private final OpenRouteServiceClient routeClient;
     private final TransactionTemplate transaction;
+    private final ApplicationEventPublisher events;
 
     public ResponseOrderPreview preview(Long customerId, RequestPreviewOrder form) {
         return preview(customerId, form, () -> cartLines(customerId));
@@ -158,6 +160,7 @@ public class OrderService {
         }
         if (order.getStatus() == OrderStatus.DEPOSITED) {
             eventLogService.writePurchase(order);
+            events.publishEvent(OrderChanged.of(order));
         }
         return order.getId();
     }

@@ -16,6 +16,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /** Lịch làm việc của đội lắp đặt: một đội nhận một đơn trong một ngày. */
 @Entity
@@ -40,4 +41,7 @@ public class InstallSlot {
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id", unique = true)
     private Order order;
+
+    // Lúc gửi email nhắc khách, để trống nếu chưa gửi
+    private LocalDateTime remindedAt;
 }

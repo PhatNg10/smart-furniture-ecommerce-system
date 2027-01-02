@@ -2,15 +2,21 @@ package com.smartfurniture.controller;
 
 import com.smartfurniture.service.ChatService;
 import com.smartfurniture.service.SaleEmailService;
+import jakarta.mail.Address;
+import jakarta.mail.SendFailedException;
 import jakarta.mail.Session;
+import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.servlet.http.Cookie;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpMethod;
+import org.springframework.mail.MailAuthenticationException;
+import org.springframework.mail.MailSendException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.messaging.converter.SimpleMessageConverter;
 import org.springframework.messaging.simp.stomp.StompFrameHandler;
@@ -26,6 +32,7 @@ import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -39,6 +46,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -61,6 +69,11 @@ class ChatAndReportApiTest extends ApiTest {
     // Không gửi email thật
     @MockitoBean
     JavaMailSender mailSender;
+
+    @BeforeEach
+    void prepareMail() {
+        when(mailSender.createMimeMessage()).thenAnswer(call -> new MimeMessage((Session) null));
+    }
 
     @Test
     @DisplayName("Chat: yêu cầu đến nhân viên, từ chối thì chuyển người khác, nhận rồi nhắn hai chiều, đóng")
@@ -160,7 +173,6 @@ class ChatAndReportApiTest extends ApiTest {
     @Test
     @DisplayName("Quên mật khẩu: nhận mã qua email, sai 5 lần thì hủy mã, đổi xong thì đăng xuất mọi nơi")
     void resetPassword() throws Exception {
-        when(mailSender.createMimeMessage()).thenAnswer(call -> new MimeMessage((Session) null));
         var response = post("/api/auth/forgot-password", null, "{\"email\": \"khach@gmail.com\"}")
                 .andExpect(status().isNoContent());
         Cookie anonymous = response.andReturn().getResponse().getCookie("SESSION");
@@ -196,7 +208,6 @@ class ChatAndReportApiTest extends ApiTest {
     @Test
     @DisplayName("Email giảm giá gửi một lần cho mỗi đợt, chỉ gửi khách đồng ý nhận")
     void saleEmail() throws Exception {
-        when(mailSender.createMimeMessage()).thenAnswer(call -> new MimeMessage((Session) null));
         long sofa = createProduct("Sofa", "SOFA", 1_000_000, 5, false);
         send(HttpMethod.PUT, "/api/customer/wishlist/" + sofa, customer, null);
         insertCustomer("khongnhan", null, null);
@@ -212,6 +223,34 @@ class ChatAndReportApiTest extends ApiTest {
         verify(mailSender, times(1)).send(mail.capture());
         assertEquals("khach@gmail.com", mail.getValue().getAllRecipients()[0].toString());
         assertTrue(findText(mail.getValue()).contains("800.000 đ"));
+    }
+
+    @Test
+    @DisplayName("Email giảm giá: bỏ qua tài khoản mẫu và địa chỉ sai, máy chủ lỗi thì lần sau gửi lại")
+    void saleEmailFailed() throws Exception {
+        long sofa = createProduct("Sofa", "SOFA", 1_000_000, 5, false);
+        send(HttpMethod.PUT, "/api/customer/wishlist/" + sofa, customer, null);
+        jdbc.update("insert into sale_product (product_id, discount_percent, start_at, end_at) values (?, 20, ?, ?)",
+                sofa, LocalDateTime.now().minusHours(1), LocalDateTime.now().plusDays(1));
+        String countNotified = "select count(*) from wishlist where notified_at is not null";
+
+        doThrow(new MailAuthenticationException("sai mật khẩu")).when(mailSender).send(any(MimeMessage.class));
+        saleEmailService.sendAll();
+        assertEquals(0, jdbc.queryForObject(countNotified, Integer.class));
+
+        Address[] wrong = {new InternetAddress("khach@gmail.com")};
+        doThrow(new MailSendException(Map.of("email", new SendFailedException("không có địa chỉ này", null,
+                new Address[0], new Address[0], wrong)))).when(mailSender).send(any(MimeMessage.class));
+        saleEmailService.sendAll();
+        saleEmailService.sendAll();
+        assertEquals(1, jdbc.queryForObject(countNotified, Integer.class));
+        verify(mailSender, times(2)).send(any(MimeMessage.class));
+
+        jdbc.update("update wishlist set notified_at = null");
+        jdbc.update("update customer set email = 'khach@example.com' where username = 'khach'");
+        saleEmailService.sendAll();
+        assertEquals(1, jdbc.queryForObject(countNotified, Integer.class));
+        verify(mailSender, times(2)).send(any(MimeMessage.class));
     }
 
     @Test

@@ -32,4 +32,13 @@ public interface VoucherRepository extends JpaRepository<Voucher, Integer> {
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update Voucher v set v.usedCount = v.usedCount - 1 where v.id = :id and v.usedCount > 0")
     int giveBackOnce(Integer id);
+
+    // Voucher đang bật sắp có hiệu lực, để báo trước cho khách
+    @EntityGraph(attributePaths = "policy")
+    @Query("""
+            select v from Voucher v
+            where v.active = true and v.startAt > :fromTime and v.startAt <= :toTime
+            order by v.startAt
+            """)
+    List<Voucher> findStartingBetween(LocalDateTime fromTime, LocalDateTime toTime);
 }

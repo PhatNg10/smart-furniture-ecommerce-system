@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.List;
 import java.util.Optional;
 
 /** Đọc ghi tài khoản khách hàng. */
@@ -38,4 +39,13 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
                or c.phone like concat('%', :keyword, '%')
             """)
     Page<Customer> search(String keyword, Pageable pageable);
+
+    // Khách đồng ý nhận email và chưa được báo về voucher này
+    @Query("""
+            select c from Customer c
+            where c.emailOptIn = true and c.active = true
+              and not exists (select 1 from VoucherEmail e where e.customer = c and e.voucher.id = :voucherId)
+            order by c.id
+            """)
+    List<Customer> findToNotifyVoucher(Integer voucherId);
 }

@@ -12,6 +12,7 @@ import com.smartfurniture.exception.ApiException;
 import com.smartfurniture.repository.OrderRepository;
 import com.smartfurniture.repository.PaymentRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -58,6 +59,7 @@ public class PaymentService {
     private final AppProperties properties;
     private final ObjectMapper objectMapper;
     private final TransactionTemplate transaction;
+    private final ApplicationEventPublisher events;
 
     @Transactional(readOnly = true)
     public ResponsePaymentQr getQrForCustomer(Long orderId, Long customerId) {
@@ -153,6 +155,7 @@ public class PaymentService {
         }
         order.setStatus(OrderStatus.DEPOSITED);
         eventLogService.writePurchase(order);
+        events.publishEvent(OrderChanged.of(order));
     }
 
     /** Tiền đến trễ: giữ lại hàng, voucher và chỗ lắp như lúc đặt. Trả về false nếu có thứ không còn. */
