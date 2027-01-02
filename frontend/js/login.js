@@ -4,8 +4,20 @@
 
   const byId = id => document.getElementById(id);
 
+  // Đăng nhập xong thì quay lại trang đang xem. Chỉ nhận đường dẫn trong trang web này
+  function nextPage() {
+    const target = new URLSearchParams(location.search).get("redirect") || "";
+    try {
+      const url = new URL(target, location.origin);
+      if (target.startsWith("/") && url.origin === location.origin && url.pathname !== "/login.html") {
+        return url.pathname + url.search;
+      }
+    } catch (e) { /* đường dẫn sai thì về trang chủ */ }
+    return "/index.html";
+  }
+
   if (api.getSession()) {
-    location.replace("orders.html");
+    location.replace(nextPage());
     return;
   }
 
@@ -67,7 +79,7 @@
     event.preventDefault();
     submit(event.target, "loginError", { login: "loginEmail", password: "loginPassword" }, async () => {
       await api.login(byId("loginEmail").value.trim(), byId("loginPassword").value);
-      location.href = "index.html";
+      location.replace(nextPage());
     });
   });
 

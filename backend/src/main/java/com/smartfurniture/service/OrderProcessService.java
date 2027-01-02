@@ -1,7 +1,6 @@
 package com.smartfurniture.service;
 
 import com.smartfurniture.dto.order.RequestCancelOrder;
-import com.smartfurniture.dto.order.RequestRefundAccount;
 import com.smartfurniture.dto.order.RequestUpdateOrderStatus;
 import com.smartfurniture.dto.payment.RequestRecordRefund;
 import com.smartfurniture.entity.Order;
@@ -93,20 +92,6 @@ public class OrderProcessService {
         giveBackAll(order);
         lock(orderId).setStatus(OrderStatus.EXPIRED);
         closePendingPayments(orderId, PaymentStatus.EXPIRED);
-    }
-
-    /** Khách nhập hoặc sửa tài khoản nhận tiền hoàn. */
-    public void saveRefundAccount(Long orderId, RequestRefundAccount form, CurrentUser customer) {
-        Order order = orderRepository.findByIdForUpdate(orderId)
-                .filter(item -> item.getCustomer().getId().equals(customer.id()))
-                .orElseThrow(OrderDetailService::notFound);
-        if (!orderMoneyService.isRefundAccountOpen(paymentRepository.findByOrderIdOrderById(orderId))) {
-            throw new ApiException(HttpStatus.CONFLICT, "Đơn này không có khoản tiền nào chờ hoàn");
-        }
-        order.setRefundBank(form.bank().strip());
-        order.setRefundAccountNumber(form.accountNumber());
-        order.setRefundAccountName(form.accountName().strip());
-        auditLogService.write(AuditAction.UPDATE_REFUND_ACCOUNT, customer, AuditLogService.ORDER, orderId, null);
     }
 
     /** Ghi nhận đã chuyển tiền hoàn cho khách. */

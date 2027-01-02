@@ -210,6 +210,9 @@ public class OrderService {
         order.setEstimatedArrivalAt(shippingService.estimateArrival(form.installDate(), route));
         for (OrderLine line : quote.lines()) {
             order.getItems().add(newItem(order, line));
+            if (line.apartmentPackage() != null) {
+                addPackageProducts(order, line);
+            }
         }
         return orderRepository.save(order);
     }
@@ -228,6 +231,19 @@ public class OrderService {
         item.setVoucherDiscount(line.voucherDiscount());
         item.setLineTotal(line.payable());
         return item;
+    }
+
+    // Ghi lại các món trong gói lúc đặt, để sau này sửa gói thì đơn không đổi theo
+    private void addPackageProducts(Order order, OrderLine line) {
+        ApartmentPackageService.countProducts(line.apartmentPackage()).forEach((productId, quantity) -> {
+            OrderItem item = new OrderItem();
+            item.setOrder(order);
+            item.setProduct(productRepository.getReferenceById(productId));
+            item.setApartmentPackage(packageRepository.getReferenceById(line.apartmentPackage().getId()));
+            item.setQuantity(quantity * line.quantity());
+            item.setVoucherDiscount(null);
+            order.getItems().add(item);
+        });
     }
 
     private void createPayments(Order order, CheckoutMethod method, OrderQuote quote) {
@@ -297,6 +313,6 @@ public class OrderService {
         return new ResponseOrderItem(product == null ? null : product.getId(), item == null ? null : item.getId(),
                 line.name(), product == null ? item.getSlug() : product.getSlug(),
                 product == null ? item.getImageUrl() : ProductService.firstImage(product),
-                line.quantity(), line.unitPrice(), line.discountPercent(), line.lineTotal());
+                line.quantity(), line.unitPrice(), line.discountPercent(), line.lineTotal(), List.of());
     }
 }

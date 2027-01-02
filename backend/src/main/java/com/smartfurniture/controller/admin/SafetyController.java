@@ -2,9 +2,11 @@ package com.smartfurniture.controller.admin;
 
 import com.smartfurniture.dto.auditlog.ResponseAuditLog;
 import com.smartfurniture.dto.common.ResponsePage;
+import com.smartfurniture.dto.report.ResponsePaymentResult;
 import com.smartfurniture.dto.report.ResponseSafetyAlert;
 import com.smartfurniture.service.AuditAction;
 import com.smartfurniture.service.SafetyService;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,6 +28,11 @@ public class SafetyController {
     @GetMapping("/alerts")
     List<ResponseSafetyAlert> getAlerts() {
         return safetyService.getAlerts();
+    }
+
+    @GetMapping("/payment-results")
+    List<ResponsePaymentResult> getPaymentResults(@RequestParam(defaultValue = "30") @Min(1) @Max(366) int days) {
+        return safetyService.getPaymentResults(days);
     }
 
     @GetMapping("/audit-logs")

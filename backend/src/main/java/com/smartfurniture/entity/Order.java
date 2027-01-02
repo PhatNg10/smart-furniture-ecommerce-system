@@ -94,15 +94,6 @@ public class Order {
 
     private LocalDateTime completedAt;
 
-    // Tài khoản khách muốn nhận tiền hoàn, để trống nếu khách chưa nhập
-    @Column(length = 100)
-    private String refundBank;
-
-    @Column(length = 30)
-    private String refundAccountNumber;
-
-    @Column(length = 100)
-    private String refundAccountName;
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItem> items = new ArrayList<>();
 }

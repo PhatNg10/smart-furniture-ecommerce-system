@@ -7,6 +7,9 @@ import com.smartfurniture.entity.enums.ChatSessionStatus;
 import com.smartfurniture.entity.enums.OrderStatus;
 import com.smartfurniture.entity.enums.ProductType;
 import org.springframework.data.domain.Limit;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -27,6 +30,24 @@ public interface ChatSessionRepository extends JpaRepository<ChatSession, Long> 
 
     // Các yêu cầu đang chờ, ai mở chat trước thì đứng trước
     List<ChatSession> findByStatusOrderById(ChatSessionStatus status);
+
+    // Lịch sử các cuộc chat đã có nhân viên nhận, điều kiện nào để trống thì bỏ qua
+    @EntityGraph(attributePaths = {"customer", "staff", "product", "apartmentPackage"})
+    @Query("""
+            select s from ChatSession s join s.customer c
+            where s.staff is not null
+              and (:staffId is null or s.staff.id = :staffId)
+              and (:customer is null
+                   or c.fullName like concat('%', :customer, '%')
+                   or c.username like concat('%', :customer, '%')
+                   or c.email like concat('%', :customer, '%')
+                   or c.phone like concat('%', :customer, '%'))
+              and (:fromTime is null or s.createdAt >= :fromTime)
+              and (:toTime is null or s.createdAt < :toTime)
+            order by s.createdAt desc, s.id desc
+            """)
+    Page<ChatSession> search(Long staffId, String customer, LocalDateTime fromTime, LocalDateTime toTime,
+                             Pageable pageable);
 
     // Các số liệu dưới đây lọc theo loại của sản phẩm được hỏi, và theo kênh quảng cáo khách từng bấm vào
 

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Lập đơn tại cửa hàng – Furnora</title>
+    <link rel="icon" href="/favicon.ico" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/staff.css" />
+  </head>
+  <body class="staff">
+    <main class="staff-main" hidden>
+      <h1>Lập đơn tại cửa hàng</h1>
+      <form id="storeOrderForm" class="row g-4" novalidate>
+        <div class="col-xl-8">
+          <div class="staff-card">
+            <h2>Khách</h2>
+            <p id="customerChosen">Chưa chọn khách.</p>
+            <div class="d-flex gap-2">
+              <input id="customerSearch" type="search" class="form-control" placeholder="Tìm theo tên, số điện thoại hoặc email" aria-label="Tìm khách" />
+              <button type="button" id="newCustomer" class="btn btn-outline-custom text-nowrap">Tạo khách mới</button>
+            </div>
+            <ul id="customerResults" class="pick-list"></ul>
+            <div id="contactFields" class="row g-3 mt-1" hidden>
+              <div class="col-md-6" id="nameField"><label class="form-label" for="customerName">Họ tên khách</label><input id="customerName" name="customerName" class="form-control" maxlength="100" /></div>
+              <div class="col-md-6" id="phoneField"><label class="form-label" for="customerPhone">Số điện thoại khách</label><input id="customerPhone" name="customerPhone" type="tel" class="form-control" maxlength="10" /></div>
+            </div>
+          </div>
+          <div class="staff-card">
+            <h2>Món hàng</h2>
+            <div id="orderItems"></div>
+            <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
+              <label><input type="radio" name="itemKind" value="product" checked /> Sản phẩm</label>
+              <label><input type="radio" name="itemKind" value="package" /> Gói căn hộ</label>
+              <input id="itemSearch" type="search" class="form-control flex-grow-1 w-auto" placeholder="Tìm theo tên" aria-label="Tìm món hàng" />
+            </div>
+            <ul id="itemResults" class="pick-list"></ul>
+          </div>
+          <div class="staff-card">
+            <h2>Nơi giao và ngày lắp</h2>
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label" for="province">Tỉnh, thành phố</label><select id="province" name="province" class="form-select"></select></div>
+              <div class="col-md-6"><label class="form-label" for="wardCode">Phường, xã</label><select id="wardCode" name="wardCode" class="form-select" disabled><option value="">Chọn phường, xã</option></select></div>
+              <div class="col-12"><label class="form-label" for="addressText">Số nhà, tên đường</label><input id="addressText" name="addressText" class="form-control" maxlength="255" /></div>
+              <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center gap-3 mb-2"><p id="mapHint" class="small mb-0" role="status">Bấm vào bản đồ để ghim đúng nhà nhận hàng.</p>
+                  <button type="button" id="locateBtn" class="btn btn-sm btn-outline-custom text-nowrap">Vị trí hiện tại</button></div>
+                <div id="map"></div>
+              </div>
+              <div class="col-md-6"><label class="form-label" for="installDate">Ngày lắp</label><select id="installDate" name="installDate" class="form-select"></select></div>
+              <div class="col-md-6"><label class="form-label" for="note">Lời dặn</label><input id="note" name="note" class="form-control" maxlength="255" /></div>
+              <div class="col-md-6"><label class="form-label" for="receiverName">Người nhận, nếu khác khách đặt</label><input id="receiverName" name="receiverName" class="form-control" maxlength="100" /></div>
+              <div class="col-md-6"><label class="form-label" for="receiverPhone">Số điện thoại người nhận</label><input id="receiverPhone" name="receiverPhone" type="tel" class="form-control" maxlength="10" /></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4">
+          <div class="staff-card">
+            <h2>Thanh toán</h2>
+            <label class="d-block mb-2"><input type="radio" name="checkoutMethod" value="QR" checked /> Chuyển khoản toàn bộ bằng VietQR</label>
+            <label class="d-block mb-3"><input type="radio" name="checkoutMethod" value="COD" /> Trả khi nhận hàng, đặt cọc trước nếu cần</label>
+            <label class="form-label" for="voucherCode">Mã voucher</label>
+            <input id="voucherCode" name="voucherCode" class="form-control text-uppercase" maxlength="30" />
+            <p id="voucherError" class="small text-danger mt-2 mb-0" role="status"></p>
+            <div id="orderTotals"></div>
+            <button type="submit" id="createOrder" class="btn btn-primary-custom w-100 mt-3">Lập đơn</button>
+            <p class="small mt-2 mb-0">Đơn phải trả trước sẽ hiện mã VietQR ở bước sau, giữ hàng 15 phút.</p>
+          </div>
+        </div>
+      </form>
+    </main>
+
+    <footer class="staff-credit">
+      <!--/*** The author's attribution link below must remain intact on your website. ***/-->
+      © 2026 Furnora. Designed By <a href="https://htmlcodex.com">HTML Codex</a>
+    </footer>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/staff-common.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="../js/delivery-form.js"></script>
+    <script src="../js/staff/create-order.js"></script>
+  </body>
+</html>

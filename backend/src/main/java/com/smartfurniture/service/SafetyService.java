@@ -3,11 +3,13 @@ package com.smartfurniture.service;
 import com.smartfurniture.dto.auditlog.ResponseAuditLog;
 import com.smartfurniture.dto.common.ResponsePage;
 import com.smartfurniture.dto.report.AlertType;
+import com.smartfurniture.dto.report.ResponsePaymentResult;
 import com.smartfurniture.dto.report.ResponseSafetyAlert;
 import com.smartfurniture.entity.AuditLog;
 import com.smartfurniture.repository.AuditLogRepository;
 import com.smartfurniture.repository.EventLogRepository;
 import com.smartfurniture.repository.OrderCancellationRepository;
+import com.smartfurniture.repository.PaymentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -41,6 +43,7 @@ public class SafetyService {
 
     private final AuditLogRepository auditLogRepository;
     private final OrderCancellationRepository orderCancellationRepository;
+    private final PaymentRepository paymentRepository;
     private final EventLogRepository eventLogRepository;
 
     public List<ResponseSafetyAlert> getAlerts() {
@@ -51,6 +54,23 @@ public class SafetyService {
         alerts.addAll(orderCancellationRepository.findAbnormalCancels(now.minusDays(CANCEL_DAYS), CANCEL_COUNT));
         alerts.addAll(eventLogRepository.findAbnormalClicks(now.minusDays(CLICK_DAYS), CLICK_COUNT));
         return alerts;
+    }
+
+    /** Số lần nhận tiền thành công và số lần lỗi của từng ngày trong những ngày gần nhất. */
+    public List<ResponsePaymentResult> getPaymentResults(int days) {
+        LocalDate today = LocalDate.now();
+        LocalDate first = today.minusDays(days - 1L);
+        LocalDateTime from = first.atStartOfDay();
+        LocalDateTime to = today.plusDays(1).atStartOfDay();
+        Map<LocalDate, Long> received = byDate(paymentRepository.countReceivedByDate(from, to));
+        Map<LocalDate, Long> errors = byDate(auditLogRepository.countByDate(AuditAction.PAYMENT_ERROR.name(), from, to));
+        return first.datesUntil(today.plusDays(1))
+                .map(date -> new ResponsePaymentResult(date, received.getOrDefault(date, 0L), errors.getOrDefault(date, 0L)))
+                .toList();
+    }
+
+    private Map<LocalDate, Long> byDate(List<Object[]> rows) {
+        return rows.stream().collect(Collectors.toMap(row -> (LocalDate) row[0], row -> (Long) row[1]));
     }
 
     /** Để trống loại thao tác thì xem tất cả. */

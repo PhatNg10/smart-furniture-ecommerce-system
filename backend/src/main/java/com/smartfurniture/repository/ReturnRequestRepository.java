@@ -26,6 +26,18 @@ public interface ReturnRequestRepository extends JpaRepository<ReturnRequest, Lo
     // Kiểm tra đơn đang có yêu cầu chờ duyệt hay không
     boolean existsByOrderIdAndStatus(Long orderId, ReturnStatus status);
 
-    @EntityGraph(attributePaths = "order")
-    Page<ReturnRequest> findByStatusOrderByCreatedAt(ReturnStatus status, Pageable pageable);
+    // Nhân viên xem yêu cầu theo trạng thái và tìm theo đơn, từ khóa để trống thì bỏ qua
+    @EntityGraph(attributePaths = "order.customer")
+    @Query("""
+            select r from ReturnRequest r join r.order o join o.customer c
+            where r.status = :status
+              and (:keyword is null
+                   or o.orderCode like concat('%', :keyword, '%')
+                   or c.fullName like concat('%', :keyword, '%')
+                   or c.phone like concat('%', :keyword, '%')
+                   or o.receiverName like concat('%', :keyword, '%')
+                   or o.receiverPhone like concat('%', :keyword, '%'))
+            order by r.createdAt
+            """)
+    Page<ReturnRequest> search(ReturnStatus status, String keyword, Pageable pageable);
 }

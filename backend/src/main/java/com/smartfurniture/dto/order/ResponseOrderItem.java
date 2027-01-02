@@ -1,6 +1,7 @@
 package com.smartfurniture.dto.order;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 /** Một món trong đơn hàng, giá tại lúc đặt. */
 public record ResponseOrderItem(
@@ -23,6 +24,9 @@ public record ResponseOrderItem(
         Integer discountPercent,
 
         // Đã trừ giảm giá, chưa trừ voucher
-        BigDecimal lineTotal
+        BigDecimal lineTotal,
+
+        // Các món trong gói lúc đặt, trống nếu là sản phẩm lẻ hoặc chưa đặt
+        List<ResponsePackageItem> packageItems
 ) {
 }

@@ -18,6 +18,7 @@
         .items th { background-color: #eeeeee; text-align: left; font-weight: 700; }
         .items th, .items td { border: 1px solid #bbbbbb; padding: 5pt; }
         .items tr { page-break-inside: avoid; }
+        .parts { font-size: 8pt; color: #555555; margin-top: 2pt; }
         .number { text-align: right !important; white-space: nowrap; }
         .total { margin-top: 12pt; }
         .total .space { width: 45%; }
@@ -66,7 +67,13 @@
     </thead>
     <tbody>
     <tr th:each="item : ${items}">
-        <td th:text="${item.name}">Sản phẩm</td>
+        <td>
+            <span th:text="${item.name}">Sản phẩm</span>
+            <div class="parts" th:unless="${item.packageItems.isEmpty()}">Mỗi gói gồm:
+                <span th:each="part, state : ${item.packageItems}"
+                      th:text="${part.name + (part.quantity > 1 ? ' × ' + part.quantity : '') + (state.last ? '' : ', ')}">Món</span>
+            </div>
+        </td>
         <td class="number" th:text="${item.quantity}">1</td>
         <td class="number" th:text="${#numbers.formatDecimal(item.unitPrice, 1, 'POINT', 0, 'COMMA')}">0</td>
         <td class="number" th:text="${item.discountPercent + '%'}">0%</td>

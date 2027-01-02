@@ -24,10 +24,11 @@ public interface SaleProductRepository extends JpaRepository<SaleProduct, Intege
     @Query("select s from SaleProduct s where s.startAt <= :time and s.endAt > :time order by s.id")
     List<SaleProduct> findAllRunning(LocalDateTime time);
 
-    // Kiểm tra trùng thời gian, để một sản phẩm không có hai đợt giảm giá cùng lúc
+    // Các đợt chưa kết thúc bị trùng thời gian, để một sản phẩm không có hai đợt giảm giá cùng lúc
     @Query("""
-            select count(s) > 0 from SaleProduct s
+            select s from SaleProduct s
             where s.product.id = :productId and s.startAt < :endAt and s.endAt > :startAt
+            order by s.startAt
             """)
-    boolean existsOverlap(Long productId, LocalDateTime startAt, LocalDateTime endAt);
+    List<SaleProduct> findOverlap(Long productId, LocalDateTime startAt, LocalDateTime endAt);
 }

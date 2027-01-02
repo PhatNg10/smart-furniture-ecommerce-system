@@ -26,6 +26,9 @@ public record ResponseInstallSchedule(
 
         String address,
 
+        // Phường, xã và tỉnh, để lọc lịch theo khu vực
+        String areaName,
+
         // Lời dặn của khách khi giao
         String note,
 

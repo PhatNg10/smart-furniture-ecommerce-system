@@ -24,6 +24,7 @@ import java.util.concurrent.Executors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -104,6 +105,15 @@ class OrderApiTest extends ApiTest {
                 .andExpect(jsonPath("$.media[1].type").value("VIDEO")));
         upload(returnPath + "DAMAGED", customer, image("files")).andExpect(status().isConflict());
         read("/api/staff/returns", staff).andExpect(jsonPath("$.totalElements").value(1));
+        String orderCode = jdbc.queryForObject("select order_code from orders where id = ?", String.class, order);
+        for (String keyword : new String[]{orderCode, "văn an", " "}) {
+            mvc.perform(get("/api/staff/returns").param("keyword", keyword).cookie(staff))
+                    .andExpect(jsonPath("$.totalElements").value(1))
+                    .andExpect(jsonPath("$.content[0].receiverName").value("Nguyễn Văn An"));
+        }
+        read("/api/staff/returns?keyword=khongco", staff).andExpect(jsonPath("$.totalElements").value(0));
+        read("/api/staff/returns?status=APPROVED&keyword=" + orderCode, staff)
+                .andExpect(jsonPath("$.totalElements").value(0));
         post("/api/staff/returns/" + returnId + "/approve", staff, null).andExpect(status().isOk());
         post("/api/staff/returns/" + returnId + "/approve", staff, null).andExpect(status().isConflict());
         read("/api/staff/orders?needsRefund=true", staff).andExpect(jsonPath("$.totalElements").value(1))
@@ -149,6 +159,11 @@ class OrderApiTest extends ApiTest {
         createVoucher("SOFA50", 50, 0, 1_500_000L, "SOFA", 5);
         createVoucher("LONNHAT", 95, 0, null, null, 5);
         createVoucher("DONLON", 10, 900_000_000, null, null, 5);
+        // Voucher cùng mã tạo sau nhưng đã hết hạn thì không được dùng thay cái còn hạn
+        jdbc.update("""
+                insert into voucher (code, policy_id, discount_percent, start_at, end_at, usage_limit, used_count, is_active)
+                select code, policy_id, 50, ?, ?, 5, 0, true from voucher where code = 'GIAM10'
+                """, now.minusDays(9), now.minusDays(1));
 
         addToCart(customer, sofa, 1);
         addToCart(customer, lamp, 1);
@@ -158,6 +173,7 @@ class OrderApiTest extends ApiTest {
                 .andExpect(jsonPath("$.itemsTotal").value(9_000_000))
                 .andExpect(jsonPath("$.voucherDiscount").value(1_100_000))
                 .andExpect(jsonPath("$.totalAmount").value(8_080_000));
+        jdbc.update("delete from voucher where end_at < ?", now);
         preview("sofa50").andExpect(jsonPath("$.voucherDiscount").value(1_500_000));
         preview("LONNHAT").andExpect(jsonPath("$.voucherDiscount").value(8_450_000));
         preview("DONLON").andExpect(jsonPath("$.voucherError").exists())
@@ -213,20 +229,11 @@ class OrderApiTest extends ApiTest {
         cancel(order, "{}").andExpect(status().isConflict());
         read("/api/staff/orders/" + order, staff).andExpect(jsonPath("$.refundDue").value(2_180_000));
 
-        // Khách để lại tài khoản nhận tiền hoàn, nhân viên lọc ra đơn cần hoàn
-        String accountPath = "/api/customer/orders/" + order + "/refund-account";
-        String account = "{\"bank\": \"Vietcombank\", \"accountNumber\": \"0123456789\", \"accountName\": \"NGUYEN VAN AN\"}";
-        send(HttpMethod.PUT, accountPath, customer, account.replace("0123456789", "12-3")).andExpect(status().isBadRequest());
-        send(HttpMethod.PUT, accountPath, customer, account).andExpect(status().isOk())
-                .andExpect(jsonPath("$.refundDue").value(2_180_000))
-                .andExpect(jsonPath("$.refundAccountEditable").value(true));
         read("/api/staff/orders?needsRefund=true", staff).andExpect(jsonPath("$.totalElements").value(1))
                 .andExpect(jsonPath("$.content[0].refundDue").value(2_180_000))
                 .andExpect(jsonPath("$.content[0].items[0].name").value("Sofa"));
-        post("/api/staff/orders/" + order + "/refund", staff, "{\"method\": \"CASH\"}").andExpect(status().isOk())
-                .andExpect(jsonPath("$.order.refundAccount.bank").value("Vietcombank"));
+        post("/api/staff/orders/" + order + "/refund", staff, "{\"method\": \"CASH\"}").andExpect(status().isOk());
         read("/api/staff/orders?needsRefund=true", staff).andExpect(jsonPath("$.totalElements").value(0));
-        send(HttpMethod.PUT, accountPath, customer, account).andExpect(status().isConflict());
 
         // Đơn khác hết hạn rồi hàng bị bán hết, tiền đến trễ thì phải hoàn lại
         addToCart(customer, sofa, 2);
@@ -401,21 +408,33 @@ class OrderApiTest extends ApiTest {
     }
 
     @Test
-    @DisplayName("Gói đang có đơn chưa hoàn tất thì không đổi được sản phẩm trong gói")
-    void lockPackageInUse() throws Exception {
-        long sofa = createProduct("Sofa", "SOFA", 1_000_000, 5, false);
+    @DisplayName("Đổi sản phẩm trong gói khi còn đơn: đơn cũ giữ các món lúc đặt, hủy thì trả kho đúng món đã bán")
+    void changePackageInUse() throws Exception {
+        long sofa = createProduct("Sofa", "SOFA", 1_000_000, 9, false);
+        long lamp = createProduct("Đèn", "LAMP", 200_000, 9, false);
         long pack = createPackage("Gói", 5_000_000, sofa, 2);
-        post("/api/customer/cart/items", customer, "{\"packageId\": " + pack + ", \"quantity\": 1}");
+        post("/api/customer/cart/items", customer, "{\"packageId\": " + pack + ", \"quantity\": 2}");
+        addToCart(customer, sofa, 1);
         long order = id(post("/api/customer/orders", customer, orderForm("COD", null))
-                .andExpect(jsonPath("$.status").value("PENDING_PAYMENT")));
-        assertEquals(3, stock(sofa));
-        String url = json(read("/api/admin/packages", admin), "$.content[0].imageUrl");
+                .andExpect(jsonPath("$.items.length()").value(2))
+                .andExpect(jsonPath("$.itemsTotal").value(11_000_000)));
+        assertEquals(2, count("select count(*) from order_item where package_id is not null"));
+        assertEquals(4, count("select quantity from order_item where package_id is not null and product_id is not null"
+                + " and unit_price is null and line_total is null"));
+        assertEquals(4, stock(sofa));
+
         String path = "/api/admin/packages/" + pack;
-        send(HttpMethod.PUT, path, admin, packageForm("Gói", 5_000_000, url, sofa, 1)).andExpect(status().isConflict());
-        send(HttpMethod.PUT, path, admin, packageForm("Gói", 6_000_000, url, sofa, 2)).andExpect(status().isOk());
+        int room = json(read(path, admin), "$.rooms[0].id");
+        send(HttpMethod.PUT, path + "/rooms", admin, roomForm(room, lamp, 3)).andExpect(status().isOk());
+        read("/api/customer/orders/" + order, customer)
+                .andExpect(jsonPath("$.items.length()").value(2))
+                .andExpect(jsonPath("$.items[0].packageItems.length()").value(1))
+                .andExpect(jsonPath("$.items[0].packageItems[0].name").value("Sofa"))
+                .andExpect(jsonPath("$.items[0].packageItems[0].quantity").value(2))
+                .andExpect(jsonPath("$.items[1].packageItems.length()").value(0));
         cancel(order, "{}");
-        assertEquals(5, stock(sofa));
-        send(HttpMethod.PUT, path, admin, packageForm("Gói", 5_000_000, url, sofa, 1)).andExpect(status().isOk());
+        assertEquals(9, stock(sofa));
+        assertEquals(9, stock(lamp));
     }
 
     private List<Integer> run(List<Callable<Integer>> tasks) throws Exception {
@@ -431,13 +450,13 @@ class OrderApiTest extends ApiTest {
     private void createVoucher(String code, int percent, long minValue, Long maxDiscount, String type, int limit)
             throws Exception {
         long policy = id(post("/api/admin/voucher-policies", admin, """
-                {"name": "Chính sách", "discountPercent": %d, "minOrderValue": %d, "maxDiscountAmount": %s,
+                {"name": "Chính sách", "minOrderValue": %d, "maxDiscountAmount": %s,
                  "productType": %s}
-                """.formatted(percent, minValue, maxDiscount, type == null ? "null" : "\"" + type + "\"")));
+                """.formatted(minValue, maxDiscount, type == null ? "null" : "\"" + type + "\"")));
         LocalDateTime now = LocalDateTime.now().withNano(0);
         post("/api/admin/vouchers", admin, """
-                {"code": "%s", "policyId": %d, "startAt": "%s", "endAt": "%s", "usageLimit": %d}
-                """.formatted(code, policy, now.minusDays(1), now.plusDays(1), limit)).andExpect(status().isCreated());
+                {"code": "%s", "policyId": %d, "discountPercent": %d, "startAt": "%s", "endAt": "%s", "usageLimit": %d}
+                """.formatted(code, policy, percent, now.minusDays(1), now.plusDays(1), limit)).andExpect(status().isCreated());
     }
 
     private ResultActions preview(String voucher) throws Exception {

@@ -1,0 +1,144 @@
+/* Giao diện trang nhân viên và quản trị, dùng lại màu và chữ của style.css */
+body.staff { background: #f0ede8; }
+
+.staff-navbar { position: sticky; top: 0; z-index: 1000; display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 24px; background: var(--primary); color: #fff; }
+.staff-navbar .brand { display: inline-flex; align-items: center; gap: 10px; margin-right: auto; color: #fff; font-size: 1.15rem; font-weight: 800; }
+.staff-navbar .brand-mark { background: rgba(255,255,255,.18); }
+.staff-navbar .staff-name { font-size: .84rem; font-weight: 600; opacity: .85; }
+.nav-button, .menu-toggle { padding: 6px 14px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; background: rgba(255,255,255,.1); color: #fff; font-size: .78rem; font-weight: 700; }
+.nav-button:hover, .menu-toggle:hover { background: rgba(255,255,255,.22); }
+.menu-toggle { display: none; }
+
+.staff-layout { display: flex; align-items: flex-start; }
+.staff-sidebar { position: sticky; top: 60px; flex: 0 0 228px; height: calc(100vh - 60px); padding: 18px 0; overflow-y: auto; border-right: 1px solid var(--line); background: var(--white); }
+.staff-sidebar h2 { margin: 14px 22px 6px; color: var(--muted); font-family: "Manrope", sans-serif; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.staff-sidebar ul { margin: 0; padding: 0; list-style: none; }
+.staff-sidebar a { display: flex; align-items: center; gap: 11px; padding: 10px 22px; border-left: 3px solid transparent; color: var(--muted); font-size: .86rem; font-weight: 700; }
+.staff-sidebar a:hover, .staff-sidebar a.active { background: var(--secondary); color: var(--primary); }
+.staff-sidebar a.active { border-left-color: var(--accent); }
+.staff-sidebar i { width: 18px; text-align: center; }
+
+.staff-main { flex: 1; min-width: 0; padding: 26px 28px 60px; }
+.staff-main > h1 { margin-bottom: 20px; font-size: 1.8rem; }
+.staff-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.staff-head h1 { margin: 0; font-size: 1.8rem; }
+.staff-card { margin-bottom: 20px; padding: 20px 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--white); }
+.staff-card h2 { margin-bottom: 14px; font-family: "Manrope", sans-serif; font-size: 1rem; font-weight: 800; letter-spacing: 0; }
+.staff-main .btn { padding: 10px 18px; font-size: .84rem; }
+.staff-main .btn-sm { padding: 5px 12px; font-size: .76rem; }
+.staff-main .form-control, .staff-main .form-select, .staff-dialog .form-control, .staff-dialog .form-select { min-height: 42px; padding: 8px 12px; font-size: .88rem; }
+.staff-main .form-label, .staff-dialog .form-label { margin-bottom: 5px; font-size: .74rem; }
+.staff-dialog small { color: var(--muted); font-size: .74rem; }
+
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.filters > div { flex: 1 1 150px; }
+.filters > .fit { flex: 0 0 auto; padding-bottom: 8px; }
+
+.staff-table { margin: 0; font-size: .86rem; vertical-align: middle; }
+.staff-table th { color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.staff-table td small { display: block; color: var(--muted); }
+.staff-table img { width: 44px; height: 44px; border-radius: 8px; background: #fff; object-fit: contain; }
+.table-empty { margin: 0; padding: 30px 10px; color: var(--muted); text-align: center; }
+.list-pages:not(:empty) { padding-top: 16px; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.tabs button { padding: 8px 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); color: var(--muted); font-size: .84rem; font-weight: 700; }
+.tabs button[aria-pressed="true"] { border-color: var(--primary); background: var(--primary); color: #fff; }
+
+/* Tóm tắt dạng tên và giá trị */
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 7px 18px; margin: 0; font-size: .88rem; }
+.facts dt { color: var(--muted); font-weight: 600; }
+.facts dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+
+/* Hộp thoại */
+.staff-dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 18px; box-shadow: 0 20px 70px rgba(0,0,0,.3); }
+.staff-dialog.wide { width: min(880px, calc(100vw - 24px)); }
+.staff-dialog::backdrop { background: rgba(35,38,33,.55); }
+.staff-dialog form { display: flex; flex-direction: column; max-height: calc(100dvh - 32px); }
+.staff-dialog header { display: flex; align-items: center; justify-content: space-between; padding: 16px 22px; border-bottom: 1px solid var(--line); }
+.staff-dialog header h2 { margin: 0; font-family: "Manrope", sans-serif; font-size: 1.05rem; font-weight: 800; letter-spacing: 0; }
+.staff-dialog header button { border: 0; background: none; font-size: 1.1rem; }
+.staff-dialog .dialog-body { padding: 20px 22px; overflow-y: auto; }
+.staff-dialog footer { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 22px; border-top: 1px solid var(--line); }
+.staff-dialog footer .btn { padding: 9px 18px; font-size: .84rem; }
+
+.staff-credit { padding: 14px; background: var(--primary); color: rgba(255,255,255,.6); font-size: .75rem; text-align: center; }
+.staff-credit a { color: rgba(255,255,255,.8); text-decoration: underline; }
+
+@media (max-width: 991.98px) {
+  .staff-table td { min-width: 110px; }
+  .staff-table td:has(> img), .staff-table td:has(> input) { min-width: 0; }
+  .staff-table .row-actions { flex-wrap: nowrap; }
+  .staff-table .btn { white-space: nowrap; }
+  .menu-toggle { display: block; }
+  .staff-navbar { flex-wrap: wrap; padding: 8px 14px; }
+  .staff-navbar .staff-name { display: none; }
+  .staff-sidebar { display: none; position: fixed; left: 0; z-index: 990; width: 240px; box-shadow: var(--shadow); }
+  .staff-sidebar.open { display: block; }
+  .staff-main { padding: 20px 14px 50px; }
+}
+@media (max-width: 575.98px) {
+  .staff-navbar { flex-wrap: nowrap; gap: 6px; padding: 8px 10px; }
+  .staff-navbar .brand-mark { display: none; }
+  .nav-button { padding: 6px 9px; font-size: .72rem; white-space: nowrap; }
+  .staff-card { padding: 16px 14px; }
+}
+
+/* Lịch lắp đặt */
+.schedule-wrap { overflow-x: auto; }
+.schedule-table { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: .78rem; }
+.schedule-table th { padding: 6px; color: var(--muted); font-weight: 700; text-align: center; white-space: nowrap; }
+.schedule-table tbody th { position: sticky; left: 0; z-index: 1; background: var(--white); text-align: left; }
+.schedule-table thead .today { color: var(--accent); }
+.schedule-table td { min-width: 128px; height: 76px; padding: 0; }
+.slot { display: block; height: 100%; padding: 7px 9px; overflow: hidden; border-radius: 8px; line-height: 1.35; }
+.slot span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 1; font-size: .72rem; }
+.slot.free { display: grid; place-items: center; border: 1px dashed var(--line); color: #8a8f88; }
+a.slot:hover { outline: 2px solid var(--accent); }
+
+/* Lập đơn tại cửa hàng */
+.pick-list { margin: 8px 0 0; padding: 0; list-style: none; font-size: .86rem; }
+.pick-list button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-radius: 10px; background: none; text-align: left; }
+.pick-list button:hover { background: var(--secondary); }
+.pick-list img { width: 38px; height: 38px; object-fit: contain; }
+.pick-list small { color: var(--muted); }
+#orderItems input { width: 90px; }
+#map { height: 320px; border: 1px solid var(--line); border-radius: 14px; z-index: 0; }
+
+/* Chat của nhân viên */
+.staff-chat { display: flex; flex-direction: column; height: min(640px, calc(100vh - 210px)); }
+.staff-chat .chat-send { padding: 12px 0 0; }
+.chat-request { border: 2px solid var(--accent); }
+.chat-request blockquote { padding: 12px 16px; border-radius: 12px; background: var(--secondary); white-space: pre-wrap; }
+
+.staff-login { max-width: 440px; min-height: calc(100vh - 108px); margin: 0 auto; padding: 60px 14px; }
+.staff-login h1 { margin-bottom: 22px; font-size: 2rem; text-align: center; }
+
+/* Form của trang quản trị */
+.image-list { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 4px; padding: 0; list-style: none; }
+.image-list li { position: relative; }
+.image-list li > button:first-child { padding: 0; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.image-list li:first-child > button:first-child { border: 2px solid var(--accent); }
+.image-list img { width: 76px; height: 76px; border-radius: 9px; object-fit: contain; }
+.image-remove { position: absolute; top: -7px; right: -7px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: #b91c1c; color: #fff; line-height: 1; }
+.dialog-title { margin: 22px 0 10px; font-family: "Manrope", sans-serif; font-size: .95rem; font-weight: 800; letter-spacing: 0; }
+.room-edit { margin-bottom: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; }
+.room-edit label { width: 100%; }
+.room-item { display: grid; grid-template-columns: 1fr 84px auto; gap: 8px; margin: 8px 0; align-items: center; }
+.staff-dialog .btn-sm { padding: 6px 12px; font-size: .76rem; }
+.link-text { max-width: 340px; overflow-wrap: anywhere; font-size: .74rem; }
+
+/* Báo cáo */
+.tile { display: grid; gap: 4px; height: calc(100% - 20px); }
+.tile span { color: var(--muted); font-size: .8rem; font-weight: 700; }
+.tile strong { font-size: 1.5rem; line-height: 1.2; }
+.tile small { color: var(--muted); }
+.chart { height: 300px; }
+.chart.tall { height: 340px; }
+.chart-empty { padding: 60px 10px; color: var(--muted); text-align: center; }
+.staff-card h2 small { color: var(--muted); font-weight: 600; }
+.chart-table { margin-top: 10px; font-size: .82rem; }
+.chart-table summary { color: var(--muted); font-weight: 700; cursor: pointer; }
+.chart-table > div { max-height: 280px; overflow: auto; }
+body.loading #reportBody { opacity: .5; }

@@ -42,18 +42,9 @@ public class AuthController {
     }
 
     @PostMapping("/api/auth/login")
-    ResponseCurrentUser loginCustomer(@Valid @RequestBody RequestLogin form,
-                                      HttpServletRequest request, HttpServletResponse response) {
-        CurrentUser user = authService.loginCustomer(form);
-        loginSessionManager.open(user, request, response);
-        return authService.getCurrentUser(user);
-    }
-
-    // Trang đăng nhập riêng của nhân viên và quản trị viên
-    @PostMapping("/api/staff/auth/login")
-    ResponseCurrentUser loginStaff(@Valid @RequestBody RequestLogin form,
-                                   HttpServletRequest request, HttpServletResponse response) {
-        CurrentUser user = authService.loginStaff(form);
+    ResponseCurrentUser login(@Valid @RequestBody RequestLogin form,
+                              HttpServletRequest request, HttpServletResponse response) {
+        CurrentUser user = authService.login(form);
         loginSessionManager.open(user, request, response);
         return authService.getCurrentUser(user);
     }

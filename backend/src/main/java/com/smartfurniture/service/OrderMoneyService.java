@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
 
@@ -24,12 +25,14 @@ public class OrderMoneyService {
     }
 
     public BigDecimal voucherDiscount(Order order) {
-        return order.getItems().stream().map(OrderItem::getVoucherDiscount).reduce(BigDecimal.ZERO, BigDecimal::add);
+        return order.getItems().stream().map(OrderItem::getVoucherDiscount).filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     /** Tiền hàng khách phải trả, đã trừ voucher. */
     public BigDecimal payable(Order order) {
-        return order.getItems().stream().map(OrderItem::getLineTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+        return order.getItems().stream().map(OrderItem::getLineTotal).filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public BigDecimal total(Order order) {
@@ -48,12 +51,6 @@ public class OrderMoneyService {
             case RETURNED -> payable(order).subtract(refunded);
             default -> BigDecimal.ZERO;
         };
-    }
-
-    /** Khách nhập được tài khoản nhận hoàn khi đã trả tiền và cửa hàng chưa hoàn lần nào. */
-    public boolean isRefundAccountOpen(List<Payment> payments) {
-        return paid(payments).signum() > 0
-                && sumPaid(payments, payment -> payment.getType() == PaymentType.REFUND).signum() == 0;
     }
 
     /** Khoản khách phải chuyển trước bằng VietQR. Đơn COD không cần đặt cọc thì không có. */

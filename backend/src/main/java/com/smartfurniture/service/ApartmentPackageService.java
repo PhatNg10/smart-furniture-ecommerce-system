@@ -1,8 +1,8 @@
 package com.smartfurniture.service;
 
 import com.smartfurniture.dto.apartmentpackage.RequestPackageRoom;
-import com.smartfurniture.dto.apartmentpackage.RequestRoomItem;
 import com.smartfurniture.dto.apartmentpackage.RequestSaveApartmentPackage;
+import com.smartfurniture.dto.apartmentpackage.RequestSavePackageRooms;
 import com.smartfurniture.dto.apartmentpackage.ResponseAdminApartmentPackage;
 import com.smartfurniture.dto.apartmentpackage.ResponseApartmentPackageDetail;
 import com.smartfurniture.dto.apartmentpackage.ResponseApartmentPackageSummary;
@@ -13,10 +13,10 @@ import com.smartfurniture.entity.ApartmentPackage;
 import com.smartfurniture.entity.PackageRoom;
 import com.smartfurniture.entity.Product;
 import com.smartfurniture.entity.RoomItem;
+import com.smartfurniture.entity.RoomPlacement;
 import com.smartfurniture.entity.enums.ApartmentType;
 import com.smartfurniture.exception.ApiException;
 import com.smartfurniture.repository.ApartmentPackageRepository;
-import com.smartfurniture.repository.OrderRepository;
 import com.smartfurniture.repository.ProductRepository;
 import com.smartfurniture.security.CurrentUser;
 import lombok.RequiredArgsConstructor;
@@ -27,11 +27,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 /** Xem và quản lý gói căn hộ mẫu. */
 @Service
@@ -43,7 +45,6 @@ public class ApartmentPackageService {
 
     private final ApartmentPackageRepository packageRepository;
     private final ProductRepository productRepository;
-    private final OrderRepository orderRepository;
     private final PriceService priceService;
     private final FileStorageService fileStorageService;
     private final SlugService slugService;
@@ -78,11 +79,17 @@ public class ApartmentPackageService {
                 .findAll(PageRequest.of(page, PAGE_SIZE, Sort.by("id").descending())).map(this::toAdmin));
     }
 
+    public ResponseAdminApartmentPackage getDetailForAdmin(Integer id) {
+        return toAdmin(find(id));
+    }
+
     @Transactional
     public ResponseAdminApartmentPackage create(RequestSaveApartmentPackage form, CurrentUser admin) {
         ApartmentPackage item = new ApartmentPackage();
         item.setSlug(slugService.create(form.name(), packageRepository::existsBySlug));
         fill(item, form);
+        // Gói mới chưa có phòng nào nên chưa bán
+        item.setActive(false);
         packageRepository.save(item);
         auditLogService.write(AuditAction.CREATE_PACKAGE, admin, AuditLogService.PACKAGE, item.getId().longValue(), null);
         return toAdmin(item);
@@ -91,11 +98,6 @@ public class ApartmentPackageService {
     @Transactional
     public ResponseAdminApartmentPackage update(Integer id, RequestSaveApartmentPackage form, CurrentUser admin) {
         ApartmentPackage item = packageRepository.findByIdForUpdate(id).orElseThrow(this::notFound);
-        // Khi hủy đơn, kho được cộng lại theo sản phẩm trong gói, nên không đổi sản phẩm lúc còn đơn đang xử lý
-        if (!countProducts(item).equals(countProducts(form)) && orderRepository.hasOpenOrderWithPackage(id)) {
-            throw new ApiException(HttpStatus.CONFLICT, "rooms",
-                    "Gói đang có đơn chưa hoàn tất, chưa đổi được sản phẩm trong gói");
-        }
         Map<String, Object> detail = Map.of("oldPrice", item.getPackagePrice(), "newPrice", form.packagePrice());
         fill(item, form);
         packageRepository.flush();
@@ -103,10 +105,29 @@ public class ApartmentPackageService {
         return toAdmin(item);
     }
 
+    /** Lưu các phòng, đồ trong phòng và vị trí từng món. Khách mở phòng mẫu sẽ thấy đúng cách sắp này. */
+    @Transactional
+    public ResponseAdminApartmentPackage saveRooms(Integer id, RequestSavePackageRooms form, CurrentUser admin) {
+        ApartmentPackage item = packageRepository.findByIdForUpdate(id).orElseThrow(this::notFound);
+        Set<Integer> keptIds = form.rooms().stream().map(RequestPackageRoom::id).filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        item.getRooms().removeIf(room -> !keptIds.contains(room.getId()));
+        for (RequestPackageRoom roomForm : form.rooms()) {
+            fillRoom(findOrAddRoom(item, roomForm.id()), roomForm);
+        }
+        packageRepository.flush();
+        auditLogService.write(AuditAction.UPDATE_PACKAGE, admin, AuditLogService.PACKAGE, id.longValue(),
+                Map.of("roomCount", form.rooms().size()));
+        return toAdmin(item);
+    }
+
     /** Ngừng bán hoặc bán lại. */
     @Transactional
     public ResponseAdminApartmentPackage setActive(Integer id, boolean active, CurrentUser admin) {
         ApartmentPackage item = find(id);
+        if (active && item.getRooms().isEmpty()) {
+            throw new ApiException(HttpStatus.CONFLICT, "Gói chưa có phòng nào, hãy sắp phòng trước khi bán");
+        }
         item.setActive(active);
         auditLogService.write(AuditAction.UPDATE_PACKAGE, admin, AuditLogService.PACKAGE, id.longValue(),
                 Map.of("active", active));
@@ -134,16 +155,6 @@ public class ApartmentPackageService {
                 .min().orElse(0);
     }
 
-    private Map<Long, Integer> countProducts(RequestSaveApartmentPackage form) {
-        Map<Long, Integer> quantities = new TreeMap<>();
-        for (RequestPackageRoom room : form.rooms()) {
-            for (RequestRoomItem item : room.items()) {
-                quantities.merge(item.productId(), item.quantity(), Integer::sum);
-            }
-        }
-        return quantities;
-    }
-
     private void fill(ApartmentPackage item, RequestSaveApartmentPackage form) {
         if (!fileStorageService.exists(form.imageUrl())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "imageUrl", "Ảnh chưa được tải lên");
@@ -154,35 +165,50 @@ public class ApartmentPackageService {
         item.setPackagePrice(form.packagePrice());
         item.setDescription(form.description());
         item.setImageUrl(form.imageUrl());
-        item.getRooms().clear();
-        for (RequestPackageRoom roomForm : form.rooms()) {
-            item.getRooms().add(newRoom(item, roomForm));
-        }
     }
 
-    private PackageRoom newRoom(ApartmentPackage item, RequestPackageRoom form) {
+    private PackageRoom findOrAddRoom(ApartmentPackage item, Integer roomId) {
+        if (roomId != null) {
+            return item.getRooms().stream().filter(room -> roomId.equals(room.getId())).findFirst()
+                    .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "rooms",
+                            "Có phòng đã bị người khác xóa, hãy tải lại trang"));
+        }
         PackageRoom room = new PackageRoom();
         room.setApartmentPackage(item);
+        item.getRooms().add(room);
+        return room;
+    }
+
+    private void fillRoom(PackageRoom room, RequestPackageRoom form) {
         room.setName(form.name());
         room.setLengthCm(form.lengthCm());
         room.setWidthCm(form.widthCm());
         room.setHeightCm(form.heightCm());
-        Set<Long> usedIds = new HashSet<>();
-        for (RequestRoomItem itemForm : form.items()) {
-            if (!usedIds.add(itemForm.productId())) {
+        room.setLayout(form.layout());
+        Map<Long, Integer> quantities = new LinkedHashMap<>();
+        for (RoomPlacement placement : form.layout()) {
+            boolean onFloor = placement.x() != null && placement.z() != null && placement.turn() != null;
+            boolean onWall = placement.wall() != null && placement.along() != null && placement.y() != null;
+            if (onFloor == onWall) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "rooms",
-                        "Phòng " + form.name() + " có sản phẩm bị chọn hai lần");
+                        "Phòng " + form.name() + " có món đồ thiếu vị trí");
             }
-            Product product = productRepository.findById(itemForm.productId())
-                    .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "rooms",
-                            "Không tìm thấy sản phẩm số " + itemForm.productId()));
+            quantities.merge(placement.productId(), 1, Integer::sum);
+        }
+        // Món nào còn trong phòng thì chỉ đổi số lượng, món mới thì thêm dòng
+        room.getItems().removeIf(roomItem -> !quantities.containsKey(roomItem.getProduct().getId()));
+        for (RoomItem roomItem : room.getItems()) {
+            roomItem.setQuantity(quantities.remove(roomItem.getProduct().getId()));
+        }
+        quantities.forEach((productId, quantity) -> {
             RoomItem roomItem = new RoomItem();
             roomItem.setRoom(room);
-            roomItem.setProduct(product);
-            roomItem.setQuantity(itemForm.quantity());
+            roomItem.setProduct(productRepository.findById(productId)
+                    .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "rooms",
+                            "Không tìm thấy sản phẩm số " + productId)));
+            roomItem.setQuantity(quantity);
             room.getItems().add(roomItem);
-        }
-        return room;
+        });
     }
 
     private ApartmentPackage find(Integer id) {
@@ -202,13 +228,14 @@ public class ApartmentPackageService {
     private List<ResponsePackageRoom> toRooms(ApartmentPackage item) {
         return item.getRooms().stream()
                 .map(room -> new ResponsePackageRoom(room.getId(), room.getName(), room.getLengthCm(),
-                        room.getWidthCm(), room.getHeightCm(), room.getItems().stream().map(this::toItem).toList()))
+                        room.getWidthCm(), room.getHeightCm(), room.getItems().stream().map(this::toItem).toList(),
+                        room.getLayout()))
                 .toList();
     }
 
     private ResponseRoomItem toItem(RoomItem item) {
         Product product = item.getProduct();
         return new ResponseRoomItem(product.getId(), product.getName(), product.getSlug(),
-                ProductService.firstImage(product), item.getQuantity());
+                ProductService.firstImage(product), item.getQuantity(), product.getPrice());
     }
 }

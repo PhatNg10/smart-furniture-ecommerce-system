@@ -3,6 +3,7 @@ package com.smartfurniture.dto.voucher;
 import com.smartfurniture.dto.common.InputRules;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -20,6 +21,11 @@ public record RequestCreateVoucher(
 
         // Để trống nếu mã không thuộc chiến dịch nào
         Integer campaignId,
+
+        @NotNull
+        @Min(1)
+        @Max(95)
+        Integer discountPercent,
 
         @NotNull
         LocalDateTime startAt,

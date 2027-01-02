@@ -27,9 +27,10 @@ public class StaffReturnController {
     private final ReturnService returnService;
 
     @GetMapping
-    ResponsePage<ResponseReturn> getByStatus(@RequestParam(defaultValue = "PENDING") ReturnStatus status,
-                                             @RequestParam(defaultValue = "0") @Min(0) int page) {
-        return returnService.getByStatus(status, page);
+    ResponsePage<ResponseReturn> search(@RequestParam(defaultValue = "PENDING") ReturnStatus status,
+                                        @RequestParam(required = false) String keyword,
+                                        @RequestParam(defaultValue = "0") @Min(0) int page) {
+        return returnService.search(status, keyword, page);
     }
 
     @PostMapping("/{id}/approve")

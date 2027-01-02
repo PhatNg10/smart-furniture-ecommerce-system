@@ -31,7 +31,8 @@ public class OrderItem {
     @JoinColumn(name = "order_id", nullable = false)
     private Order order;
 
-    // Chỉ có một trong hai: sản phẩm hoặc gói căn hộ
+    // Mua lẻ thì chỉ có sản phẩm. Mua gói thì có một dòng chỉ ghi gói và có giá,
+    // kèm mỗi món trong gói một dòng ghi cả hai, bốn cột tiền để trống
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id")
     private Product product;
@@ -43,16 +44,21 @@ public class OrderItem {
     @Column(nullable = false)
     private Integer quantity;
 
-    @Column(nullable = false, precision = 12, scale = 0)
+    @Column(precision = 12, scale = 0)
     private BigDecimal unitPrice;
 
-    @Column(nullable = false, columnDefinition = "TINYINT")
+    @Column(columnDefinition = "TINYINT")
     private Integer discountPercent;
 
     // Phần voucher đã trừ vào dòng này
-    @Column(nullable = false, precision = 12, scale = 0)
+    @Column(precision = 12, scale = 0)
     private BigDecimal voucherDiscount = BigDecimal.ZERO;
     // Thành tiền của dòng này, đã trừ giảm giá và voucher
-    @Column(nullable = false, precision = 12, scale = 0)
+    @Column(precision = 12, scale = 0)
     private BigDecimal lineTotal;
+
+    /** Dòng này là một món nằm trong gói đã mua, không tính tiền riêng. */
+    public boolean isInPackage() {
+        return product != null && apartmentPackage != null;
+    }
 }

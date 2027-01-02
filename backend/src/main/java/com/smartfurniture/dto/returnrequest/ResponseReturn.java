@@ -15,6 +15,10 @@ public record ResponseReturn(
 
         String orderCode,
 
+        String receiverName,
+
+        String receiverPhone,
+
         ReturnStatus status,
 
         ReturnReason reason,

@@ -3,630 +3,84 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Báo cáo – Quản trị viên Furnora</title>
+    <meta name="robots" content="noindex" />
+    <title>Báo cáo – Furnora</title>
+    <link rel="icon" href="/favicon.ico" />
 
-    <!-- Google Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-    <!-- Bootstrap + Font Awesome -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet" />
-
-    <!-- Template CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="../css/style.css" />
-
-    <style>
-      /* ── Reset body for dashboard ── */
-      body {
-        background: #f0ede8;
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-      }
-
-      /* ── Admin navbar ── */
-      .admin-navbar {
-        background: var(--accent);
-        padding: 0 24px;
-        min-height: 64px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        position: sticky;
-        top: 0;
-        z-index: 1000;
-        box-shadow: 0 2px 14px rgba(184,107,75,.35);
-      }
-      .admin-navbar .brand {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        color: #fff;
-        font-weight: 800;
-        font-size: 1.2rem;
-        letter-spacing: -.04em;
-        text-decoration: none;
-      }
-      .admin-navbar .brand-mark {
-        width: 32px;
-        height: 32px;
-        display: inline-grid;
-        place-items: center;
-        border-radius: 50%;
-        background: rgba(255,255,255,.18);
-        font-family: "DM Serif Display", serif;
-        font-size: 1rem;
-        color: #fff;
-      }
-      .admin-navbar .nav-right {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-      }
-      .admin-navbar .admin-name {
-        color: rgba(255,255,255,.85);
-        font-size: .875rem;
-        font-weight: 600;
-      }
-      .btn-logout {
-        background: rgba(255,255,255,.12);
-        border: 1px solid rgba(255,255,255,.3);
-        color: #fff;
-        border-radius: 999px;
-        padding: 6px 16px;
-        font-size: .8rem;
-        font-weight: 700;
-        cursor: pointer;
-        transition: var(--transition);
-      }
-      .btn-logout:hover { background: rgba(255,255,255,.24); }
-
-      /* ── Layout ── */
-      .admin-layout {
-        display: flex;
-        flex: 1;
-        min-height: 0;
-      }
-
-      /* ── Sidebar ── */
-      .admin-sidebar {
-        width: 230px;
-        min-width: 230px;
-        background: var(--white);
-        border-right: 1px solid var(--line);
-        padding: 24px 0;
-        min-height: calc(100vh - 64px);
-        position: sticky;
-        top: 64px;
-        height: calc(100vh - 64px);
-        overflow-y: auto;
-      }
-      .sidebar-section-label {
-        font-size: .68rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: .1em;
-        color: var(--muted);
-        padding: 14px 22px 6px;
-      }
-      .sidebar-nav { list-style: none; padding: 0; margin: 0; }
-      .sidebar-nav li a {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 10px 22px;
-        color: var(--muted);
-        font-size: .875rem;
-        font-weight: 700;
-        text-decoration: none;
-        border-left: 3px solid transparent;
-        transition: var(--transition);
-      }
-      .sidebar-nav li a:hover {
-        color: var(--accent);
-        background: rgba(184,107,75,.06);
-        border-left-color: var(--accent);
-      }
-      .sidebar-nav li a.active {
-        color: var(--accent);
-        background: rgba(184,107,75,.09);
-        border-left-color: var(--accent);
-      }
-      .sidebar-nav li a i {
-        width: 18px;
-        text-align: center;
-        font-size: .9rem;
-      }
-
-      /* ── Main content ── */
-      .admin-main {
-        flex: 1;
-        padding: 28px 28px 48px;
-        min-width: 0;
-        overflow-x: auto;
-      }
-      .page-title {
-        font-family: "DM Serif Display", serif;
-        font-size: 1.75rem;
-        color: var(--text);
-        margin-bottom: 20px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-
-      /* ── Filter bar ── */
-      .filter-bar {
-        background: var(--white);
-        border-radius: var(--radius);
-        padding: 20px 24px;
-        box-shadow: var(--shadow);
-        margin-bottom: 28px;
-      }
-      .filter-bar .row { align-items: flex-end; }
-      .filter-bar label {
-        font-size: .78rem;
-        font-weight: 700;
-        color: var(--muted);
-        text-transform: uppercase;
-        letter-spacing: .06em;
-        margin-bottom: 5px;
-        display: block;
-      }
-      .filter-bar .form-control,
-      .filter-bar .form-select {
-        border-radius: 10px;
-        border: 1.5px solid var(--line);
-        font-size: .875rem;
-        background: var(--secondary);
-        color: var(--text);
-        padding: 8px 12px;
-      }
-      .filter-bar .form-control:focus,
-      .filter-bar .form-select:focus {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 3px rgba(184,107,75,.12);
-        background: #fff;
-      }
-
-      /* ── KPI Cards ── */
-      .kpi-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 18px;
-        margin-bottom: 28px;
-      }
-      .kpi-card {
-        background: var(--white);
-        border-radius: var(--radius);
-        box-shadow: var(--shadow);
-        padding: 22px 24px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        position: relative;
-        overflow: hidden;
-      }
-      .kpi-card::before {
-        content: "";
-        position: absolute;
-        top: 0; left: 0; right: 0;
-        height: 4px;
-        background: var(--accent);
-        border-radius: var(--radius) var(--radius) 0 0;
-      }
-      .kpi-card:nth-child(2)::before { background: #2563eb; }
-      .kpi-card:nth-child(3)::before { background: #16a34a; }
-      .kpi-card:nth-child(4)::before { background: #d97706; }
-      .kpi-label {
-        font-size: .75rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: .07em;
-        color: var(--muted);
-      }
-      .kpi-value {
-        font-family: "DM Serif Display", serif;
-        font-size: 1.9rem;
-        line-height: 1.1;
-        color: var(--text);
-      }
-      .kpi-delta {
-        font-size: .75rem;
-        font-weight: 700;
-        color: var(--muted);
-      }
-      .kpi-icon {
-        position: absolute;
-        right: 20px;
-        top: 50%;
-        transform: translateY(-50%);
-        font-size: 2.4rem;
-        opacity: .07;
-        color: var(--text);
-      }
-
-      /* ── Chart cards ── */
-      .chart-card {
-        background: var(--white);
-        border-radius: var(--radius);
-        box-shadow: var(--shadow);
-        padding: 24px;
-        margin-bottom: 24px;
-      }
-      .chart-card-title {
-        font-size: .875rem;
-        font-weight: 800;
-        color: var(--text);
-        margin-bottom: 16px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .chart-placeholder {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        border: 2px dashed var(--line);
-        border-radius: 14px;
-        color: var(--muted);
-        font-size: .875rem;
-        font-weight: 600;
-        background: var(--secondary);
-      }
-      .chart-placeholder i {
-        font-size: 2rem;
-        opacity: .35;
-      }
-
-      /* ── Dev notice ── */
-      .dev-notice {
-        background: #fefce8;
-        border: 1px solid #fde047;
-        border-radius: 12px;
-        padding: 14px 20px;
-        font-size: .85rem;
-        color: #854d0e;
-        display: flex;
-        align-items: flex-start;
-        gap: 10px;
-        margin-bottom: 28px;
-      }
-      .dev-notice i { margin-top: 2px; flex-shrink: 0; }
-
-      /* ── Footer ── */
-      .admin-footer {
-        background: var(--primary);
-        color: rgba(255,255,255,.45);
-        text-align: center;
-        padding: 14px 0;
-        font-size: .75rem;
-      }
-      .admin-footer a { color: rgba(255,255,255,.65); text-decoration: underline; }
-
-      @media (max-width: 1199.98px) {
-        .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      }
-      @media (max-width: 991.98px) {
-        .admin-sidebar { display: none; }
-        .admin-main { padding: 20px 14px 40px; }
-        .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      }
-      @media (max-width: 575.98px) {
-        .kpi-grid { grid-template-columns: 1fr; }
-      }
-    </style>
+    <link rel="stylesheet" href="../css/staff.css" />
   </head>
-  <body>
-
-    <!-- Admin navbar -->
-    <nav class="admin-navbar">
-      <a href="../admin/index.html" class="brand">
-        <span class="brand-mark">F</span>
-        Furnora Admin
-      </a>
-      <div class="nav-right">
-        <span class="admin-name" id="adminNameDisplay"></span>
-        <button class="btn-logout" id="logoutBtn">
-          <i class="fa fa-right-from-bracket me-1"></i> Đăng xuất
-        </button>
+  <body class="staff">
+    <main class="staff-main" hidden>
+      <h1>Báo cáo</h1>
+      <form id="reportFilter" class="staff-card filters" novalidate>
+        <div><label class="form-label" for="fromDate">Từ ngày</label><input id="fromDate" name="fromDate" type="date" class="form-control" /></div>
+        <div><label class="form-label" for="toDate">Đến ngày</label><input id="toDate" name="toDate" type="date" class="form-control" /></div>
+        <div><label class="form-label" for="productType">Loại sản phẩm</label><select id="productType" name="productType" class="form-select"></select></div>
+        <div><label class="form-label" for="channel">Kênh quảng cáo</label><select id="channel" name="channel" class="form-select"></select></div>
+        <div class="row-actions fit">
+          <button type="button" class="btn btn-sm btn-outline-custom" data-days="30">30 ngày</button>
+          <button type="button" class="btn btn-sm btn-outline-custom" data-days="90">90 ngày</button>
+          <button type="button" class="btn btn-sm btn-outline-custom" data-days="180">180 ngày</button>
+        </div>
+      </form>
+      <div id="reportBody">
+        <div class="row g-3" id="tiles"></div>
+        <section class="staff-card" id="drill" hidden>
+          <div class="staff-head"><h2 class="mb-0" id="drillTitle"></h2><button type="button" id="drillClose" class="btn btn-sm btn-outline-custom">Đóng</button></div>
+          <div id="drillList"></div>
+        </section>
+        <div class="row g-3">
+          <div class="col-12"><section class="staff-card h-100">
+            <h2>Doanh thu <small id="revenueUnit">theo ngày</small></h2>
+            <div id="revenue" class="chart"></div><p class="chart-empty" hidden>Không có số liệu cho bộ lọc này.</p>
+            <details class="chart-table"><summary>Xem dạng bảng</summary><div id="revenueTable"></div></details>
+          </section></div>
+          <div class="col-xl-6"><section class="staff-card h-100">
+            <h2>Doanh thu theo chiến dịch <small>bấm cột để xem đơn</small></h2>
+            <div id="campaigns" class="chart"></div><p class="chart-empty" hidden>Không có số liệu cho bộ lọc này.</p>
+            <details class="chart-table"><summary>Xem dạng bảng</summary><div id="campaignsTable"></div></details>
+          </section></div>
+          <div class="col-xl-6"><section class="staff-card h-100">
+            <h2>Từ tư vấn đến mua hàng <small>số khách</small></h2>
+            <div id="funnel" class="chart"></div><p class="chart-empty" hidden>Không có số liệu cho bộ lọc này.</p>
+            <details class="chart-table"><summary>Xem dạng bảng</summary><div id="funnelTable"></div></details>
+          </section></div>
+          <div class="col-xl-6"><section class="staff-card h-100">
+            <h2>Giá trị đơn trung bình theo loại căn hộ <small>bấm cột để xem đơn</small></h2>
+            <div id="average" class="chart"></div><p class="chart-empty" hidden>Không có số liệu cho bộ lọc này.</p>
+            <details class="chart-table"><summary>Xem dạng bảng</summary><div id="averageTable"></div></details>
+          </section></div>
+          <div class="col-xl-6"><section class="staff-card h-100">
+            <h2>Được hỏi tư vấn nhiều nhất <small>số lượt chat</small></h2>
+            <div id="consulted" class="chart"></div><p class="chart-empty" hidden>Không có số liệu cho bộ lọc này.</p>
+            <details class="chart-table"><summary>Xem dạng bảng</summary><div id="consultedTable"></div></details>
+          </section></div>
+          <div class="col-12"><section class="staff-card h-100">
+            <h2>Nơi giao của các đơn hoàn tất <small></small></h2>
+            <div id="map" class="chart tall"></div><p class="chart-empty" hidden>Không có số liệu cho bộ lọc này.</p>
+            <details class="chart-table"><summary>Xem dạng bảng</summary><div id="mapTable"></div></details>
+          </section></div>
+        </div>
+        <p class="small mt-3">Doanh thu là tiền hàng của các đơn hoàn tất, tính theo ngày hoàn tất, không gồm phí giao hàng. Bấm vào biểu đồ doanh thu để xem đơn của ngày đó.</p>
       </div>
-    </nav>
+    </main>
 
-    <!-- Body: sidebar + main -->
-    <div class="admin-layout">
-
-      <!-- Sidebar -->
-      <aside class="admin-sidebar">
-        <p class="sidebar-section-label">Phân tích</p>
-        <ul class="sidebar-nav">
-          <li>
-            <a href="index.html" class="active">
-              <i class="fa fa-chart-line"></i> Báo cáo
-            </a>
-          </li>
-        </ul>
-
-        <p class="sidebar-section-label">Danh mục</p>
-        <ul class="sidebar-nav">
-          <li>
-            <a href="products.html">
-              <i class="fa fa-couch"></i> Sản phẩm &amp; Kho
-            </a>
-          </li>
-          <li>
-            <a href="packages.html">
-              <i class="fa fa-building"></i> Gói căn hộ
-            </a>
-          </li>
-        </ul>
-
-        <p class="sidebar-section-label">Marketing</p>
-        <ul class="sidebar-nav">
-          <li>
-            <a href="promotions.html">
-              <i class="fa fa-tag"></i> Giảm giá &amp; Voucher
-            </a>
-          </li>
-          <li>
-            <a href="campaigns.html">
-              <i class="fa fa-bullhorn"></i> Chiến dịch
-            </a>
-          </li>
-        </ul>
-
-        <p class="sidebar-section-label">Quản trị</p>
-        <ul class="sidebar-nav">
-          <li>
-            <a href="accounts.html">
-              <i class="fa fa-users"></i> Tài khoản
-            </a>
-          </li>
-          <li>
-            <a href="safety.html">
-              <i class="fa fa-shield-halved"></i> Giám sát an toàn
-            </a>
-          </li>
-        </ul>
-      </aside>
-
-      <!-- Main content -->
-      <main class="admin-main">
-
-        <div class="page-title">
-          <i class="fa fa-chart-line" style="color:var(--accent); font-size:1.4rem;"></i>
-          Báo cáo &amp; Thống kê
-        </div>
-
-        <!-- Dev notice -->
-        <div class="dev-notice">
-          <i class="fa fa-circle-info"></i>
-          <div>
-            Kết nối backend để xem dữ liệu thật. Tích hợp
-            <strong>Apache ECharts</strong> vào thẻ <code>&lt;script&gt;</code> để hiện biểu đồ.
-          </div>
-        </div>
-
-        <!-- Filter bar -->
-        <div class="filter-bar mb-4">
-          <div class="row g-3">
-            <!-- Date from -->
-            <div class="col-6 col-md-3 col-lg-2">
-              <label for="filterFrom">Từ ngày</label>
-              <input type="date" id="filterFrom" class="form-control" />
-            </div>
-            <!-- Date to -->
-            <div class="col-6 col-md-3 col-lg-2">
-              <label for="filterTo">Đến ngày</label>
-              <input type="date" id="filterTo" class="form-control" />
-            </div>
-            <!-- Product type -->
-            <div class="col-6 col-md-3 col-lg-2">
-              <label for="filterProductType">Loại sản phẩm</label>
-              <select id="filterProductType" class="form-select">
-                <option value="">Tất cả</option>
-                <option value="FURNITURE">Nội thất</option>
-                <option value="DECOR">Trang trí</option>
-                <option value="PACKAGE">Gói căn hộ</option>
-              </select>
-            </div>
-            <!-- Channel -->
-            <div class="col-6 col-md-3 col-lg-2">
-              <label for="filterChannel">Kênh</label>
-              <select id="filterChannel" class="form-select">
-                <option value="">Tất cả</option>
-                <option value="ONLINE">Online</option>
-                <option value="INSTORE">Tại cửa hàng</option>
-              </select>
-            </div>
-            <!-- Apply button -->
-            <div class="col-12 col-md-3 col-lg-2 d-flex align-items-end">
-              <button id="applyFilterBtn" class="btn btn-primary-custom w-100" style="background:var(--accent); border-color:var(--accent);">
-                <i class="fa fa-filter me-1"></i> Áp dụng bộ lọc
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- KPI Cards -->
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <span class="kpi-label">Doanh thu</span>
-            <span class="kpi-value" id="kpiRevenue">—</span>
-            <span class="kpi-delta" id="kpiRevenueDelta">Chờ dữ liệu</span>
-            <i class="fa fa-sack-dollar kpi-icon"></i>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Số đơn</span>
-            <span class="kpi-value" id="kpiOrders">—</span>
-            <span class="kpi-delta" id="kpiOrdersDelta">Chờ dữ liệu</span>
-            <i class="fa fa-boxes-stacked kpi-icon"></i>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Giá trị TB / đơn</span>
-            <span class="kpi-value" id="kpiAvg">—</span>
-            <span class="kpi-delta" id="kpiAvgDelta">Chờ dữ liệu</span>
-            <i class="fa fa-scale-balanced kpi-icon"></i>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Tỉ lệ hoàn tất</span>
-            <span class="kpi-value" id="kpiCompletion">—</span>
-            <span class="kpi-delta" id="kpiCompletionDelta">Chờ dữ liệu</span>
-            <i class="fa fa-circle-check kpi-icon"></i>
-          </div>
-        </div>
-
-        <!-- Chart: Revenue -->
-        <div class="chart-card">
-          <div class="chart-card-title">
-            <i class="fa fa-chart-area" style="color:var(--accent);"></i>
-            Doanh thu theo thời gian
-          </div>
-          <div id="chartRevenue" class="chart-placeholder" style="height:320px;">
-            <i class="fa fa-chart-area"></i>
-            <span>Biểu đồ doanh thu (cần Apache ECharts)</span>
-          </div>
-        </div>
-
-        <!-- Chart: Campaign -->
-        <div class="chart-card">
-          <div class="chart-card-title">
-            <i class="fa fa-bullhorn" style="color:var(--accent);"></i>
-            Hiệu quả chiến dịch
-          </div>
-          <div id="chartCampaign" class="chart-placeholder" style="height:280px;">
-            <i class="fa fa-chart-pie"></i>
-            <span>Biểu đồ chiến dịch (cần Apache ECharts)</span>
-          </div>
-        </div>
-
-      </main>
-    </div>
-
-    <!-- Footer -->
-    <footer class="admin-footer">
-      <p class="mb-0">
-        &copy; <span id="fyear"></span> Furnora. All Rights Reserved.
-        Designed By <a href="https://htmlcodex.com" target="_blank" rel="noopener">HTML Codex</a>
-      </p>
+    <footer class="staff-credit">
+      <!--/*** The author's attribution link below must remain intact on your website. ***/-->
+      © 2026 Furnora. Designed By <a href="https://htmlcodex.com">HTML Codex</a>
     </footer>
 
-    <!-- Scripts -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../js/api.js"></script>
-    <!-- To enable charts, add ECharts here:
-    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
-    -->
-    <script>
-    (function() {
-      // ── Role guard: chỉ ADMIN ──────────────────────────────────
-      const rawSession = localStorage.getItem("furnoraStaffSession");
-      let session = null;
-      try { session = rawSession ? JSON.parse(rawSession) : null; } catch(e) {}
-      if (!session || session.role !== "ADMIN") {
-        window.location.href = "../staff/index.html";
-      }
-
-      // ── Render nav info ────────────────────────────────────────
-      if (session) {
-        document.getElementById("adminNameDisplay").textContent =
-          (session.name || session.username) + " (Quản trị viên)";
-      }
-
-      document.getElementById("fyear").textContent = new Date().getFullYear();
-
-      // ── Logout ─────────────────────────────────────────────────
-      document.getElementById("logoutBtn").addEventListener("click", function() {
-        localStorage.removeItem("furnoraStaffSession");
-        window.location.href = "../staff/index.html";
-      });
-
-      // ── Default date range: 30 ngày gần nhất ──────────────────
-      (function setDefaultDates() {
-        const now = new Date();
-        const to   = now.toISOString().slice(0, 10);
-        const from = new Date(now - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-        document.getElementById("filterFrom").value = from;
-        document.getElementById("filterTo").value   = to;
-      })();
-
-      // ── Format helpers ─────────────────────────────────────────
-      function formatMoney(val) {
-        if (val == null) return "—";
-        const n = Number(val);
-        if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, "") + " tỷ";
-        if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "") + " tr";
-        return n.toLocaleString("vi-VN") + " ₫";
-      }
-
-      // ── Load report ────────────────────────────────────────────
-      async function loadReport() {
-        const from        = document.getElementById("filterFrom").value;
-        const to          = document.getElementById("filterTo").value;
-        const productType = document.getElementById("filterProductType").value;
-        const channel     = document.getElementById("filterChannel").value;
-
-        const params = new URLSearchParams();
-        if (from)        params.set("fromDate", from);
-        if (to)          params.set("toDate", to);
-        if (productType) params.set("productType", productType);
-        if (channel)     params.set("channel", channel);
-
-        // Reset KPIs to loading state
-        ["kpiRevenue","kpiOrders","kpiAvg","kpiCompletion"].forEach(id => {
-          document.getElementById(id).textContent = "…";
-        });
-        ["kpiRevenueDelta","kpiOrdersDelta","kpiAvgDelta","kpiCompletionDelta"].forEach(id => {
-          document.getElementById(id).textContent = "Đang tải";
-        });
-
-        try {
-          const res = await fetch("/api/admin/reports/summary?" + params.toString(), {
-            headers: { "Content-Type": "application/json" }
-          });
-          if (res.status === 401 || res.status === 403) {
-            localStorage.removeItem("furnoraStaffSession");
-            window.location.href = "../staff/index.html";
-            return;
-          }
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const d = await res.json();
-
-          document.getElementById("kpiRevenue").textContent   = formatMoney(d.totalRevenue);
-          document.getElementById("kpiOrders").textContent    = (d.totalOrders != null) ? d.totalOrders.toLocaleString("vi-VN") : "—";
-          document.getElementById("kpiAvg").textContent       = formatMoney(d.averageOrderValue);
-          document.getElementById("kpiCompletion").textContent = (d.completionRate != null)
-            ? Math.round(d.completionRate * 100) + "%" : "—";
-
-          document.getElementById("kpiRevenueDelta").textContent      = d.revenueNote    || "";
-          document.getElementById("kpiOrdersDelta").textContent       = d.ordersNote     || "";
-          document.getElementById("kpiAvgDelta").textContent          = d.avgNote        || "";
-          document.getElementById("kpiCompletionDelta").textContent   = d.completionNote || "";
-
-          // TODO: render ECharts when library is included
-          // renderRevenueChart(d.revenueTimeSeries);
-          // renderCampaignChart(d.campaignStats);
-
-        } catch (e) {
-          ["kpiRevenue","kpiOrders","kpiAvg","kpiCompletion"].forEach(id => {
-            document.getElementById(id).textContent = "—";
-          });
-          ["kpiRevenueDelta","kpiOrdersDelta","kpiAvgDelta","kpiCompletionDelta"].forEach(id => {
-            document.getElementById(id).textContent = "Chưa kết nối backend";
-          });
-        }
-      }
-
-      // ── Event bindings ─────────────────────────────────────────
-      document.getElementById("applyFilterBtn").addEventListener("click", loadReport);
-
-      // ── Initial load ───────────────────────────────────────────
-      loadReport();
-    })();
-    </script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/staff-common.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="../js/admin/dashboard.js"></script>
   </body>
 </html>

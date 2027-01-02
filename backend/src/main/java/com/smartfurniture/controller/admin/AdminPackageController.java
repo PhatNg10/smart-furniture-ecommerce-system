@@ -1,6 +1,7 @@
 package com.smartfurniture.controller.admin;
 
 import com.smartfurniture.dto.apartmentpackage.RequestSaveApartmentPackage;
+import com.smartfurniture.dto.apartmentpackage.RequestSavePackageRooms;
 import com.smartfurniture.dto.apartmentpackage.ResponseAdminApartmentPackage;
 import com.smartfurniture.dto.common.RequestUpdateActive;
 import com.smartfurniture.dto.common.ResponsePage;
@@ -35,6 +36,11 @@ public class AdminPackageController {
         return apartmentPackageService.getAllForAdmin(page);
     }
 
+    @GetMapping("/{id}")
+    ResponseAdminApartmentPackage getDetail(@PathVariable Integer id) {
+        return apartmentPackageService.getDetailForAdmin(id);
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     ResponseAdminApartmentPackage create(@AuthenticationPrincipal CurrentUser admin,
@@ -46,6 +52,12 @@ public class AdminPackageController {
     ResponseAdminApartmentPackage update(@AuthenticationPrincipal CurrentUser admin, @PathVariable Integer id,
                                          @Valid @RequestBody RequestSaveApartmentPackage form) {
         return apartmentPackageService.update(id, form, admin);
+    }
+
+    @PutMapping("/{id}/rooms")
+    ResponseAdminApartmentPackage saveRooms(@AuthenticationPrincipal CurrentUser admin, @PathVariable Integer id,
+                                            @Valid @RequestBody RequestSavePackageRooms form) {
+        return apartmentPackageService.saveRooms(id, form, admin);
     }
 
     @PatchMapping("/{id}/active")
